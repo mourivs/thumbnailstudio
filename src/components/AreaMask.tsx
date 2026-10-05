@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type PointerEvent,type ReactNode} from 'react';
-import {Brush,Eraser,Trash2,ShieldCheck,Crop} from 'lucide-react';
+import {Brush,Eraser,Trash2,ShieldCheck,Crop,ScanFace} from 'lucide-react';
 import {WIDTH,HEIGHT} from '../lib/renderer';
+import {detectFaces,faceProtection} from '../lib/faces';
 
 type Layer='edit'|'protect';
 export interface AreaInfo{hasEdit:boolean;protectedShare:number;removedByProtection:boolean}
@@ -23,10 +24,11 @@ const toPng=(whiteLayer:HTMLCanvasElement)=>{const out=make(),ctx=out.getContext
 
 // Paint overlay over the scene with two layers: "edit" (area the AI may change) and "protect" (faces/regions it must not touch).
 // The mask sent for correction is: edit (or the whole image when nothing is painted) minus protect. White = editable.
-export function AreaMask({active,value,protect,onChange,onProtect,children}:{active:boolean;value:string|null;protect:string|null;onChange:(mask:string|null,share:number,info:AreaInfo)=>void;onProtect:(mask:string|null)=>void;children:ReactNode}){
+export function AreaMask({active,value,protect,image,onChange,onProtect,children}:{active:boolean;value:string|null;protect:string|null;image:string;onChange:(mask:string|null,share:number,info:AreaInfo)=>void;onProtect:(mask:string|null)=>void;children:ReactNode}){
  const displays={edit:useRef<HTMLCanvasElement>(null),protect:useRef<HTMLCanvasElement>(null)};
  const masks=useRef<Record<Layer,HTMLCanvasElement>|null>(null),last=useRef<{x:number;y:number}|null>(null),loaded=useRef(false);
  const [layer,setLayer]=useState<Layer>('edit'),[brush,setBrush]=useState(70),[erase,setErase]=useState(false);
+ const autoRan=useRef<string|null>(null),[faces,setFaces]=useState<{state:'idle'|'loading'|'error'}|{state:'done';count:number}>({state:'idle'});
  const [editShare,setEditShare]=useState(0),[protectShare,setProtectShare]=useState(0),[removed,setRemoved]=useState(false);
  const m=()=>{masks.current??={edit:make(),protect:make()};return masks.current};
  const shown=active||editShare>0||protectShare>0;
@@ -62,6 +64,24 @@ export function AreaMask({active,value,protect,onChange,onProtect,children}:{act
  },[protect]); // eslint-disable-line react-hooks/exhaustive-deps
  // The editor clears the area after a correction finishes; the protection stays.
  useEffect(()=>{if(value===null&&editShare>0){m().edit.getContext('2d')!.clearRect(0,0,WIDTH,HEIGHT);repaint('edit');emit()}},[value]); // eslint-disable-line react-hooks/exhaustive-deps
+ // Local face detection fills the protect layer; the user can still refine it with brush and eraser.
+ async function findFaces(){
+  setFaces({state:'loading'});
+  try{
+   const boxes=await detectFaces(image);
+   if(boxes.length){
+    const ctx=m().protect.getContext('2d')!;ctx.fillStyle='#fff';
+    for(const b of boxes){const f=faceProtection(b);ctx.beginPath();ctx.ellipse(f.cx,f.cy,f.rx,f.ry,0,0,Math.PI*2);ctx.fill()}
+    repaint('protect');emit(true);
+   }
+   setFaces({state:'done',count:boxes.length});
+  }catch{setFaces({state:'error'})}
+ }
+ // Runs once per image when the area tool opens and no protection was saved yet.
+ useEffect(()=>{
+  if(!active||protect||autoRan.current===image)return;
+  autoRan.current=image;void findFaces();
+ },[active,image]); // eslint-disable-line react-hooks/exhaustive-deps
  function paint(ctx:CanvasRenderingContext2D,color:string,from:{x:number;y:number},to:{x:number;y:number}){
   ctx.globalCompositeOperation=erase?'destination-out':'source-over';ctx.strokeStyle=color;ctx.lineWidth=brush;ctx.lineCap='round';ctx.lineJoin='round';
   ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();ctx.globalCompositeOperation='source-over';
@@ -74,7 +94,8 @@ export function AreaMask({active,value,protect,onChange,onProtect,children}:{act
  function move(e:PointerEvent<HTMLDivElement>){if(!last.current)return;const p=point(e);stroke(last.current,p);last.current=p}
  function up(){if(!last.current)return;last.current=null;emit(layer==='protect')}
  function fill([x0,y0,x1,y1]:[number,number,number,number]){
-  const ctx=m()[layer].getContext('2d')!;ctx.clearRect(0,0,WIDTH,HEIGHT);ctx.fillStyle='#fff';ctx.fillRect(x0*WIDTH,y0*HEIGHT,(x1-x0)*WIDTH,(y1-y0)*HEIGHT);
+  // A região escolhida substitui a área para a IA, mas só acrescenta à proteção: nunca apaga rostos já marcados.
+  const ctx=m()[layer].getContext('2d')!;if(layer==='edit')ctx.clearRect(0,0,WIDTH,HEIGHT);ctx.fillStyle='#fff';ctx.fillRect(x0*WIDTH,y0*HEIGHT,(x1-x0)*WIDTH,(y1-y0)*HEIGHT);
   repaint(layer);emit(layer==='protect');
  }
  const percent=(v:number)=>Math.max(1,Math.round(v*100));
@@ -101,6 +122,13 @@ export function AreaMask({active,value,protect,onChange,onProtect,children}:{act
     <button type="button" className={'chip '+(erase?'active':'')} aria-pressed={erase} onClick={()=>setErase(true)}><Eraser size={13}/> Borracha</button>
     <label className="area-size">Tamanho<input aria-label="Tamanho do pincel" type="range" min="20" max="220" value={brush} onChange={e=>setBrush(+e.target.value)}/></label>
     <button type="button" className="text-button" onClick={()=>clear(layer)} disabled={!(layer==='edit'?editShare:protectShare)}><Trash2 size={13}/> {layer==='edit'?'Limpar área':'Limpar proteção'}</button>
+   </div>
+   <div className="area-row">
+    <button type="button" className="chip" onClick={()=>void findFaces()} disabled={faces.state==='loading'}><ScanFace size={13}/> Detectar rostos</button>
+    <p className="subtle" role="status">{faces.state==='loading'?'Procurando rostos no seu computador, sem custo…'
+     :faces.state==='error'?'Não foi possível detectar rostos. Marque-os manualmente em Proteger rosto.'
+     :faces.state==='done'?(faces.count?faces.count+(faces.count>1?' rostos protegidos':' rosto protegido')+' automaticamente. Confira e ajuste com pincel ou borracha.':'Nenhum rosto encontrado automaticamente. Se há pessoas na imagem, marque-as em Proteger rosto.')
+     :'A detecção é automática e pode falhar com rostos pequenos, de perfil ou cobertos.'}</p>
    </div>
    <div className="area-row" role="group" aria-label="Atalhos de região">{regions.map(r=><button type="button" key={r.id} className="chip" onClick={()=>fill(r.rect)}>{r.label}</button>)}</div>
    <p className="area-status" role="status">{status}</p>

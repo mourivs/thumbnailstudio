@@ -30,3 +30,17 @@ Consequência do teste de identidade: a seleção ganhou uma segunda camada, **P
 - a proteção fica salva no projeto (`project.protect`) e continua valendo nas correções seguintes; a área pintada é consumida a cada correção.
 
 Limites: o usuário marca o rosto à mão (pincel ou atalhos de região); não há detecção automática de rostos. O que a IA reconstrói fora da zona protegida continua sujeito a revisão. A proteção não permite mudar a expressão: para isso ainda não existe um caminho que preserve a identidade (ver validacao-qualidade.md). Testado em tests/area-edit.spec.ts (máscara efetiva = área − proteção, proteção persistente), sem chamadas pagas; ainda não validado em rodada real paga.
+
+## Detecção automática de rostos · 05/10/2026
+
+Ao abrir **Selecionar área para IA** num projeto sem proteção salva, o editor procura rostos e marca cada um em **Proteger rosto**. O botão **Detectar rostos** repete a busca; os rostos encontrados são acrescentados à proteção existente.
+
+- **Local e sem custo:** modelo BlazeFace (short-range) do MediaPipe, executado no navegador (WASM, CPU). A imagem não sai do computador e não usa créditos. Arquivos em `public/vendor/mediapipe/`; o runtime WASM é copiado de `node_modules` por `scripts/setup-face-detector.mjs` (roda no `npm install`) e não é versionado. Licença Apache-2.0 em `third-party/MediaPipe-LICENSE.txt`.
+- **Forma da proteção:** elipse maior que a caixa detectada (largura ×1,56, altura ×1,9), para cobrir testa, cabelo e queixo.
+- **Rodada única:** a busca automática acontece uma vez por imagem. Se o usuário limpar a proteção, ela não volta sozinha.
+- **Atalhos de região:** na camada de proteção apenas acrescentam; na camada de área substituem.
+- **Revisão pelo usuário:** pincel e borracha ajustam o resultado. A interface avisa quando nenhum rosto foi encontrado e quando a detecção falha.
+
+Limites: o modelo é de curta distância; pode errar rostos pequenos, de perfil, cobertos, de costas ou ilustrados, e pode marcar falsos positivos. Detectar não garante identidade: apenas impede que a IA receba o rosto como editável. Não cobre mudança de expressão.
+
+Validação: `tests/faces.spec.ts` (modelo real nas imagens de demonstração: contagem e coordenadas) e `tests/area-edit.spec.ts` (proteção automática, limpeza e máscara enviada). Sem chamadas pagas.

@@ -13,7 +13,8 @@
     "test:api": "node --test server/generation.test.mjs",
     "test:upscale": "node --test server/upscale.test.mjs",
     "benchmark:upscale": "node scripts/benchmark-upscale.mjs",
-    "benchmark": "node scripts/benchmark.mjs"
+    "benchmark": "node scripts/benchmark.mjs",
+    "postinstall": "node scripts/setup-face-detector.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.0",
@@ -40,6 +41,7 @@
     "@fontsource/space-grotesk": "^5.3.0",
     "@fontsource/teko": "^5.3.0",
     "@fontsource/titan-one": "^5.3.0",
+    "@mediapipe/tasks-vision": "^1.0.1",
     "gsap": "^3.15.0",
     "lucide-react": "^1.46.0",
     "react": "^19.3.0",

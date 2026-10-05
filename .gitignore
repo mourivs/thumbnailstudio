@@ -11,3 +11,5 @@ playwright-report/
 
 .tools/
 .playwright-mcp/
+
+public/vendor/mediapipe/wasm/

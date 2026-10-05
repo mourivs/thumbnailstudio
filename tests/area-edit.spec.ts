@@ -22,7 +22,9 @@ test('correção por IA em área: seleção, revisão, máscara enviada e versã
 
  const select=page.getByRole('button',{name:'Selecionar área para IA',exact:true});
  await select.click();
- await expect(page.getByRole('status').filter({hasText:'Nenhuma área selecionada'})).toBeVisible();
+ // Detecção local de rostos: a imagem de teste tem um rosto, protegido automaticamente ao abrir a ferramenta.
+ await expect(page.getByRole('status').filter({hasText:'1 rosto protegido automaticamente'})).toBeVisible();
+ await expect(page.getByRole('status').filter({hasText:'Nenhuma área pintada'})).toContainText('exceto a zona protegida');
  await page.getByRole('button',{name:'Metade esquerda',exact:true}).click();
  await expect(page.getByRole('status').filter({hasText:'Área para a IA: 50%'})).toBeVisible();
 
@@ -35,6 +37,7 @@ test('correção por IA em área: seleção, revisão, máscara enviada e versã
  await page.getByRole('button',{name:'Metade esquerda',exact:true}).click();
  // Proteção: o centro (x 25%–75%) não pode ser enviado para alteração, mesmo dentro da área pintada.
  await page.getByRole('button',{name:'Proteger rosto'}).click();
+ await page.getByRole('button',{name:'Limpar proteção'}).click(); // remove o rosto detectado para medir só o atalho
  await page.getByRole('button',{name:'Centro',exact:true}).click();
  await expect(page.getByRole('status').filter({hasText:'Zona protegida: 35%'})).toContainText('foi retirada');
  await page.screenshot({path:info.outputPath('area-selection.png'),scale:'css'});
