@@ -1,0 +1,24 @@
+import {test,expect} from '@playwright/test';
+test('referências dos canais permitem estudar e selecionar sem gerar',async({page})=>{
+ let paidRequests=0;
+ const study={version:'teste',status:'Análise visual · geração não validada',composition:'Retrato à esquerda',color:'Branco e preto',light:'Suave',finish:'Recorte fotográfico',typography:'Texto editável',adjustments:'Conservar textura'};
+ await page.route('**/api/generation/config',route=>route.fulfill({json:{token:'test',models:[{id:'openai-flare',label:'Teste offline',available:false,configured:false,reserveUsd:0.5}],busy:false,budgetUsd:0,reservedUsd:0,requestsUsed:0,maxRequests:0}}));
+ await page.route('**/api/generation/library',route=>route.fulfill({json:{items:Array.from({length:6},(_,i)=>({id:'abcdefghij'+i,title:'Referência '+i,channel:'Canal Foco',study})),job:{status:'idle'}}}));
+ await page.route('**/api/generation/library/*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#fff"/></svg>'}));
+ await page.route('**/api/generation/jobs',route=>{paidRequests++;return route.abort()});
+ await page.goto('/');
+ const section=page.getByRole('region',{name:'Thumbnails dos canais'});
+ await section.getByLabel('Filtrar referências por canal').selectOption('Canal Foco');
+ await expect(section.locator('article')).toHaveCount(6);
+ await section.locator('summary').first().click();
+ await expect(section.getByText('Análise visual · geração não validada').first()).toBeVisible();
+ await section.getByRole('button',{name:'Usar como inspiração'}).first().click();
+ await expect(section.getByRole('button',{name:'Inspiração selecionada'})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('textbox',{name:'Conte o que acontece no vídeo'}).fill('Uma conversa em estúdio');
+ await page.getByRole('button',{name:'Gerar com IA',exact:true}).click();
+ const dialog=page.getByRole('dialog');
+ await dialog.locator('summary').filter({hasText:'Estudo de acabamento'}).click();
+ await expect(dialog.getByText('Análise visual · geração não validada')).toBeVisible();
+ expect(paidRequests).toBe(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

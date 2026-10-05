@@ -1,0 +1,18 @@
+Edit the supplied Thumbnail Studio editor mockup into editor v2. Preserve its approved sophisticated graphite/coral design, horizontal header, private Japan burger project, left AI chat, central 16:9 thumbnail, version history, compare and download. Main requested change: replace the simplistic right-hand text panel with a much richer visual TEXT STYLE LIBRARY for professional YouTube thumbnails. One sharp realistic desktop UI screenshot approximately 1800x1200. Portuguese labels, no device mockup.
+
+Make the right inspector slightly wider (~340px) while keeping central thumbnail largest and chat comfortable. Header "Estilos de texto", then editable text field "ISSO É UM HAMBÚRGUER?". Below compact tabs "Biblioteca" selected and "Ajustes", and small heart favorites icon. Category chips on two rows: "Todos", "Impacto", "3D" selected, "Recorte", "Gaming", "Editorial", "Vlog". These are design categories, not performance claims.
+
+Show SIX VISUALLY DISTINCT sample presets in a compact 2-column by 3-row grid, each with tasteful charcoal background and a genuinely rendered sample word plus caption:
+1 "BAM!" in heavy white condensed letters with black outline, caption "Impacto".
+2 "WOW" in warm yellow/cream block letters with clear thick coral/orange 3D extrusion, crisp beveled edges and coherent shadow, caption "3D sólido"; this preset selected with thin coral border AND small check.
+3 "HEY!" like individually cut bold letters on white paper/sticker shapes with irregular dark silhouette and modest rotation, caption "Recorte".
+4 "PLAY" in distinctive pixel/arcade lettering with subtle cyan-violet edge, caption "Arcade".
+5 "AGORA" as editorial condensed black headline across a warm-white/yellow strip, caption "Manchete".
+6 "OLHA!" in expressive handwritten marker strokes, warm off-white, caption "Marcador".
+The thumbnails in this grid are small TEXT specimens only, not photographs. All clearly different type treatments, not six plain Aa tiles. Typography effects must be legible at small size and tasteful.
+
+Below the presets show compact real typographic controls: "Fonte" dropdown set to "Condensada", "Tamanho" numeric "72", a row of color swatches, and sliders labelled "Profundidade", "Contorno", "Sombra". Keep the controls spacious enough to read. Include one small secondary expandable row "Espaçamento e alinhamento". Bottom quiet note "Texto editável. Ajustes manuais sem IA." No huge add-text button duplicated with center toolbar. The depth slider relates to the selected 3D style.
+
+Update ONLY the central thumbnail's SELECTED editable text overlay to demonstrate the selected "3D sólido" effect: exact phrase "ISSO É UM HAMBÚRGUER?" in two lines lower left, very bold condensed warm cream face, crisp coral/orange extrusion directed subtly down-right, precise dark contour and contact shadow. Sophisticated strong depth, not soft blurry glow or inflated balloon letters. Keep text comfortably in frame, its coral selection bounding box and handles, do not obscure creator face or major burger silhouette. Photo and creator remain unchanged. Match current version3 miniature and small preview to the updated 3D text; previous versions can retain previous plain styles. Preserve phrase accents and punctuation in both text field and canvas.
+
+Do not add an active person/object cutout or text-behind-subject control: that needs a separate future masking feature and is not part of this screenshot. Keep manual text tools separate from paid AI image edits. Do not invent fonts branded as viral or promise CTR. This is an enhanced but readable working editor with a distinctly useful premium type library. No lorem ipsum, no code, no excessive microtext, no change of brand palette.

@@ -1,0 +1,128 @@
+# Thumbnail Studio
+
+## Upscale por camadas · 30/09/2026
+
+No editor, abra **Baixar** para exportar em 720p, 1080p, 1440p ou **4K UHD (3840 × 2160)**. Ampliação convencional e super-resolução local com Real-ESRGAN, sem créditos de API, com comparação antes/depois, zoom 100%, cancelamento e reaproveitamento da imagem base. Textos editáveis são desenhados na resolução final; originais e versões são preservados. O modelo local já foi instalado neste computador. Novas gerações preservam também a fonte na resolução recebida. [Funcionamento, instalação e validação](design/upscale-entrega-v1.md).
+
+Testes: `npm run test:upscale`. Benchmark offline: `npm run benchmark:upscale`. O modo neural pode alterar detalhes e exige revisão; não promete recuperação fiel nem identidade infalível.
+
+## Referências estudadas · 30/09/2026
+
+Primeira amostra importada: seis thumbnails de Léo Stronda e seis do Canal Foco, com estudo individual de composição, cor, luz, recorte, textura e tipografia. O estudo aparece no acervo e na seleção; a tela inicial oferece imagens dos canais com filtro e paginação. A referência escolhida fornece também uma receita de acabamento ao gerador. Receitas propostas, ainda sem validação por geração. Fly Media e os dois nomes cortados aguardam identificação. [Fontes, escopo e critérios de comparação](design/estudo-canais-2026-09-30.md).
+
+## Revisão de experiência · 25/09/2026
+
+Correções da revisão de UI/UX implementadas: rascunho persistente com anexos, navegação por URL, exclusão confirmada no acervo, seleção visual de inspiração, abas reais de estilos/ajustes, prévia móvel durante a edição, fontes sem corte e comparação antes de restaurar versões. Salvamento só confirma após gravação e protege a saída quando há alterações pendentes. Veja [entrega e validação](design/correcoes-ui-ux-2026-09-25.md).
+
+Protótipo independente do gerador e editor de thumbnails. Interface em português, grafite e coral, baseada na tela inicial v3 e no editor v2 aprovados.
+
+## Executar
+
+```sh
+npm install
+npm run dev
+```
+
+Abra http://127.0.0.1:5174. O comando inicia também a API local em 127.0.0.1:5175. A porta da interface é fixa para preservar o mesmo armazenamento entre sessões. Para verificar a compilação: `npm run build`. Para os testes: `npm test` (Chrome instalado; perfis isolados de desktop e celular emulado) e `npm run test:api` (contratos de fornecedor e proteções, sem chamadas pagas).
+
+## O que funciona
+
+- Descrição obrigatória, título opcional, anexos de fotos, frames e roteiro TXT/MD.
+- Carrossel principal em leque com filtros e favoritos. Exploração circular adicional, com alternativa em grade. Gestos e apresentação simplificados no celular, respeitando movimento reduzido.
+- Seleção explícita de referência e confirmação antes de abrir a imagem de demonstração.
+- Editor de texto com 24 fontes e oito estilos: Impacto, 3D sólido, Papel recortado, Arcade, Faixa editorial, Marker, Cromado e Adesivo. Busca, filtros e favoritos.
+- Camadas, cores, contorno, sombra, profundidade 3D, espaçamento, posição, alinhamento e largura. Movimentação na imagem e controles alternativos.
+- Upload, posição, tamanho e remoção de logo.
+- Desfazer/refazer, versões, restauração, comparação e prévia de leitura em tamanho pequeno.
+- Exportação real em PNG/JPG, 1280 × 720, usando o mesmo renderizador do editor.
+- Projetos salvos localmente em IndexedDB, reabertura e exclusão. Favoritos em localStorage.
+
+## O que é demonstrativo
+
+O botão Criar thumbnail demo usa uma imagem pronta, não chama IA nem consome créditos. A descrição organiza o projeto e a referência determina o exemplo. O aplicativo explica isso antes da criação e dentro do editor.
+
+O botão Gerar com IA é um caminho separado, implementado com adaptadores OpenAI e Google, bloqueado até configurar credencial e orçamento em `.env.local`. Faz uma imagem por confirmação, usa briefing e anexos, e permite escolher Com texto (letras incorporadas pela IA) ou Sem texto. Nos dois modos, novas camadas editáveis podem ser adicionadas no editor. Os contratos foram testados com respostas simuladas. Em 17/09 foram enviados dois pedidos reais, ambos recusados por cota ou limite de uso, sem imagens entregues. Veja [Teste real das credenciais](design/teste-real-credenciais.md). A referência da biblioteca fornece uma receita de composição; a imagem dessa biblioteca não é enviada ao fornecedor.
+
+O chat reconhece apenas quatro ajustes locais: mais contraste, tons quentes, texto 3D e texto recorte. Outros pedidos recebem uma explicação de que a geração ainda não está conectada. Não existe execução de comandos do usuário.
+
+Texto incorporado nas imagens de referência é parte da própria imagem. Somente as novas camadas são editáveis. As imagens menores preservam sua proporção e não recebem upscale generativo.
+
+## Armazenamento e limites
+
+No modo demo, materiais permanecem no navegador. No modo real, descrição e anexos são enviados ao servidor local e ao fornecedor após confirmação. Não há conta ou sincronização: os projetos pertencem ao perfil do navegador deste dispositivo. Limpar os dados do site remove esses projetos. Resultados de geração também têm uma cópia privada em `.local/`, excluída ao remover o projeto pela interface. O registro mínimo de consumo permanece. Limpar o navegador não remove automaticamente arquivos do servidor. Use a exportação para guardar a imagem final; ela não é um backup editável do projeto.
+
+Imagens PNG/JPG/WebP: até 8 MB e 40 megapixels, decodificadas e regravadas localmente com lado máximo de 1600 px. Até seis anexos, roteiro TXT/MD de até 200 KB, oito camadas de texto, vinte versões e cinquenta passos de desfazer. Esses limites são do protótipo, não de planos comerciais. Não há antivírus nem garantia de segurança de produção.
+
+## Organização
+
+- `src/components/Home.tsx`: briefing e os dois carrosséis.
+- `src/components/Editor.tsx`: edição, versões e exportação.
+- `src/components/SceneCanvas.tsx`: apresentação e seleção no canvas.
+- `src/lib/renderer.ts`: renderizador compartilhado entre visualização e arquivo exportado.
+- `src/lib/model.ts`: modelos de dados, referências, fontes e estilos.
+- `src/lib/storage.ts`: persistência local e leitura de arquivos.
+- `tests/`: cenários completos em navegador.
+- `public/assets/`: imagens demonstrativas.
+- `design/`: documentos, imagens aprovadas e versões anteriores preservadas.
+- `references/`: materiais originais do usuário, com procedência em `manifesto-origens.json`.
+
+Aplicação React + TypeScript + Vite, CSS com Tailwind disponível, GSAP para a exploração circular e fontes locais. `components.json` registra a estrutura compatível para componentes locais. Backend Node para testes de geração, limitado a loopback. Credenciais, resultados e registro de consumo não entram nos assets públicos.
+
+API: `server/`. Inicialização conjunta: `scripts/dev.mjs`. `npm run benchmark` mostra o plano de comparação sem gerar. Leia a configuração e os limites em [Geração e fornecedores](design/fornecedores-geracao.md) antes de executar uma rodada paga. Reservas locais não são garantias de teto na fatura; pedidos incertos não são repetidos automaticamente.
+
+## Documentos de continuidade
+
+- [Documento consolidado](design/projeto-consolidado-v1.md)
+- [Tela inicial aprovada v3](design/tela-inicial-v3.png)
+- [Editor aprovado v2](design/editor-v2.png)
+- [Fluxo do editor](design/editor-fluxo-v1.md)
+- [Revisão de UI e UX](design/revisao-ui-ux-v3.md)
+- [Entrega do protótipo e próximas etapas](design/prototipo-funcional.md)
+- [Integração e comparação de fornecedores](design/fornecedores-geracao.md)
+
+Nome e marca continuam provisórios. PT/EN/ES são os idiomas pretendidos para a fase futura. Este protótipo não está publicado e não representa um SaaS pronto para usuários pagantes. A integração real ainda requer a chave particular do proprietário e um limite de gasto autorizado.
+
+## Primeiro teste real concluído
+
+Após adicionar saldo à OpenAI, uma geração econômica foi concluída em 11,67 s, com custo estimado de US$0,00525. A imagem desrespeitou a instrução de não incluir pessoas. Detalhes e limitações em [Teste econômico](design/teste-economico-openai.md). Novos pedidos estão bloqueados pelo limite de três tentativas totais para preservar o saldo.
+
+## Texto na geração
+
+Em Gerar com IA, escolha Sem texto ou Com texto. Com texto exige uma frase de até 120 caracteres, separada do título do vídeo. A escolha e a frase são salvas no rascunho e preservadas ao retomar um pedido. O servidor valida os campos antes de reservar orçamento e orienta o fornecedor conforme o modo.
+
+Texto integrado pela IA faz parte dos pixels, não das camadas editáveis. Sua edição por IA ainda não foi implementada. Novos textos manuais funcionam nos dois modos, sem chamadas externas. Conferir a grafia do resultado: a orientação não garante reprodução perfeita.
+
+Validação desta mudança: testes offline do servidor e fluxo com respostas simuladas em desktop e celular, incluindo retomada e adição de texto. Nenhuma geração paga foi feita para validar esta mudança; limites de orçamento preservados.
+
+Atualização de limite: usuário autorizou novo teste manual. Teto local US$5, quatro pedidos totais (uma nova tentativa). Em qualidade low, OpenAI reserva US$0,50 por pedido, sem promessa de preço/teto faturado. O teste concluído passou de reserva US$2 para estimativa US$0,00525; backup e nota contábil preservados. As duas recusas continuam reservadas.
+
+## Biblioteca de referências e importação
+
+Abra Referências no menu. Cole até 10 links HTTPS de vídeos, playlists ou canais (@handle e /channel/ID) e escolha de 1 a 50 itens no total por coleta. Conectores: yt-dlp local e YouTube Data API v3. A coleta não usa OpenAI nem baixa vídeos. Busca por título/canal, paginação, origem e remoção estão disponíveis. Não confundir importação com envio da referência visual ao gerador: as imagens deste acervo ainda são material de consulta, não são enviadas automaticamente à IA.
+
+- yt-dlp instalado isoladamente em `.tools/python`. Reinstalar: `python -m pip install --target .tools/python yt-dlp==2026.8.19`. Executável opcional: `YTDLP_PYTHON`. Sem cookies de navegador, comandos arbitrários ou configurações externas; argumentos fixos e subprocesso sem shell.
+- API oficial: defina `YOUTUBE_API_KEY` em `.env.local` e habilite YouTube Data API v3 no projeto Google. Reinicie o servidor. Não reutilizamos automaticamente a chave Gemini. O conector consulta vídeos, playlists e a playlist uploads dos canais; usa a cota YouTube. Sem chave, a opção é exibida como indisponível.
+- Dados privados em `.local/references`: WebP até 960px e índice com ID, título, canal, origem, data e tamanho. Limites locais: 500 imagens ou 100 MB; uma coleta por vez. Duplicatas por ID de vídeo. Resultados parciais persistem; reiniciar interrompe a coleta, que pode ser refeita com deduplicação.
+- Rotas `/api/generation/library` e `/api/generation/library/:videoId`, protegidas pela sessão local, origem e loopback. Prévia por download autenticado; não usa token na URL. Origens normalizadas; thumbnails recebidas de host fixo, sem redirects e decodificadas antes de salvar. `.local` e `.tools` bloqueados no Vite.
+- Validação real: uma thumbnail do canal AM3NlC importada com yt-dlp, vídeo `ub_RkhKhwFw`. API oficial verificada por testes de contrato; teste real depende da chave ainda ausente.
+- Armazenamento é local e compartilhado pelo proprietário deste protótipo; não implementa contas multiusuário. Publicação futura exige definir direitos de uso e tratamento/atualização dos dados da API.
+
+Fontes: https://developers.google.com/youtube/v3/docs/channels/list ; https://developers.google.com/youtube/v3/docs/playlistItems/list ; https://github.com/yt-dlp/yt-dlp .
+
+## Estado atual · uso diário · 19/09/2026
+
+Este registro substitui as limitações históricas acima sobre chat e referências. Geração real é a ação principal. Na confirmação é possível escolher uma imagem importada do acervo: o backend carrega e normaliza essa imagem, que chega ao fornecedor como inspiração de estilo, sem ser uma foto de identidade.
+
+Projetos gerados oferecem correção por IA no chat. Cada correção exige confirmação, envia imagem base e materiais, preserva textos/logo manuais e guarda versões anterior e nova. O rascunho persistido tem UUID idempotente; recarregar permite retomar sem outro pedido. Se a página fechar antes do envio, a retomada envia o mesmo UUID. Falhas podem manter a versão anterior; resultados incertos continuam reservados. Durante a correção, o editor fica protegido contra alterações concorrentes. Limite de 20 versões; um pedido de edição precisa de espaço para duas versões.
+
+O modo GENERATION_BUDGET_ONLY=true remove a barreira de contagem cumulativa, mas mantém habilitação explícita, limite de dólares, uma geração por vez e limite de requisições por minuto. O orçamento configurado continua US$5; qualidade low. Reservas pendentes, estimativas de uso e cobrança confirmada aparecem separadamente. Apenas os modelos OpenAI 2.5 com detalhamento completo de uso têm estimativa automática nesta versão. Outros usos ficam reservados. Nenhuma integração de fatura está ativa: não chamar estimativa de cobrança confirmada. As duas recusas antigas permanecem reservadas até conciliação.
+
+Testes: referências/edição enviadas na ordem correta, idempotência, orçamento, retomada de edição após reload, preservação de camadas e versões em desktop/celular. Esses testes usam respostas simuladas e não certificam qualidade visual.
+
+Estrutura proposta para o beta: [arquitetura-beta-privado.md](design/arquitetura-beta-privado.md). Validação visual: [validacao-qualidade.md](design/validacao-qualidade.md). Ainda não foram implementados login, isolamento multiusuário, banco/arquivos na nuvem, fila distribuída, assinatura, antivírus ou publicação. Não expor o servidor local à internet.
+
+Teste visual real adicional: uma geração com texto e uma correção, aproximadamente 15 s e 14 s, estimativa total US$ 0,035865 (não faturamento confirmado). Texto preservado; correção alterou detalhes faciais indevidamente. Continuidade estrita de identidade ainda não aprovada. Evidências privadas e critérios em design/validacao-qualidade.md. Não houve bateria paga de gameplay ou foto pessoal.
+
+## Banco de fontes
+
+No editor, selecione uma camada e abra Banco de fontes. São 24 famílias, com busca por nome/uso, categorias, favoritos locais, prévia da frase e sugestões de combinação. A escolha conserva cor e efeito; exportação espera o carregamento da fonte. Fontes locais e licenças incluídas no projeto. Detalhes em [banco-fontes.md](design/banco-fontes.md).

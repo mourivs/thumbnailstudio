@@ -1,0 +1,38 @@
+Use case: ui-mockup.
+Create ONE high-fidelity desktop EDITOR screen for Thumbnail Studio, the screen AFTER a thumbnail has been generated. Use the supplied approved home-screen v3 as visual design reference ONLY; this is a new screen in exactly the same product. User explicitly approved the visual direction. Maintain graphite and coral palette, editorial sophistication, horizontal navigation, warm off-white typography, subtle material depth and fine rules. NOT code, not a device frame, not collage. One crisp realistic full software screenshot, landscape approximately 1800x1200.
+
+DESIGN SYSTEM from reference: matte graphite #141519, layered charcoal #1C1E23, warm white #EFEAE4, restrained warm coral #ED9888, subtle gray dividers, rounded controls 10px, panels 14px. Small aperture coral logo and "Thumbnail Studio" upper left. Top nav "Estúdio" active, "Projetos", "Referências". Far right "Teste privado" and neutral avatar G. No literal cameras, lenses or decor. No bright neon, excessive blur, fake performance metrics or dashboard KPI cards. Editorial serif only for project title, clean sans-serif functional controls. Precise aligned gutters and highly legible text.
+
+LAYOUT:
+Below global header, compact project toolbar. Left breadcrumb "Projetos / Japão" then serif project title "O hambúrguer preto do Japão". Small lock label "Projeto privado". Right small "Salvo" with check, outlined button "Comparar" and the only dominant CORAL primary button "Baixar" with download icon. Project is saved, no progress animation.
+Workspace occupies remaining space, three purposeful areas: left CHAT width about 285px, center CANVAS about 850px, right TEXT INSPECTOR about 260px. Comfortable gutters 20px, no generic stacked cards, panels feel like an actual professional editing environment. Thin vertical dividers. Main canvas clearly dominates.
+
+LEFT CHAT:
+Header "Ajustar com IA". Tiny supporting line "Descreva o que quer mudar."
+Show short plausible completed conversation with readable Portuguese:
+user bubble "Destaque o hambúrguer e preserve meu rosto."
+assistant plain text (not huge bubble) "Aumentei o destaque do hambúrguer e ajustei o fundo. Confira a nova versão."
+A small inline version token "Versão 3".
+Below, quiet subsection "Preservar" with compact chips "Identidade" locked and "Composição" checked, plus editable "Referência" chip. Do not claim verified exact fidelity or impossible technical guarantees. Identity is an intended constraint, not a certification.
+Near bottom accessible disclosure "Referência e materiais" with tiny reference preview and two small frame/photo thumbnails; short label "3 arquivos privados". Actual illustrative material samples, no external data badges.
+At bottom anchored multiline chat composer placeholder "O que você quer ajustar?" and a modest send control. Supporting cost note "Confira o custo antes de aplicar." No fabricated numeric credits or claims that AI edits are free. Clearly distinguish this from direct text editing. No user prompt needs to be sent now.
+
+CENTER CANVAS:
+Slim above-canvas toolbar with "Thumbnail · 16:9" at left. Compact "Desfazer" and "Refazer" icons with tooltips labels optionally, zoom "75%" and "Ajustar" on right.
+Large landscape 16:9 image displayed ENTIRELY with no crop, around 800x450 visual area inside subdued dark artboard surround. The thumbnail shows an inventive high-quality commercially retouched travel scene: oversized matte black sesame bun burger with golden crisp chicken on LEFT, bright cobalt Japanese shop signs in background, fictional adult male travel creator with short dark hair surprised on RIGHT pointing toward burger. No identifiable real creator. Strong coherent directional lighting, crisp photographic compositing, face preserved within composition.
+IMPORTANT: a short editable headline "ISSO É UM HAMBÚRGUER?" appears in a reserved lower-left area of the thumbnail, stacked in two lines, bold warm-white condensed lettering with tasteful dark outline/shadow, not covering face or main burger silhouette. This text is selected as an EDITABLE OVERLAY: show thin coral rectangular selection bounding box with small square handles, straight baseline, cursor-independent selection. The text selection demonstrates separate text layer, not baked into image. Avoid line-break glitches and spelling errors.
+Tiny lower canvas caption "Texto selecionado" and "Edição manual sem créditos de IA".
+Below canvas a horizontal VERSIONS strip, header "Versões" and small action "Prévia pequena". Exactly THREE 16:9 thumbnail miniatures with labels "Versão 1", "Versão 2", "Versão 3 · Atual"; third active with thin coral stroke and check. Thumbnails show subtly different treatments of same travel composition, not unrelated topics. Inactive versions remain readable and available. No “4th new version” button causing accidental generation.
+Below or next to version strip, a small actual mobile-size preview of the current thumbnail labelled "Leitura em tamanho pequeno", if fits without overcrowding. Otherwise use a small preview at bottom center separate from the version list. No phone device mockup.
+Below left edge of canvas a compact manual-tools row: "+ Texto", "Logo". Do NOT show background removal, arbitrary person repositioning, advanced layers or unapproved tools as working features.
+
+RIGHT INSPECTOR:
+Header "Texto" with discreet text icon, sublabel "Camada selecionada". Textarea with exact matching text "ISSO É UM HAMBÚRGUER?".
+"Estilos" followed by 3 small typography preview swatches "Aa", first outlined coral; captions compact "Impacto", "Editorial", "Limpo". These are text styles, not photo styles.
+Font dropdown "Condensada" (avoid unlicensed named font). "Tamanho" with numeric value "72" and sensible slider. Color swatches warm-white selected, coral, yellow, black; selected state visible beyond color. "Alinhamento" three icons, left selected. Two toggles "Contorno" on and "Sombra" on.
+A visible "Adicionar texto" secondary action. Below separator collapsible "Logo". Bottom understated note "Arraste o texto para reposicionar." No misleading movable-person controls.
+All controls consistent, not crowded, touch-friendly visual scale.
+
+INTERACTION LOGIC represented by this static state:
+One image already generated, version3 current, overlay text being edited directly with inspector. Chat requests produce separately confirmed AI image versions; manual typography doesn't silently charge. Download is principal final action. Comparing history is secondary. References/materials stay accessible but aren't duplicated huge carousels. Do not repeat the home-page fan or circular gallery inside the editor.
+Be meticulous about large visual workspace, useful spacing, legible sidebar text, text matching between canvas and inspector, selected text state, and coherent hierarchy. This should feel like a bespoke creator's professional studio, beautiful and ready to use, with the same restrained visual DNA as the reference.

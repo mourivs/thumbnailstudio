@@ -1,0 +1,110 @@
+Analisei as 7 referências. Apesar dos temas mudarem, todas usam praticamente o mesmo DNA de thumbnail de YouTube de CTR alto: enquadramento 16:9, leitura instantânea, 1–2 rostos grandes, expressões exageradas, recortes extremamente limpos, perspectiva impossível porém convincente, objetos superdimensionados, saturação forte, contraste local alto, luz de recorte e composição que conduz o olho para um único “evento”.
+O segredo aqui não é pedir simplesmente “thumbnail profissional”. É descrever hierarquia, lente, recorte, iluminação, proporção dos elementos, tratamento fotográfico e posição exata do texto.
+Configuração geral para todas: 16:9, 1280x720 or 1920x1080, YouTube thumbnail, extremely high click-through-rate composition, photorealistic subjects, commercial entertainment thumbnail, crisp cutouts, high local contrast, controlled saturation, detailed faces, cinematic key light + rim light, selective sharpening, no empty dead space unless intentional.
+Quando houver uma pessoa específica, use uma foto dela como referência e acrescente: “Preserve the exact identity, facial anatomy, hairstyle and recognizable features from the supplied reference portrait.”
+Aqui a lógica é 50% espetáculo visual / 50% reação humana. O rosto ocupa quase toda a metade direita. O jogo é absurdamente saturado, cheio de personagens e recompensas. O topo esquerdo contém uma faixa vermelha gigantesca.
+Create an ultra-clickable YouTube gaming thumbnail in 16:9, 1280x720.
+Composition divided asymmetrically into two main visual zones.
+RIGHT SIDE: an extreme close-up of a young adult male content creator, occupying approximately 42% of the entire frame. Head slightly turned toward the left side of the image, mouth open in genuine astonishment, eyebrows raised, energetic shocked reaction. Face cropped partially by the right and upper edges to make him feel extremely close to the viewer. Highly detailed realistic skin, beard stubble, eyelashes, eyes and hair. Warm pink-magenta rim light from the game interface illuminating the contours of his face. Strong facial clarity and controlled skin retouching, realistic pores, not plastic.
+LEFT AND CENTER: an extravagant colorful fantasy slot-game interface overflowing with cartoon monkey characters, wild symbols, bonus icons, spinning reels and glowing game elements. One large mischievous white-purple cartoon monkey on the far left reaching toward the viewer, exaggerated facial expression, huge colorful eyes, dimensional fur, energetic pose. Behind it, dense layers of vibrant casino-game graphics using electric pink, purple, lime green, yellow, orange and blue.
+Add a giant red rounded rectangular headline banner across the TOP LEFT, covering roughly 55% of the width. Inside it render only:
+“15 BONUS”
+Extremely bold uppercase condensed sans-serif typography, pure white lettering with subtle dark drop shadow, massive scale, perfect readability at mobile thumbnail size.
+Strong foreground/background separation, shallow depth where useful but keep important game symbols legible. Hyper-detailed commercial thumbnail photography mixed seamlessly with polished game artwork. Punchy tonal curve, extremely vivid but controlled colors, high microcontrast, edge lighting, crisp professional compositing.
+Viewer must understand within 0.5 seconds: huge bonus event + creator shocked by what happened.
+No small unnecessary text, no clutter covering the face, no malformed eyes, no duplicate facial features, no washed-out colors, no generic AI glow, no excessive lens flare, no blurry subject, no cheap 3D look.
+Essa é baseada em situação absurda e interação física. O personagem da esquerda funciona como “forte/protetor”; o da direita é vulnerável e carrega a arma. O fundo é cenário FPS.
+Create a premium high-CTR YouTube FPS gaming thumbnail, 16:9.
+Foreground composition must dominate almost the entire frame with two male characters physically interacting.
+LEFT/CENTER: athletic adult male tactical operator wearing realistic dark navy and black combat gear, armored tactical vest, communication equipment and bright contrasting tactical gloves. Confident amused facial expression. He is carrying another adult male horizontally in his arms like a rescue carry.
+CENTER/RIGHT: second young adult male gamer wearing an intentionally absurd light-blue pajama outfit covered in playful cartoon prints, large black gaming headset, purple gloves, and holding a highly detailed red-and-black customized assault rifle diagonally across his body. His facial expression is exaggerated shock and nervous disbelief, eyes wide open, eyebrows raised.
+Both people should be large, sharply cut out and visually separated from the environment with subtle cinematic rim light.
+BACKGROUND: luxurious Mediterranean/European FPS multiplayer map, warm beige stone buildings, archways, palm tree on the far left, bright clear blue sky, military/game environment. Slight depth of field behind the subjects while maintaining recognizable architectural detail.
+Top-right corner: very large bold white text:
+“#2”
+black outline, slightly tilted, placed close to the corner.
+Lighting: strong warm daylight from upper left, realistic shadows, clean HDR-like dynamic range without overprocessing. Faces brighter than background. Extremely crisp facial detail and fabric texture.
+Composition should feel absurd, funny and immediately understandable even without context: tactical soldier carrying helpless gamer during an FPS match.
+Commercial YouTube thumbnail aesthetic, high saturation, aggressive clarity, crisp silhouettes, realistic photographic subjects integrated into a stylized game environment.
+Avoid excessive background clutter, malformed hands, extra fingers, distorted rifle geometry, duplicate limbs, plastic skin, muted colors, flat lighting, generic AI cinematic fog.
+Aqui é praticamente uma thumbnail editorial de podcast. O elemento mais importante é a manchete. Depois vêm os dois rostos, e em terceiro o produto/jogo.
+Create a viral Brazilian podcast YouTube thumbnail, 16:9, designed for maximum mobile readability.
+Use a strong three-zone editorial composition.
+LEFT: close-up portrait of an adult male with short dark hair wearing a dark T-shirt, thoughtful skeptical expression, one finger touching his temple as if analyzing something. His face is turned slightly toward the center.
+RIGHT: close-up portrait of another adult male with beard and short dark hair speaking enthusiastically into a professional black podcast microphone. Big amused smile, energetic reaction, looking toward the man on the left.
+CENTER LOWER THIRD: a large current-generation game console standing vertically with a vivid fictional open-world crime game cover displayed in front of it, cinematic city collage, car, glamorous characters and action imagery. The console should create a strong visual anchor between both hosts.
+BACKGROUND: very dark acoustic/podcast studio environment, nearly black, subtle texture only, designed to make faces and typography explode forward.
+UPPER CENTER: huge stacked Portuguese headline occupying approximately 45% of the thumbnail height:
+EU PENSEI QUE
+ VOCÊ FOSSE
+ A PUT#NHA
+ DO GTA, E O
+ MAGO MESMO!
+Heavy uppercase condensed grotesk typography. White text for most lines. Highlight “A PUT#NHA” and “MAGO MESMO!” with strong yellow rectangular highlight boxes and black lettering. Extremely tight leading and strong hierarchy, resembling professionally designed Brazilian podcast thumbnails.
+Faces positioned behind and beside headline without obstructing readability.
+Strong key light on faces, slightly warm skin tones, subtle cool shadows, high facial microcontrast, sharp beard and hair detail. Podcast microphone extremely detailed.
+High-CTR editorial thumbnail, intentionally dramatic and provocative but visually clean. Strong black-white-yellow palette with natural skin tones.
+No random text, no illegible typography, no extra microphones, no distorted faces, no cheap AI glow, no flat layout.
+For production, I would replace PUT#NHA with the exact spelling you want after generation if the generator misrenders it.
+A composição é muito inteligente: rosto central, carta gigante no canto superior esquerdo, monte de cartas conduzindo o olho e seta vermelha fazendo a conexão causal.
+Create a hyper-clickable collectible card YouTube thumbnail, 16:9.
+CENTER: young adult male content creator sitting at a desk, torso visible, surrounded by an enormous messy pile of colorful collectible trading cards. He looks emotionally devastated and exhausted, eyes slightly downward, serious disappointed expression, as if he has spent hours searching unsuccessfully.
+LEFT FOREGROUND: his hand holds one extremely rare yellow-bordered collectible card very close to the camera, substantially larger than realistic perspective. The card should be razor sharp and brightly illuminated, featuring a powerful electric fantasy creature, holographic foil appearance, highly desirable rare-card aesthetic.
+Use exaggerated forced perspective: the rare card occupies approximately 18–22% of the thumbnail.
+BACKGROUND: blurred modern room or card-collector studio containing shelves and displays filled with colorful card boxes and packs. Strong shallow depth of field to isolate the creator.
+LOWER RIGHT / CENTER: gigantic headline:
+CARTA
+ IMPOSSÍVEL!
+White uppercase ultra-bold condensed sans-serif, thick black outline, subtle white edge highlight, extremely high contrast, slightly overlapping the subject without hiding his facial expression.
+Add one thick curved RED ARROW with black outline starting near the lower center and pointing directly toward the rare card in the creator's hand.
+Lighting: soft daylight studio illumination, bright frontal facial exposure, slight warm highlights, neutral clean background. Rare card gets an additional subtle golden radial glow from behind to emphasize importance.
+Extremely detailed hands, realistic paper/card texture, sharp eyes and hair, crisp thumbnail-level sharpening.
+Story must be instantly understood: the creator has searched through countless cards for one almost impossible card.
+Avoid malformed fingers, unreadable card anatomy, excessive fake holographic effects, random text, generic neon AI effects, clutter over the face.
+Para uma carta específica de verdade: gere o corpo da thumbnail e insira a imagem original da carta depois. Isso dá um resultado muito mais convincente.
+Essa usa uma estrutura extremamente eficiente: 70% tela do jogo + 30% rosto. O preço fica em faixa branca/vermelha ocupando praticamente todo o canto inferior esquerdo.
+Create an ultra-vibrant gaming YouTube thumbnail about a massive slot-game win, 16:9.
+LEFT 65% OF FRAME: extreme close-up of a colorful cartoon slot machine screen filled almost completely with repeating high-value WILD symbols. Use rows and columns of identical stylized cartoon outlaw or explorer characters wearing hats, each tile clearly reading visually as a premium WILD symbol. Only a few colorful fruit/game icons should remain visible at the very top.
+Slot interface colors should be extremely vibrant: saturated orange, red, yellow, magenta, cyan and green. Intense win-state illumination, small sparkling highlights and bright UI glow while maintaining crisp symbol separation.
+RIGHT 35%: extreme close-up portrait of a young adult male streamer, only head and upper shoulder visible. Confident satisfied smile, one eyebrow slightly raised, direct eye contact with viewer. Face fills almost the entire vertical height and is partially cropped by right edge. Warm orange game light reflecting on the left side of his face.
+LOWER LEFT: massive monetary headline:
+R$30.000
+Huge bold red typography positioned on top of a bright white rounded rectangular banner, nearly touching the left and lower edges. Numbers must be enormous and readable instantly on a phone.
+Strong diagonal visual flow from the repeated WILD grid toward the creator's face and then toward the money figure.
+High-end YouTube gaming thumbnail aesthetic, commercial retouching, aggressive clarity, hyper-saturated game graphics balanced with photorealistic skin. Clean foreground/background separation.
+Do not generate unnecessary text, malformed slot symbols, inconsistent faces, duplicated facial features, murky colors, weak contrast or cinematic black bars.
+Essa é mais cinematográfica. O ponto de atenção é um hambúrguer absurdamente grande flutuando sobre um painel azul. Há moedas/peças pretas saindo em direção à câmera para dar profundidade.
+Create a cinematic high-CTR travel/food YouTube thumbnail in 16:9.
+Main visual concept: an enormous surreal black hamburger floating in front of a bright blue urban billboard in an East Asian street environment.
+CENTER LEFT: gigantic premium burger suspended in mid-air, occupying approximately 40% of the frame. Top and bottom buns are matte charcoal-black, detailed porous bread texture. Inside: extremely crispy golden fried chicken fillet, visible crunchy flakes, sauce and lettuce in subtle amounts. The burger should look impossibly appetizing and oversized.
+Surrounding the burger: multiple small black embossed round tokens or cookie-like discs flying toward and away from the camera, creating strong 3D depth. Some slightly motion blurred in the extreme foreground, others sharply focused near the burger.
+BACKGROUND CENTER: saturated royal-blue billboard or storefront with large vertical white East Asian characters. Do not overcrowd with small writing. Bright blue panel should create maximum contrast against the black burger.
+RIGHT SIDE: adult male travel creator wearing a backwards dark cap and black T-shirt. Visible from waist/chest upward, positioned approximately 70–90% across the horizontal frame. He points toward the floating burger with his right hand, confused and amazed facial expression, eyebrows contracted and mouth partially open.
+Background street architecture dark and slightly defocused, creating tunnel-like framing toward the blue billboard.
+Cinematic perspective, 24–28mm wide-angle feeling, subtle depth exaggeration. Cool blue environment contrasted against warm golden chicken.
+Strong clean edge light around burger and creator, detailed skin, natural pores, realistic shirt texture. Punchy commercial grading, strong local contrast but no crushed shadows.
+Image should communicate instantly: “What is this strange black burger I found here?”
+No text overlays, no floating random letters, no distorted food anatomy, no plastic food, no excessive bloom, no fake lens flare, no generic AI cyberpunk styling.
+Essa é diferente das demais porque o clique vem menos de texto e mais de imersão/perspectiva. A bicicleta está praticamente entrando na lente; o criador encara o espectador e o cenário é extraordinário.
+Create an immersive cinematic adventure YouTube thumbnail, 16:9, with exaggerated wide-angle action-camera perspective.
+CENTER FOREGROUND: athletic adult male cyclist riding directly toward the camera on a bright blue bicycle. The camera is mounted extremely low and close in front of the bike, creating an almost first-person GoPro perspective. His hands firmly grip both sides of the handlebar and appear slightly larger because of lens perspective.
+He wears a clean white oversized T-shirt and a black baseball cap backwards. Serious focused expression, eyes locked forward, subtle sweat and realistic skin texture.
+Bicycle handlebars span most of the lower frame, providing a powerful foreground anchor. Front frame of bike visible but cropped aggressively by bottom edge.
+BACKGROUND: spectacular lush East Asian mountain road surrounded by deep green vegetation and dramatic rocky mountains. On the RIGHT, an enormous white waterfall cascades vertically down a steep mossy cliff extremely close to the road. Fine mist in the air.
+LEFT AND BACKGROUND: curved road disappearing into the mountainous valley, steel safety barrier and several blue road signs containing white East Asian characters.
+Camera: ultra-wide 20–24mm equivalent action-camera perspective, slight perspective distortion intentionally increasing speed and immersion.
+Bright overcast/soft daylight with detailed clouds, vibrant vegetation, crisp mountain atmosphere. Subject slightly brighter than environment with subtle front fill light.
+Add mild directional motion blur ONLY to road edges and extreme background, while keeping the cyclist's face, hands and handlebars perfectly sharp.
+Cinematic travel-video thumbnail, realistic photography, dramatic depth, high environmental detail, saturated but believable greens and blues, HDR dynamic range without artificial HDR halos.
+No headline text. The landscape itself is the hook.
+No malformed bicycle geometry, no extra fingers, no floating wheels, no deformed handlebars, no plastic vegetation, no fantasy scenery, no fake glow.
+Se seu objetivo não é simplesmente recriar essas sete, mas conseguir produzir outras com o mesmo nível, há seis padrões que eu manteria:
+1. Rosto ocupa 30–50% da thumbnail. Não é uma pessoa “na cena”; é praticamente um segundo assunto principal. 
+2. Um único objeto impossível de ignorar. Carta, hambúrguer, arma, slot, console, cachoeira. 
+3. Forced perspective. Objetos importantes ficam fisicamente grandes demais para a cena. 
+4. 3 níveis de profundidade: objeto em primeiro plano → pessoa → cenário. Isso evita o visual “imagem de IA chapada”. 
+5. Texto nunca explica tudo. Ele adiciona tensão: 15 BONUS, CARTA IMPOSSÍVEL!, R$30.000. A própria imagem entrega o restante. 
+6. Cor seletiva, não simplesmente saturação máxima. Branco/vermelho, branco/amarelo/preto, azul/preto/dourado etc. Cada thumbnail tem 2–3 cores dominantes. 
+E acrescentaria este bloco no fim de praticamente qualquer prompt seu:
+ANTI-AI THUMBNAIL CONSTRAINTS: professional human-designed YouTube thumbnail, believable photographic compositing, deliberate visual hierarchy, clean subject masks, realistic skin texture, physically coherent lighting, one clear focal story, controlled saturation, crisp subject separation, no generic AI haze, no random neon glow, no oversharpened skin, no plastic faces, no excessive orange-and-teal grading, no meaningless particles, no clutter, no duplicate objects, no anatomical errors, no unreadable typography, no arbitrary text, no cinematic black bars.
+A diferença principal é que essas referências não parecem “uma imagem bonita gerada por IA”. Elas parecem uma peça montada para fazer alguém clicar. Esse é o parâmetro que eu usaria como base.

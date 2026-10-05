@@ -1,0 +1,246 @@
+{
+  "sourceImage": "perfis-originais.jpeg",
+  "scope": "Amostra inicial: seis videos de cada canal identificado",
+  "items": [
+    {
+      "id": "XnNN7shaXv4",
+      "title": "WHAT HAPPENS IN VEGAS DURING MR. OLYMPIA IS SURREAL! - LEO STRONDA",
+      "channel": "LEO STRONDA ",
+      "url": "https://www.youtube.com/watch?v=XnNN7shaXv4",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:14.164Z",
+      "bytes": 113062,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Retrato grande à esquerda; placa de Las Vegas no centro e fachada à direita; título no quadrante inferior direito.",
+        "color": "Azuis e verdes saturados, amarelo de destaque e pretos densos; pele quente separada do fundo.",
+        "light": "Rosto claro, contraste local forte e fundo detalhado. Equalizar a luz dos recortes sem apagar barba, poros e tatuagens.",
+        "finish": "Fotomontagem com bordas limpas e nitidez seletiva. Aparência hiper-realçada não comprova vetorização; evitar pele plástica, halos e sharpen global.",
+        "typography": "Título curto e pesado, geralmente condensado, amarelo/branco com contorno e sombra escuros. Recriar como camada editável.",
+        "adjustments": "Preservar rosto dominante; equilibrar céu azul e fachada escura. O título tem aparência inclinada e compacta.",
+        "recipe": "Large foreground portrait on the left, layered travel landmarks behind, bright blue sky against dark architecture. Warm natural skin, vivid blue/yellow relationships, selective detail, clean hair edges; reserve lower right for editable lettering."
+      }
+    },
+    {
+      "id": "DKWTeQEuTJw",
+      "title": "WE WENT HUNTING FOR THE MOST DANGEROUS SNAKES IN JAPAN! - LEO STRONDA",
+      "channel": "LEO STRONDA ",
+      "url": "https://www.youtube.com/watch?v=DKWTeQEuTJw",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:15.156Z",
+      "bytes": 71836,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Rosto à direita e cobras no centro inferior; título no alto à esquerda; seta vermelha aponta o assunto.",
+        "color": "Azuis e verdes saturados, amarelo de destaque e pretos densos; pele quente separada do fundo.",
+        "light": "Rosto claro, contraste local forte e fundo detalhado. Equalizar a luz dos recortes sem apagar barba, poros e tatuagens.",
+        "finish": "Fotomontagem com bordas limpas e nitidez seletiva. Aparência hiper-realçada não comprova vetorização; evitar pele plástica, halos e sharpen global.",
+        "typography": "Título curto e pesado, geralmente condensado, amarelo/branco com contorno e sombra escuros. Recriar como camada editável.",
+        "adjustments": "Fundo muito escuro; verdes/amarelos das cobras ficam luminosos. Letras mais arredondadas que as demais desta amostra.",
+        "recipe": "Dark subdued forest behind a brightly lit subject on the right and one colorful focal object near center-left. Preserve skin texture; use vivid green/yellow accents and restrained red directional emphasis only if relevant to the brief. Keep upper left calm for editable text."
+      }
+    },
+    {
+      "id": "V-xvl0Vu3zk",
+      "title": "WE WENT TO THE MOST BIZARRE TEMPLE IN JAPAN... - LEO STRONDA",
+      "channel": "LEO STRONDA ",
+      "url": "https://www.youtube.com/watch?v=V-xvl0Vu3zk",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:15.331Z",
+      "bytes": 137364,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Templo ao fundo à esquerda; retrato à direita; pequenos animais contextualizam a cena.",
+        "color": "Azuis e verdes saturados, amarelo de destaque e pretos densos; pele quente separada do fundo.",
+        "light": "Rosto claro, contraste local forte e fundo detalhado. Equalizar a luz dos recortes sem apagar barba, poros e tatuagens.",
+        "finish": "Fotomontagem com bordas limpas e nitidez seletiva. Aparência hiper-realçada não comprova vetorização; evitar pele plástica, halos e sharpen global.",
+        "typography": "Título curto e pesado, geralmente condensado, amarelo/branco com contorno e sombra escuros. Recriar como camada editável.",
+        "adjustments": "Arquitetura permanece legível; céu ciano e vegetação viva. Reservar o canto inferior esquerdo para o título.",
+        "recipe": "Travel photomontage with a large right-side portrait, readable architecture across the left, blue sky and lively vegetation. Coherent scale and contact shadows; controlled local contrast and natural face texture. Reserve lower left for editable lettering."
+      }
+    },
+    {
+      "id": "6p_jVGQvB_E",
+      "title": "THIS WAS THE WEIRDEST TRIP WE’VE EVER TAKEN IN JAPAN! - LEO STRONDA",
+      "channel": "LEO STRONDA ",
+      "url": "https://www.youtube.com/watch?v=6p_jVGQvB_E",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:15.892Z",
+      "bytes": 120202,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Rosto frontal no centro/esquerda, cabra grande à direita, recinto e animais menores atrás.",
+        "color": "Azuis e verdes saturados, amarelo de destaque e pretos densos; pele quente separada do fundo.",
+        "light": "Rosto claro, contraste local forte e fundo detalhado. Equalizar a luz dos recortes sem apagar barba, poros e tatuagens.",
+        "finish": "Fotomontagem com bordas limpas e nitidez seletiva. Aparência hiper-realçada não comprova vetorização; evitar pele plástica, halos e sharpen global.",
+        "typography": "Título curto e pesado, geralmente condensado, amarelo/branco com contorno e sombra escuros. Recriar como camada editável.",
+        "adjustments": "Separar rosto e animal sem exagerar bordas brancas. Título sobre área escura inferior, em duas linhas.",
+        "recipe": "One foreground reaction and one large story-relevant animal or object facing the viewer, layered environmental context behind. Warm skin, green environmental accents, strong foreground separation, detailed but subordinate background. Keep lower center clear for editable text."
+      }
+    },
+    {
+      "id": "qqvEH4fEgUE",
+      "title": "I FINALLY FOUND A BODYBUILDING GYM IN JAPAN... AND THEY WOULDN'T LET ME IN! - LEO STRONDA",
+      "channel": "LEO STRONDA ",
+      "url": "https://www.youtube.com/watch?v=qqvEH4fEgUE",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:16.125Z",
+      "bytes": 133790,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Pessoa à esquerda apontando para academia ao centro; personagem ilustrado no alto à direita.",
+        "color": "Azuis e verdes saturados, amarelo de destaque e pretos densos; pele quente separada do fundo.",
+        "light": "Rosto claro, contraste local forte e fundo detalhado. Equalizar a luz dos recortes sem apagar barba, poros e tatuagens.",
+        "finish": "Fotomontagem com bordas limpas e nitidez seletiva. Aparência hiper-realçada não comprova vetorização; evitar pele plástica, halos e sharpen global.",
+        "typography": "Título curto e pesado, geralmente condensado, amarelo/branco com contorno e sombra escuros. Recriar como camada editável.",
+        "adjustments": "Mistura foto/ilustração, com céu ciano. Ilustração localizada não significa que a imagem inteira seja vetorial.",
+        "recipe": "Foreground person on the left gesturing toward a central destination; vivid cyan sky, warm architecture, optional localized illustrated accent only if requested. Keep the photographed person realistic and preserve tattoos and anatomy. Reserve lower right for editable text."
+      }
+    },
+    {
+      "id": "kmqWy5LTsec",
+      "title": "I WENT INTO AN ANIME MALL IN JAPAN... AND LOST CONTROL! - LEO STRONDA",
+      "channel": "LEO STRONDA ",
+      "url": "https://www.youtube.com/watch?v=kmqWy5LTsec",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:16.651Z",
+      "bytes": 116092,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Pessoa à direita em primeiro plano; figuras e prateleiras à esquerda; título inferior esquerdo.",
+        "color": "Azuis e verdes saturados, amarelo de destaque e pretos densos; pele quente separada do fundo.",
+        "light": "Rosto claro, contraste local forte e fundo detalhado. Equalizar a luz dos recortes sem apagar barba, poros e tatuagens.",
+        "finish": "Fotomontagem com bordas limpas e nitidez seletiva. Aparência hiper-realçada não comprova vetorização; evitar pele plástica, halos e sharpen global.",
+        "typography": "Título curto e pesado, geralmente condensado, amarelo/branco com contorno e sombra escuros. Recriar como camada editável.",
+        "adjustments": "Contraste complementar azul/laranja muito presente; cenário azulado e roupa laranja. Não copiar caracterização de identidade da referência.",
+        "recipe": "Large right-side subject with warm orange accent against a richly blue interior, secondary objects organized on the left. Controlled complementary color grading, crisp focal edges, restrained background detail. Preserve supplied identity and leave lower left for editable lettering."
+      }
+    },
+    {
+      "id": "ebAQfOnD5Vo",
+      "title": "BOLSONARISTAS E PETISTAS CHEGAM A UM ACORDO IMPOSSÍVEL",
+      "channel": "Canal Foco",
+      "url": "https://www.youtube.com/watch?v=ebAQfOnD5Vo",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:37.684Z",
+      "bytes": 81130,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Dois grupos de corpo inteiro se encaram; vazio central organiza o confronto; título em faixa no alto.",
+        "color": "Branco dominante, preto tipográfico e cores localizadas nas roupas; tons de pele próximos de uma fotografia de estúdio.",
+        "light": "Iluminação suave e ampla. Conservar volume dos rostos e sombras leves, evitando brilho dramático e pretos esmagados.",
+        "finish": "Recortes fotográficos sobre branco, cabelos e tecido preservados, sem textura de desenho evidente. Não inferir vetorização a partir da limpeza do recorte.",
+        "typography": "Sans-serif preta muito pesada, título curto no alto; caixa branca de cantos arredondados e contorno preto quando presente. Texto em camada editável.",
+        "adjustments": "Vermelhos à esquerda e amarelos/verdes à direita; manter cor nas roupas e branco neutro no cenário.",
+        "recipe": "Two groups facing each other across a central negative space on a seamless white studio background. Localized contrasting wardrobe color groups, realistic body proportions and soft grounded shadows. Reserve a clear full-width top band for editable black text."
+      }
+    },
+    {
+      "id": "UXQQ1njhMFg",
+      "title": "MINHA MÃE ESCOLHE MINHA NAMORADA! 😳 (João Dias)",
+      "channel": "Canal Foco",
+      "url": "https://www.youtube.com/watch?v=UXQQ1njhMFg",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:37.854Z",
+      "bytes": 78388,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Retrato grande à esquerda; grupo pequeno de corpo inteiro à direita; pergunta no alto direito.",
+        "color": "Branco dominante, preto tipográfico e cores localizadas nas roupas; tons de pele próximos de uma fotografia de estúdio.",
+        "light": "Iluminação suave e ampla. Conservar volume dos rostos e sombras leves, evitando brilho dramático e pretos esmagados.",
+        "finish": "Recortes fotográficos sobre branco, cabelos e tecido preservados, sem textura de desenho evidente. Não inferir vetorização a partir da limpeza do recorte.",
+        "typography": "Sans-serif preta muito pesada, título curto no alto; caixa branca de cantos arredondados e contorno preto quando presente. Texto em camada editável.",
+        "adjustments": "O tamanho do retrato cria hierarquia. Textura de cabelo, óculos e casaco permanece visível sem glow.",
+        "recipe": "Large waist-up portrait on the left, small full-body supporting group on the right, seamless white background and soft neutral studio light. Preserve fine hair, glasses and fabric texture. Reserve upper right for a short editable headline."
+      }
+    },
+    {
+      "id": "7mZTnMmWghM",
+      "title": "1 CANDIDATO A PRESIDENTE VS 30 INDECISOS ft. RONALDO CAIADO",
+      "channel": "Canal Foco",
+      "url": "https://www.youtube.com/watch?v=7mZTnMmWghM",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:38.009Z",
+      "bytes": 79638,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Retrato frontal grande à esquerda, roda de participantes pequena à direita e título acima da roda.",
+        "color": "Branco dominante, preto tipográfico e cores localizadas nas roupas; tons de pele próximos de uma fotografia de estúdio.",
+        "light": "Iluminação suave e ampla. Conservar volume dos rostos e sombras leves, evitando brilho dramático e pretos esmagados.",
+        "finish": "Recortes fotográficos sobre branco, cabelos e tecido preservados, sem textura de desenho evidente. Não inferir vetorização a partir da limpeza do recorte.",
+        "typography": "Sans-serif preta muito pesada, título curto no alto; caixa branca de cantos arredondados e contorno preto quando presente. Texto em camada editável.",
+        "adjustments": "Escala do protagonista contrasta com vista ampla do grupo. Elementos políticos pertencem ao assunto original, não ao estilo genérico.",
+        "recipe": "Large frontal foreground portrait on the left, small wide-angle circle of participants in the lower right on a white seamless studio. Neutral skin and restrained wardrobe accents. Preserve distinct scales without confusing perspective; upper right reserved for editable headline. No political symbols unless the brief requires them."
+      }
+    },
+    {
+      "id": "40W8JmUReXc",
+      "title": "1 PROFESSOR VS 30 REPROVADOS | Ft. Noslen",
+      "channel": "Canal Foco",
+      "url": "https://www.youtube.com/watch?v=40W8JmUReXc",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:38.173Z",
+      "bytes": 72622,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Retrato sorrindo com microfone à esquerda; roda de cadeiras no fundo à direita; título no alto.",
+        "color": "Branco dominante, preto tipográfico e cores localizadas nas roupas; tons de pele próximos de uma fotografia de estúdio.",
+        "light": "Iluminação suave e ampla. Conservar volume dos rostos e sombras leves, evitando brilho dramático e pretos esmagados.",
+        "finish": "Recortes fotográficos sobre branco, cabelos e tecido preservados, sem textura de desenho evidente. Não inferir vetorização a partir da limpeza do recorte.",
+        "typography": "Sans-serif preta muito pesada, título curto no alto; caixa branca de cantos arredondados e contorno preto quando presente. Texto em camada editável.",
+        "adjustments": "Roupa preta ancora o contraste, sem perder textura. A roda mantém um espaço branco central.",
+        "recipe": "Smiling foreground portrait on the left, optional microphone when relevant, smaller circle of seated participants on the right with open white space in its center. Soft broad light, dark clothing with visible texture. Upper-right editable headline area."
+      }
+    },
+    {
+      "id": "koC-wl5Aii0",
+      "title": "3 Anões Muito Fortes x 3 Mulheres Bombadas",
+      "channel": "Canal Foco",
+      "url": "https://www.youtube.com/watch?v=koC-wl5Aii0",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:38.327Z",
+      "bytes": 77306,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Duas equipes frente a frente, corpos em destaque, título no alto direito; branco entre silhuetas.",
+        "color": "Branco dominante, preto tipográfico e cores localizadas nas roupas; tons de pele próximos de uma fotografia de estúdio.",
+        "light": "Iluminação suave e ampla. Conservar volume dos rostos e sombras leves, evitando brilho dramático e pretos esmagados.",
+        "finish": "Recortes fotográficos sobre branco, cabelos e tecido preservados, sem textura de desenho evidente. Não inferir vetorização a partir da limpeza do recorte.",
+        "typography": "Sans-serif preta muito pesada, título curto no alto; caixa branca de cantos arredondados e contorno preto quando presente. Texto em camada editável.",
+        "adjustments": "Rosa nas roupas e roxo em uma palavra, sem caixa contornada. Manter anatomia individual, sem padronizar altura ou musculatura.",
+        "recipe": "Two small facing groups in a clean white studio, full-body silhouettes and natural individual anatomy. Localized magenta wardrobe accents, realistic skin detail and soft ground shadows. Reserve upper right for editable black typography with one purple accent word; no headline frame."
+      }
+    },
+    {
+      "id": "l6g0GOCiWVs",
+      "title": "CRISTÃO VS ATEU | Ft. Daniel Gontijo e Guilherme Freire",
+      "channel": "Canal Foco",
+      "url": "https://www.youtube.com/watch?v=l6g0GOCiWVs",
+      "provider": "ytdlp",
+      "importedAt": "2026-09-30T21:44:38.652Z",
+      "bytes": 50466,
+      "study": {
+        "version": "2026-09-30-v1",
+        "status": "Análise visual · geração não validada",
+        "composition": "Dois rostos de perfil se encaram; símbolo de versus no centro e faixa de título superior.",
+        "color": "Branco dominante, preto tipográfico e cores localizadas nas roupas; tons de pele próximos de uma fotografia de estúdio.",
+        "light": "Iluminação suave e ampla. Conservar volume dos rostos e sombras leves, evitando brilho dramático e pretos esmagados.",
+        "finish": "Recortes fotográficos sobre branco, cabelos e tecido preservados, sem textura de desenho evidente. Não inferir vetorização a partir da limpeza do recorte.",
+        "typography": "Sans-serif preta muito pesada, título curto no alto; caixa branca de cantos arredondados e contorno preto quando presente. Texto em camada editável.",
+        "adjustments": "Tensão vem de direção do olhar e proximidade. Fundo branco, roupas escuras; nenhum fundo épico necessário.",
+        "recipe": "Two opposing profile portraits looking toward each other, balanced scale and clean central gap, seamless white background and dark clothing. Soft neutral light, realistic skin texture and precise hair cutouts. Reserve top band for editable black headline and center for optional editable versus mark."
+      }
+    }
+  ]
+}

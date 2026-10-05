@@ -1,0 +1,10 @@
+.upscale-dialog label{display:flex;flex-direction:column;gap:8px;font-size:13px;min-width:0}
+.upscale-dialog select{width:100%;min-height:44px;background:#242a32;border:1px solid #555c68;border-radius:6px;color:inherit;padding:10px;font:inherit}
+.upscale-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.upscale-compare-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.upscale-compare-tools label{flex-direction:row;align-items:center;min-height:44px}
+.upscale-preview{width:100%;overflow:auto;max-height:390px;background:#111317;border:1px solid #454b55;border-radius:6px}
+.upscale-preview img{display:block;width:100%;height:auto;max-width:none}
+.upscale-preview.actual-size img{width:auto;height:auto}
+.upscale-dialog details{margin:16px 0}.upscale-dialog .modal-actions{flex-wrap:wrap}
+@media(max-width:600px){.upscale-fields{grid-template-columns:1fr}.upscale-dialog select{font-size:16px}.upscale-dialog .modal-actions button{width:100%}.upscale-preview{max-height:280px}}
