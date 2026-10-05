@@ -1,5 +1,11 @@
 # Thumbnail Studio
 
+## Correção por área · 05/10/2026
+
+Em projetos gerados por IA, **Selecionar área para IA** (embaixo da imagem) permite pintar com pincel/borracha, ou usar atalhos de região (metades, topo, base, centro, compatíveis com teclado) para indicar a parte que a IA pode mudar. A correção continua exigindo confirmação e custo igual ao de uma correção comum. O servidor envia a máscara à OpenAI (campo `mask`), descreve a região no prompt (também para o Google) e **recompõe o resultado sobre a imagem original**: fora da área selecionada os pixels permanecem os da versão anterior, com transição suave de poucos pixels dentro da borda. Áreas menores que 0,5% ou maiores que 90% são recusadas antes de reservar orçamento. Versões ficam registradas como "Correção por IA em área". Detalhes e limites em [correcao-por-area-v1.md](design/correcao-por-area-v1.md).
+
+Testes: `npm run test:api` (máscara, recomposição, orçamento) e `tests/area-edit.spec.ts` (desktop e celular, respostas simuladas). Nenhuma chamada paga foi feita; o comportamento real de cada modelo com máscara ainda não foi validado.
+
 ## Upscale por camadas · 30/09/2026
 
 No editor, abra **Baixar** para exportar em 720p, 1080p, 1440p ou **4K UHD (3840 × 2160)**. Ampliação convencional e super-resolução local com Real-ESRGAN, sem créditos de API, com comparação antes/depois, zoom 100%, cancelamento e reaproveitamento da imagem base. Textos editáveis são desenhados na resolução final; originais e versões são preservados. O modelo local já foi instalado neste computador. Novas gerações preservam também a fonte na resolução recebida. [Funcionamento, instalação e validação](design/upscale-entrega-v1.md).

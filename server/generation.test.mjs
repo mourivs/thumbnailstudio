@@ -6,7 +6,7 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 import sharp from 'sharp';
 import {createApp} from './app.mjs';
-import {callProvider,models,normalizeImage,validateBrief,composePrompt} from './providers.mjs';
+import {callProvider,models,normalizeImage,validateBrief,composePrompt,describeMask} from './providers.mjs';
 const brief={model:'openai-sunburst',description:'Uma viagem ao Japão e um hambúrguer preto.',title:'Japão',referenceId:'discovery',attachments:[]};
 const fixture=await sharp({create:{width:320,height:180,channels:3,background:'#5798ab'}}).png().toBuffer();
 const output=await sharp(fixture).resize(1280,720).png().toBuffer();
@@ -113,4 +113,58 @@ test('referência visual e correção chegam na ordem correta ao fornecedor',asy
  assert.equal((await app.request('/api/generation/jobs','POST',data)).status,202);assert.equal(calls,1);
  const c=await(await fetch(app.base+'/api/generation/config')).json();assert.equal(c.maxRequests,null);assert.equal(c.accounting.reservedUsd,0);assert.equal(c.accounting.estimatedUsd,0.0057);assert.equal(c.accounting.confirmedUsd,null);assert.equal(c.models[0].available,true);
  const bad={...data,requestId:randomUUID(),libraryReferenceId:'nonexistent'};assert.equal((await app.request('/api/generation/jobs','POST',bad)).status,404);assert.equal(calls,1);
+});
+
+async function maskPng(rect,w=320,h=180){
+ const overlay=await sharp({create:{width:rect.width,height:rect.height,channels:3,background:'#fff'}}).png().toBuffer();
+ const png=await sharp({create:{width:w,height:h,channels:3,background:'#000'}}).composite([{input:overlay,left:rect.left,top:rect.top}]).png().toBuffer();
+ return 'data:image/png;base64,'+png.toString('base64');
+}
+const pixel=async(buffer,x,y)=>{const {data,info}=await sharp(buffer).removeAlpha().raw().toBuffer({resolveWithObject:true});const i=(y*info.width+x)*3;return [...data.subarray(i,i+3)];};
+
+test('edição por área: valida a máscara, descreve a região no prompt e recusa áreas extremas',async()=>{
+ const left=await maskPng({left:0,top:0,width:160,height:180});
+ const edit={image:'data:image/png;base64,'+fixture.toString('base64'),instruction:'Troque a cor do fundo',mask:left};
+ const valid=validateBrief({...brief,edit});
+ assert.equal(valid.edit.mask,left);
+ const {coverage,region}=await describeMask(left);
+ assert.ok(Math.abs(coverage-0.5)<0.02);assert.match(region,/x=0% to 50%/);
+ valid.edit.region=region;assert.match(composePrompt(valid),/LOCAL[\s\S]*x=0% to 50%/);
+ assert.ok(!composePrompt(validateBrief({...brief,edit:{...edit,mask:undefined}})).includes('LOCAL'));
+ assert.throws(()=>validateBrief({...brief,edit:{...edit,mask:'https://example.com/m.png'}}),/Máscara/);
+ await assert.rejects(async()=>describeMask(await maskPng({left:0,top:0,width:2,height:2})),/entre 0,5% e 90%/);
+ await assert.rejects(async()=>describeMask(await maskPng({left:0,top:0,width:320,height:180})),/entre 0,5% e 90%/);
+ await assert.rejects(()=>describeMask('data:image/png;base64,'+Buffer.from('<svg/>').toString('base64')),/Máscara/);
+});
+
+test('edição por área: o fornecedor recebe a máscara e os pixels fora da área permanecem idênticos',async()=>{
+ const mask=await maskPng({left:0,top:0,width:160,height:180});
+ const baseBytes=await sharp({create:{width:320,height:180,channels:3,background:'#5798ab'}}).png().toBuffer();
+ const changed=await sharp({create:{width:320,height:180,channels:3,background:'#ff0000'}}).png().toBuffer();
+ let sawMask=false;
+ const fetchImpl=async(url,options)=>{
+  const sent=options.body.get('mask');assert.ok(sent,'máscara enviada ao fornecedor');sawMask=true;
+  const sentMeta=await sharp(Buffer.from(await sent.arrayBuffer())).metadata();assert.equal(sentMeta.channels,4);
+  const alpha=await sharp(Buffer.from(await sent.arrayBuffer())).ensureAlpha().raw().toBuffer();
+  assert.equal(alpha[3],0,'área editável transparente');assert.equal(alpha[(sentMeta.width-1)*4+3],255,'área preservada opaca');
+  return new Response(JSON.stringify({data:[{b64_json:changed.toString('base64')}]}));
+ };
+ const edit={image:'data:image/png;base64,'+baseBytes.toString('base64'),instruction:'Fundo vermelho',mask};
+ const result=await callProvider(models[0],validateBrief({...brief,edit}),[baseBytes],{fetchImpl,key:'k'});
+ assert.ok(sawMask);
+ assert.deepEqual(await pixel(result.original,5,90),[255,0,0]);
+ assert.deepEqual(await pixel(result.original,315,90),[0x57,0x98,0xab]);
+ assert.deepEqual(await pixel(result.image,1275,360),[0x57,0x98,0xab]);
+ const edge=await pixel(result.original,159,90);assert.ok(edge[0]>0x57&&edge[0]<255,'transição suave dentro da área');
+});
+
+test('API: máscara inválida é recusada antes de reservar orçamento',async(t)=>{
+ const directory=await mkdtemp(path.join(os.tmpdir(),'thumbnail-mask-'));
+ let calls=0;const app=await start(t,{directory,env:{GENERATION_ENABLED:'true',GENERATION_BUDGET_ONLY:'true',GENERATION_BUDGET_USD:'5',OPENAI_API_KEY:'k'},provider:async()=>{calls++;return {image:output}}});
+ const image='data:image/png;base64,'+fixture.toString('base64');
+ const tiny=await maskPng({left:0,top:0,width:2,height:2});
+ assert.equal((await app.request('/api/generation/jobs','POST',{...brief,requestId:randomUUID(),confirmed:true,edit:{image,instruction:'x',mask:tiny}})).status,400);
+ assert.equal(calls,0);assert.equal((await(await fetch(app.base+'/api/generation/config')).json()).requestsUsed,0);
+ const good=await maskPng({left:0,top:0,width:160,height:180});
+ assert.equal((await app.request('/api/generation/jobs','POST',{...brief,requestId:randomUUID(),confirmed:true,edit:{image,instruction:'x',mask:good}})).status,202);
 });

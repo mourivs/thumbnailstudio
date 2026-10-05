@@ -6,7 +6,7 @@ import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {mkdir,readFile,writeFile,rename,unlink} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {models as baseModels,ApiError,validateBrief,normalizeImage,callProvider} from './providers.mjs';
+import {models as baseModels,ApiError,validateBrief,normalizeImage,callProvider,describeMask} from './providers.mjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -106,6 +106,7 @@ export async function createApp({env=process.env,directory=path.join(ROOT,'.loca
      const model=models.find(m=>m.id===brief.model);
      if(!permitted(model))throw new ApiError(403,'Geração indisponível. Configure credencial, autorização e limites no arquivo local do servidor.');
      if(busy)throw new ApiError(429,'Já existe uma geração em andamento. Aguarde concluir.');
+     if(brief.edit?.mask)brief.edit.region=(await describeMask(brief.edit.mask)).region;
      const images=[];if(brief.edit)images.push(await normalizeImage(brief.edit.image,{maxBytes:16_000_000}));for(const a of brief.attachments)if(a.kind!=='script')images.push(await normalizeImage(a.src));
      if(brief.libraryReferenceId)images.push(await normalizeImage('data:image/webp;base64,'+(await library.image(brief.libraryReferenceId)).toString('base64')));
      const j={id:body.requestId,hash,model:model.model,provider:model.provider,status:'running',reservedUsd:model.reserveUsd,startedAt:new Date().toISOString()};

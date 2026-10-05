@@ -30,6 +30,52 @@ export async function normalizeImage(src,{maxBytes=8*1024*1024}={}){
   return await img.rotate().resize(1024,1024,{fit:'inside',withoutEnlargement:true}).png().toBuffer();
  }catch{throw new ApiError(400,'Não foi possível decodificar a imagem. Use uma imagem estática de até 40 megapixels.');}
 }
+const maskPattern=/^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/;
+// Mask contract: opaque PNG, white = area the AI may change, black = preserved. Decoded at any size.
+export async function decodeMask(src,{width,height}){
+ const match=typeof src==='string'&&src.length<=4_000_000?maskPattern.exec(src):null;
+ if(!match)throw new ApiError(400,'Máscara de área inválida.');
+ try{
+  const {data}=await sharp(Buffer.from(match[1],'base64'),{limitInputPixels:20_000_000,failOn:'warning'}).flatten({background:'#000'}).greyscale().resize(width,height,{fit:'fill'}).threshold(128).raw().toBuffer({resolveWithObject:true});
+  return data;
+ }catch{throw new ApiError(400,'Máscara de área inválida.');}
+}
+// Validates the mask early (before any budget is reserved) and describes it in words for the prompt.
+export async function describeMask(src){
+ const w=128,h=72,data=await decodeMask(src,{width:w,height:h});
+ let count=0,x0=w,x1=-1,y0=h,y1=-1;
+ for(let i=0;i<data.length;i++)if(data[i]){count++;const x=i%w,y=(i/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+ const coverage=count/data.length;
+ if(coverage<0.005||coverage>0.9)throw new ApiError(400,'Selecione uma área entre 0,5% e 90% da imagem. Para mudar a imagem inteira, envie a correção sem área.');
+ const pct=(v,total)=>Math.round((v/total)*100);
+ return {coverage,region:`covering about ${Math.round(coverage*100)}% of the frame; bounding box from x=${pct(x0,w)}% to ${pct(x1+1,w)}% (left to right) and y=${pct(y0,h)}% to ${pct(y1+1,h)}% (top to bottom)`};
+}
+// Recomposes the provider result over the original so everything outside the painted area stays identical.
+export async function compositeMasked(baseBytes,resultBytes,maskSrc){
+ const {width,height}=await sharp(resultBytes).metadata();
+ const base=await sharp(baseBytes).rotate().resize(width,height,{fit:'fill'}).removeAlpha().raw().toBuffer();
+ const result=await sharp(resultBytes).removeAlpha().raw().toBuffer();
+ const hard=await decodeMask(maskSrc,{width,height});
+ const sigma=Math.max(0.5,width/256),pad=Math.ceil(sigma*4);
+ // Pad with copies of the border so the feather never fades the region at the image edges.
+ // precision:'float' keeps fully selected pixels at exactly 255 (the default integer kernel loses ~2%).
+ const padded=await sharp(hard,{raw:{width,height,channels:1}}).extend({top:pad,bottom:pad,left:pad,right:pad,extendWith:'copy'}).blur({sigma,precision:'float',minAmplitude:0.001}).extractChannel(0).raw().toBuffer();
+ const stride=width+2*pad,soft=Buffer.allocUnsafe(width*height);
+ for(let y=0;y<height;y++)padded.copy(soft,y*width,(y+pad)*stride+pad,(y+pad)*stride+pad+width);
+ const out=Buffer.allocUnsafe(width*height*3);
+ for(let i=0;i<hard.length;i++){
+  const a=hard[i]?Math.min(soft[i],hard[i])/255:0;
+  for(let c=0;c<3;c++)out[i*3+c]=Math.round(base[i*3+c]*(1-a)+result[i*3+c]*a);
+ }
+ return sharp(out,{raw:{width,height,channels:3}}).png().toBuffer();
+}
+async function providerMask(maskSrc,baseImage){
+ const {width,height}=await sharp(baseImage).metadata();
+ const hard=await decodeMask(maskSrc,{width,height});
+ const rgba=Buffer.alloc(width*height*4,255);
+ for(let i=0;i<hard.length;i++)if(hard[i])rgba[i*4+3]=0;
+ return sharp(rgba,{raw:{width,height,channels:4}}).png().toBuffer();
+}
 export function validateBrief(value){
  if(!value||typeof value!=='object'||!models.some(m=>m.id===value.model))throw new ApiError(400,'Modelo inválido.');
  if(typeof value.description!=='string'||!value.description.trim()||value.description.length>2000)throw new ApiError(400,'Descreva o vídeo em até 2000 caracteres.');
@@ -40,7 +86,9 @@ export function validateBrief(value){
  const libraryReferenceId=value.libraryReferenceId??'';
  if(typeof libraryReferenceId!=='string'||(libraryReferenceId&&!/^[\w-]{11}$/.test(libraryReferenceId)))throw new ApiError(400,'Referência inválida.');
  let edit;
- if(value.edit!==undefined){if(!value.edit||typeof value.edit.image!=='string'||typeof value.edit.instruction!=='string'||!value.edit.instruction.trim()||value.edit.instruction.length>1000)throw new ApiError(400,'Descreva uma correção visual de até 1000 caracteres.');edit={image:value.edit.image,instruction:value.edit.instruction.trim()};}
+ if(value.edit!==undefined){if(!value.edit||typeof value.edit.image!=='string'||typeof value.edit.instruction!=='string'||!value.edit.instruction.trim()||value.edit.instruction.length>1000)throw new ApiError(400,'Descreva uma correção visual de até 1000 caracteres.');
+  if(value.edit.mask!==undefined&&(typeof value.edit.mask!=='string'||!maskPattern.test(value.edit.mask)||value.edit.mask.length>4_000_000))throw new ApiError(400,'Máscara de área inválida.');
+  edit={image:value.edit.image,instruction:value.edit.instruction.trim(),...(value.edit.mask?{mask:value.edit.mask}:{})};}
  let scriptLength=0;
  const attachments=value.attachments.map(a=>{
   if(!a||!['photo','frame','script'].includes(a.kind))throw new ApiError(400,'Material inválido.');
@@ -57,7 +105,8 @@ export function validateBrief(value){
 }
 export function composePrompt(brief){
  const roles=brief.attachments.filter(a=>a.kind!=='script').map((a,i)=>`Image ${i+1+(brief.edit?1:0)}: ${a.kind==='photo'?'identity/subject reference; preserve facial anatomy and recognizable physical features':'video frame: use authentic scene/object details'}.`).join('\n');
- const editRole=brief.edit?'Image 1 is the current thumbnail to EDIT. Apply only the visual correction in editInstruction; preserve composition, physical identity and all unrelated details. Existing baked-in text must be preserved unless the correction explicitly changes it. Editable overlays are not included and must not be recreated.':'';
+ const areaRole=brief.edit?.mask?`The correction is LOCAL. Change only this region of Image 1 (${brief.edit.region??'the area marked by the supplied mask'}); where a mask image is supplied, its transparent pixels mark that region. Everything outside the region must stay identical to Image 1: same faces, objects, lighting and colors. Blend the region edges naturally with the surroundings.`:'';
+ const editRole=brief.edit?'Image 1 is the current thumbnail to EDIT. Apply only the visual correction in editInstruction; preserve composition, physical identity and all unrelated details. Existing baked-in text must be preserved unless the correction explicitly changes it. Editable overlays are not included and must not be recreated.'+(areaRole?'\n'+areaRole:''):'';
  const referenceRole=brief.libraryReferenceId?'The LAST image is a STYLE reference only: borrow hierarchy, color relationships and lighting, never copy its people, identity, logos, text or scene literally. The video brief and identity photos override this style reference.':'';
  return `${editRole}
 ${referenceRole}
@@ -93,6 +142,7 @@ export async function callProvider(model,brief,images,{fetchImpl=fetch,key,signa
   if(images.length){
    endpoint='edits';body=new FormData();for(const [k,v] of Object.entries(fields))body.append(k,String(v));
    images.forEach((img,i)=>body.append('image[]',new Blob([img],{type:'image/png'}),`reference-${i+1}.png`));
+   if(brief.edit?.mask)body.append('mask',new Blob([await providerMask(brief.edit.mask,images[0])],{type:'image/png'}),'mask.png');
   }else{headers['Content-Type']='application/json';body=JSON.stringify(fields);}
   result=await limitedJson(await fetchImpl(`https://api.openai.com/v1/images/${endpoint}`,{method:'POST',headers,body,signal,redirect:'error'}));
   base64=result.data?.[0]?.b64_json;
@@ -109,7 +159,11 @@ export async function callProvider(model,brief,images,{fetchImpl=fetch,key,signa
   const source=sharp(Buffer.from(base64,'base64'),{limitInputPixels:25_000_000,failOn:'warning'});
   const meta=await source.metadata();
   if(!['png','jpeg','webp'].includes(meta.format)||(meta.pages??1)>1)throw new Error('format');
-  const original=await source.rotate().png().toBuffer();
+  let original=await source.rotate().png().toBuffer();
+  if(brief.edit?.mask){
+   const m=/^data:image\/(?:png|jpeg|webp);base64,(.+)$/.exec(brief.edit.image);
+   original=await compositeMasked(Buffer.from(m[1],'base64'),original,brief.edit.mask);
+  }
   if(original.length>16_000_000)throw new Error('size');
   const image=await sharp(original).resize(1280,720,{fit:'contain',background:'#111317'}).png().toBuffer();
   return {image,original,usage:result.usage??result.usageMetadata??null};

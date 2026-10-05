@@ -32,7 +32,7 @@ export async function finishGeneration(project:Project,job:GenerationJob,token:s
  const blob=await response.blob();
  const image=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result as string);reader.onerror=reject;reader.readAsDataURL(blob)});
  const scene={...project.scene,background:image,texts:project.pendingEdit?project.scene.texts:[]};
- const result:Project={...project,origin:'generated',scene,versions:[...(project.pendingEdit?[...project.versions,{id:crypto.randomUUID(),label:'Antes da correção',scene:clone(project.scene),date:new Date().toISOString()}]:[]),{id:crypto.randomUUID(),label:project.pendingEdit?'Correção por IA':'Original gerado por IA',scene:clone(scene),date:new Date().toISOString()}],generation:{jobId:job.id,provider:job.provider,model:job.model,elapsedMs:job.elapsedMs,reservedUsd:job.reservedUsd,recipeVersion:job.recipeVersion},resultJobIds:[...new Set([...(project.resultJobIds??[]),job.id])],pendingEdit:undefined,messages:[...project.messages,...(project.pendingEdit?[{id:crypto.randomUUID(),role:'user' as const,text:project.pendingEdit.instruction}]:[]),{id:crypto.randomUUID(),role:'assistant',text:'Imagem criada por '+job.model+'. Confira rosto, mãos, texto e composição. Textos editáveis e logo foram preservados; compare com a versão anterior.'}],updatedAt:new Date().toISOString()};
+ const result:Project={...project,origin:'generated',scene,versions:[...(project.pendingEdit?[...project.versions,{id:crypto.randomUUID(),label:'Antes da correção',scene:clone(project.scene),date:new Date().toISOString()}]:[]),{id:crypto.randomUUID(),label:project.pendingEdit?project.pendingEdit.mask?'Correção por IA em área':'Correção por IA':'Original gerado por IA',scene:clone(scene),date:new Date().toISOString()}],generation:{jobId:job.id,provider:job.provider,model:job.model,elapsedMs:job.elapsedMs,reservedUsd:job.reservedUsd,recipeVersion:job.recipeVersion},resultJobIds:[...new Set([...(project.resultJobIds??[]),job.id])],pendingEdit:undefined,messages:[...project.messages,...(project.pendingEdit?[{id:crypto.randomUUID(),role:'user' as const,text:project.pendingEdit.instruction}]:[]),{id:crypto.randomUUID(),role:'assistant',text:'Imagem criada por '+job.model+'. Confira rosto, mãos, texto e composição. Textos editáveis e logo foram preservados; compare com a versão anterior.'+(project.pendingEdit?.mask?' Somente a área selecionada foi recomposta; o restante vem da imagem anterior. Confira as bordas da área.':'')}],updatedAt:new Date().toISOString()};
  await saveProject(result);localStorage.removeItem(pendingKey);return result;
 }
 export async function removeRemoteResult(project:Project){
@@ -44,9 +44,9 @@ export async function removeRemoteResult(project:Project){
  if(pendingGeneration()===project.id)localStorage.removeItem(pendingKey);
 }
 
-export async function prepareEdit(project:Project,instruction:string,model:string){
+export async function prepareEdit(project:Project,instruction:string,model:string,mask?:string|null){
  if(project.versions.length>18)throw new Error('Limite de versões: crie outro projeto antes de corrigir por IA.');
- const draft:Project={...clone(project),pendingEdit:{instruction:instruction.trim(),image:project.scene.background},resultJobIds:[...new Set([...(project.resultJobIds??[]),...(project.generation?[project.generation.jobId]:[])])],generation:{jobId:crypto.randomUUID(),model,provider:'',elapsedMs:0,reservedUsd:0,recipeVersion:'thumbnail-v2'}};
+ const draft:Project={...clone(project),pendingEdit:{instruction:instruction.trim(),image:project.scene.background,...(mask?{mask}:{})},resultJobIds:[...new Set([...(project.resultJobIds??[]),...(project.generation?[project.generation.jobId]:[])])],generation:{jobId:crypto.randomUUID(),model,provider:'',elapsedMs:0,reservedUsd:0,recipeVersion:'thumbnail-v2'}};
  await saveProject(draft);localStorage.setItem(pendingKey,draft.id);return draft;
 }
 

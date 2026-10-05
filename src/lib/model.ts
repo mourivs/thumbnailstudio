@@ -14,7 +14,7 @@ export interface GenerationText { mode: 'with-text' | 'without-text'; text: stri
 export interface Project {
   libraryReferenceId?:string;
   resultJobIds?:string[];
-  pendingEdit?:{instruction:string;image:string};
+  pendingEdit?:{instruction:string;image:string;mask?:string};
   generationText?: GenerationText;
   origin?: 'demo' | 'pending' | 'generated';
   generation?: {jobId:string;model:string;provider:string;elapsedMs:number;reservedUsd:number;recipeVersion:string};
