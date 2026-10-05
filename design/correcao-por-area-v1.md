@@ -21,3 +21,12 @@ O teste real de correção (ver validacao-qualidade.md) alterou rosto, pele e m�
 
 ## Validação
 Contratos e recomposição em `server/generation.test.mjs` (pixels dentro e fora da área, máscara enviada ao fornecedor, rejeição antes do orçamento). Interface em `tests/area-edit.spec.ts`. Rodada paga com foto real autorizada em 05/10/2026: fora da área 0 pixels diferentes; dentro da área, com o rosto selecionado, a identidade NÃO foi preservada. Ver validacao-qualidade.md.
+
+## Proteger rosto · 05/10/2026
+
+Consequência do teste de identidade: a seleção ganhou uma segunda camada, **Proteger rosto** (azul). A máscara enviada à IA passa a ser *área pintada (ou a imagem inteira, se nada foi pintado) menos a zona protegida*. Assim:
+- uma área pintada por engano sobre o rosto tem essa parte retirada, e a interface avisa;
+- uma correção sem área (por exemplo, "fundo mais escuro") deixa de regenerar a imagem inteira: só o que está fora da zona protegida pode mudar, e o rosto permanece idêntico pela recomposição;
+- a proteção fica salva no projeto (`project.protect`) e continua valendo nas correções seguintes; a área pintada é consumida a cada correção.
+
+Limites: o usuário marca o rosto à mão (pincel ou atalhos de região); não há detecção automática de rostos. O que a IA reconstrói fora da zona protegida continua sujeito a revisão. A proteção não permite mudar a expressão: para isso ainda não existe um caminho que preserve a identidade (ver validacao-qualidade.md). Testado em tests/area-edit.spec.ts (máscara efetiva = área − proteção, proteção persistente), sem chamadas pagas; ainda não validado em rodada real paga.

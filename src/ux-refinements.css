@@ -129,3 +129,8 @@ html:has(dialog[open]){overflow:hidden}
 @media(max-width:600px){.area-row .chip{min-height:44px}.area-size input{width:90px}}
 .area-chip{display:block;line-height:1.7}.area-chip svg{vertical-align:-2px;margin-right:5px}
 .area-chip .text-button{display:inline;padding:0 0 0 4px;min-height:0;font-size:12px;text-decoration:underline;color:inherit}
+.area-overlays{position:absolute;inset:0;pointer-events:none;touch-action:none}
+.area-overlays.is-active{pointer-events:auto;cursor:crosshair;outline:2px dashed var(--coral);outline-offset:-2px}
+.area-overlays .area-overlay{pointer-events:none;opacity:.55}
+.area-row .chip.protect.active{border-color:#6aa7ff;color:#6aa7ff}
+.area-chip svg{display:inline-block}

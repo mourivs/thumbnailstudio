@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState,type PointerEvent,type ReactNode} from 'react';
-import {Brush,Eraser,Trash2} from 'lucide-react';
+import {Brush,Eraser,Trash2,ShieldCheck,Crop} from 'lucide-react';
 import {WIDTH,HEIGHT} from '../lib/renderer';
 
+type Layer='edit'|'protect';
+export interface AreaInfo{hasEdit:boolean;protectedShare:number;removedByProtection:boolean}
 const regions:{id:string;label:string;rect:[number,number,number,number]}[]=[
  {id:'left',label:'Metade esquerda',rect:[0,0,.5,1]},
  {id:'right',label:'Metade direita',rect:[.5,0,1,1]},
@@ -9,58 +11,99 @@ const regions:{id:string;label:string;rect:[number,number,number,number]}[]=[
  {id:'bottom',label:'Parte inferior',rect:[0,.5,1,1]},
  {id:'center',label:'Centro',rect:[.25,.15,.75,.85]},
 ];
-const coral='#ed9888';
+const colors:Record<Layer,string>={edit:'#ed9888',protect:'#6aa7ff'};
 const make=()=>{const c=document.createElement('canvas');c.width=WIDTH;c.height=HEIGHT;return c};
+const share=(canvas:HTMLCanvasElement)=>{
+ const small=document.createElement('canvas');small.width=128;small.height=72;
+ const ctx=small.getContext('2d',{willReadFrequently:true})!;ctx.drawImage(canvas,0,0,128,72);
+ const px=ctx.getImageData(0,0,128,72).data;let on=0;for(let i=3;i<px.length;i+=4)if(px[i]>127)on++;
+ return on/(128*72);
+};
+const toPng=(whiteLayer:HTMLCanvasElement)=>{const out=make(),ctx=out.getContext('2d')!;ctx.fillStyle='#000';ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.drawImage(whiteLayer,0,0);return out.toDataURL('image/png')};
 
-// Wraps the scene with a paint overlay. The mask is white (editable) on black, 1280x720, exported as a PNG data URL.
-export function AreaMask({active,value,onChange,children}:{active:boolean;value:string|null;onChange:(mask:string|null,percent:number)=>void;children:ReactNode}){
- const display=useRef<HTMLCanvasElement>(null),mask=useRef<HTMLCanvasElement|null>(null),last=useRef<{x:number;y:number}|null>(null);
- const [brush,setBrush]=useState(70),[erase,setErase]=useState(false),[percent,setPercent]=useState(0);
- const masks=()=>{mask.current??=make();return mask.current};
- function emit(){
-  const small=document.createElement('canvas');small.width=128;small.height=72;
-  const sctx=small.getContext('2d',{willReadFrequently:true})!;sctx.drawImage(masks(),0,0,128,72);
-  const px=sctx.getImageData(0,0,128,72).data;let on=0;for(let i=3;i<px.length;i+=4)if(px[i]>127)on++;
-  const share=on/(128*72);setPercent(share);
-  if(share<0.005){onChange(null,0);return}
-  const out=make(),ctx=out.getContext('2d')!;ctx.fillStyle='#000';ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.drawImage(masks(),0,0);
-  onChange(out.toDataURL('image/png'),share);
+// Paint overlay over the scene with two layers: "edit" (area the AI may change) and "protect" (faces/regions it must not touch).
+// The mask sent for correction is: edit (or the whole image when nothing is painted) minus protect. White = editable.
+export function AreaMask({active,value,protect,onChange,onProtect,children}:{active:boolean;value:string|null;protect:string|null;onChange:(mask:string|null,share:number,info:AreaInfo)=>void;onProtect:(mask:string|null)=>void;children:ReactNode}){
+ const displays={edit:useRef<HTMLCanvasElement>(null),protect:useRef<HTMLCanvasElement>(null)};
+ const masks=useRef<Record<Layer,HTMLCanvasElement>|null>(null),last=useRef<{x:number;y:number}|null>(null),loaded=useRef(false);
+ const [layer,setLayer]=useState<Layer>('edit'),[brush,setBrush]=useState(70),[erase,setErase]=useState(false);
+ const [editShare,setEditShare]=useState(0),[protectShare,setProtectShare]=useState(0),[removed,setRemoved]=useState(false);
+ const m=()=>{masks.current??={edit:make(),protect:make()};return masks.current};
+ const shown=active||editShare>0||protectShare>0;
+ function repaint(l:Layer){
+  const ctx=displays[l].current?.getContext('2d');if(!ctx)return;
+  ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,WIDTH,HEIGHT);ctx.drawImage(m()[l],0,0);
+  ctx.globalCompositeOperation='source-in';ctx.fillStyle=colors[l];ctx.fillRect(0,0,WIDTH,HEIGHT);ctx.globalCompositeOperation='source-over';
  }
- function clear(notify=true){
-  masks().getContext('2d')!.clearRect(0,0,WIDTH,HEIGHT);display.current?.getContext('2d')!.clearRect(0,0,WIDTH,HEIGHT);setPercent(0);
-  if(notify)onChange(null,0);
+ useEffect(()=>{repaint('edit');repaint('protect')},[shown]); // eslint-disable-line react-hooks/exhaustive-deps
+ // Recomputes the mask to send: edit (or everything) minus protect.
+ function emit(notifyProtect=false){
+  const e=share(m().edit),p=share(m().protect);setEditShare(e);setProtectShare(p);
+  const hasEdit=e>=0.005,hasProtect=p>=0.005;
+  if(notifyProtect)onProtect(hasProtect?toPng(m().protect):null);
+  if(!hasEdit&&!hasProtect){setRemoved(false);onChange(null,0,{hasEdit:false,protectedShare:0,removedByProtection:false});return}
+  const eff=make(),ctx=eff.getContext('2d')!;
+  if(hasEdit)ctx.drawImage(m().edit,0,0);else{ctx.fillStyle='#fff';ctx.fillRect(0,0,WIDTH,HEIGHT)}
+  if(hasProtect){ctx.globalCompositeOperation='destination-out';ctx.drawImage(m().protect,0,0)}
+  const s=share(eff),lost=hasEdit&&hasProtect&&s<e-0.002;setRemoved(lost);
+  onChange(s<0.005?null:toPng(eff),s,{hasEdit,protectedShare:hasProtect?p:0,removedByProtection:lost});
  }
- // The editor clears the selection after a correction finishes.
- useEffect(()=>{if(value===null&&percent>0)clear(false)},[value]); // eslint-disable-line react-hooks/exhaustive-deps
+ function clear(l:Layer){
+  m()[l].getContext('2d')!.clearRect(0,0,WIDTH,HEIGHT);repaint(l);emit(l==='protect');
+ }
+ // Restore a saved protection once, then rebuild the mask to send.
+ useEffect(()=>{
+  if(loaded.current||!protect)return;loaded.current=true;
+  const img=new Image();img.onload=()=>{
+   const c=document.createElement('canvas');c.width=WIDTH;c.height=HEIGHT;const ctx=c.getContext('2d',{willReadFrequently:true})!;ctx.drawImage(img,0,0,WIDTH,HEIGHT);
+   const d=ctx.getImageData(0,0,WIDTH,HEIGHT);for(let i=0;i<d.data.length;i+=4){const on=d.data[i]>127;d.data[i]=d.data[i+1]=d.data[i+2]=255;d.data[i+3]=on?255:0}
+   m().protect.getContext('2d')!.putImageData(d,0,0);emit();
+  };img.src=protect;
+ },[protect]); // eslint-disable-line react-hooks/exhaustive-deps
+ // The editor clears the area after a correction finishes; the protection stays.
+ useEffect(()=>{if(value===null&&editShare>0){m().edit.getContext('2d')!.clearRect(0,0,WIDTH,HEIGHT);repaint('edit');emit()}},[value]); // eslint-disable-line react-hooks/exhaustive-deps
  function paint(ctx:CanvasRenderingContext2D,color:string,from:{x:number;y:number},to:{x:number;y:number}){
-  ctx.globalCompositeOperation=erase?'destination-out':'source-over';ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=brush;ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
+  ctx.globalCompositeOperation=erase?'destination-out':'source-over';ctx.strokeStyle=color;ctx.lineWidth=brush;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();ctx.globalCompositeOperation='source-over';
  }
- function point(e:PointerEvent<HTMLCanvasElement>){const r=e.currentTarget.getBoundingClientRect();return {x:(e.clientX-r.left)*WIDTH/r.width,y:(e.clientY-r.top)*HEIGHT/r.height}}
- function down(e:PointerEvent<HTMLCanvasElement>){if(!active)return;e.currentTarget.setPointerCapture(e.pointerId);const p=point(e);last.current=p;stroke(p,p)}
- function stroke(a:{x:number;y:number},b:{x:number;y:number}){paint(masks().getContext('2d')!,'#fff',a,b);paint(display.current!.getContext('2d')!,coral,a,b)}
- function move(e:PointerEvent<HTMLCanvasElement>){if(!last.current)return;const p=point(e);stroke(last.current,p);last.current=p}
- function up(){if(!last.current)return;last.current=null;emit()}
+ function stroke(a:{x:number;y:number},b:{x:number;y:number}){
+  paint(m()[layer].getContext('2d')!,'#fff',a,b);const d=displays[layer].current?.getContext('2d');if(d)paint(d,colors[layer],a,b);
+ }
+ function point(e:PointerEvent<HTMLDivElement>){const r=e.currentTarget.getBoundingClientRect();return {x:(e.clientX-r.left)*WIDTH/r.width,y:(e.clientY-r.top)*HEIGHT/r.height}}
+ function down(e:PointerEvent<HTMLDivElement>){if(!active)return;e.currentTarget.setPointerCapture(e.pointerId);const p=point(e);last.current=p;stroke(p,p)}
+ function move(e:PointerEvent<HTMLDivElement>){if(!last.current)return;const p=point(e);stroke(last.current,p);last.current=p}
+ function up(){if(!last.current)return;last.current=null;emit(layer==='protect')}
  function fill([x0,y0,x1,y1]:[number,number,number,number]){
-  clear(false);
-  const targets:[CanvasRenderingContext2D,string][]=[[masks().getContext('2d')!,'#fff'],[display.current!.getContext('2d')!,coral]];
-  for(const [ctx,color] of targets){ctx.globalCompositeOperation='source-over';ctx.fillStyle=color;ctx.fillRect(x0*WIDTH,y0*HEIGHT,(x1-x0)*WIDTH,(y1-y0)*HEIGHT)}
-  emit();
+  const ctx=m()[layer].getContext('2d')!;ctx.clearRect(0,0,WIDTH,HEIGHT);ctx.fillStyle='#fff';ctx.fillRect(x0*WIDTH,y0*HEIGHT,(x1-x0)*WIDTH,(y1-y0)*HEIGHT);
+  repaint(layer);emit(layer==='protect');
  }
+ const percent=(v:number)=>Math.max(1,Math.round(v*100));
+ const status=editShare>=0.005
+  ?'Área para a IA: '+percent(editShare)+'% da imagem.'+(protectShare>=0.005?' Zona protegida: '+percent(protectShare)+'%.':'')+(removed?' A parte da área que cobria a zona protegida foi retirada.':'')
+  :protectShare>=0.005?'Nenhuma área pintada: a correção atuará na imagem inteira, exceto a zona protegida ('+percent(protectShare)+'%).':'Nenhuma área selecionada. A correção atuará na imagem inteira.';
  return <>
   <div className="area-stack">{children}
-   {(active||percent>0)&&<canvas ref={display} className={'area-overlay '+(active?'is-active':'')} width={WIDTH} height={HEIGHT} aria-hidden="true" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}/>}
+   {shown&&<div className={'area-overlays '+(active?'is-active':'')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <canvas ref={displays.edit} className="area-overlay" width={WIDTH} height={HEIGHT} aria-hidden="true"/>
+    <canvas ref={displays.protect} className="area-overlay" width={WIDTH} height={HEIGHT} aria-hidden="true"/>
+   </div>}
   </div>
-  {active&&<div className="area-tools" role="group" aria-label="Seleção de área para correção por IA">
-   <p className="subtle">Pinte a parte da imagem que a IA pode mudar. O restante é recomposto a partir da imagem atual. A seleção não garante resultado perfeito.</p>
+  {active&&<div className="area-tools" role="group" aria-label="Área e proteção para correção por IA">
+   <div className="area-row" role="group" aria-label="O que pintar">
+    <button type="button" className={'chip '+(layer==='edit'?'active':'')} aria-pressed={layer==='edit'} onClick={()=>setLayer('edit')}><Crop size={13}/> Área para a IA</button>
+    <button type="button" className={'chip protect '+(layer==='protect'?'active':'')} aria-pressed={layer==='protect'} onClick={()=>setLayer('protect')}><ShieldCheck size={13}/> Proteger rosto</button>
+   </div>
+   <p className="subtle">{layer==='protect'
+    ?'Pinte os rostos e tudo que não pode mudar. Essa zona nunca é enviada para alteração e permanece idêntica à imagem atual.'
+    :'Pinte a parte da imagem que a IA pode mudar. Não pinte rostos: a IA reconstrói o rosto e a pessoa pode deixar de ser reconhecível. Marque-os em Proteger rosto.'}</p>
    <div className="area-row">
     <button type="button" className={'chip '+(!erase?'active':'')} aria-pressed={!erase} onClick={()=>setErase(false)}><Brush size={13}/> Pincel</button>
     <button type="button" className={'chip '+(erase?'active':'')} aria-pressed={erase} onClick={()=>setErase(true)}><Eraser size={13}/> Borracha</button>
     <label className="area-size">Tamanho<input aria-label="Tamanho do pincel" type="range" min="20" max="220" value={brush} onChange={e=>setBrush(+e.target.value)}/></label>
-    <button type="button" className="text-button" onClick={()=>clear()} disabled={!percent}><Trash2 size={13}/> Limpar</button>
+    <button type="button" className="text-button" onClick={()=>clear(layer)} disabled={!(layer==='edit'?editShare:protectShare)}><Trash2 size={13}/> {layer==='edit'?'Limpar área':'Limpar proteção'}</button>
    </div>
    <div className="area-row" role="group" aria-label="Atalhos de região">{regions.map(r=><button type="button" key={r.id} className="chip" onClick={()=>fill(r.rect)}>{r.label}</button>)}</div>
-   <p className="area-status" role="status">{percent>0?'Área selecionada: '+Math.max(1,Math.round(percent*100))+'% da imagem.':'Nenhuma área selecionada. A correção atuará na imagem inteira.'}</p>
+   <p className="area-status" role="status">{status}</p>
   </div>}
  </>;
 }

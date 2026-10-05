@@ -24,15 +24,19 @@ test('correção por IA em área: seleção, revisão, máscara enviada e versã
  await select.click();
  await expect(page.getByRole('status').filter({hasText:'Nenhuma área selecionada'})).toBeVisible();
  await page.getByRole('button',{name:'Metade esquerda',exact:true}).click();
- await expect(page.getByRole('status').filter({hasText:'Área selecionada: 50%'})).toBeVisible();
+ await expect(page.getByRole('status').filter({hasText:'Área para a IA: 50%'})).toBeVisible();
 
  // Pincel: um traço sobre o canvas acrescenta área à seleção.
- await page.getByRole('button',{name:'Limpar'}).click();
- const box=(await page.locator('.area-overlay').boundingBox())!;
+ await page.getByRole('button',{name:'Limpar área'}).click();
+ const box=(await page.locator('.area-overlays').boundingBox())!;
  await page.mouse.move(box.x+box.width*.6,box.y+box.height*.5);await page.mouse.down();
  await page.mouse.move(box.x+box.width*.9,box.y+box.height*.5,{steps:8});await page.mouse.up();
- await expect(page.getByRole('status').filter({hasText:/Área selecionada: \d+%/})).toBeVisible();
- await page.getByRole('button',{name:'Metade direita',exact:true}).click();
+ await expect(page.getByRole('status').filter({hasText:/Área para a IA: \d+%/})).toBeVisible();
+ await page.getByRole('button',{name:'Metade esquerda',exact:true}).click();
+ // Proteção: o centro (x 25%–75%) não pode ser enviado para alteração, mesmo dentro da área pintada.
+ await page.getByRole('button',{name:'Proteger rosto'}).click();
+ await page.getByRole('button',{name:'Centro',exact:true}).click();
+ await expect(page.getByRole('status').filter({hasText:'Zona protegida: 35%'})).toContainText('foi retirada');
  await page.screenshot({path:info.outputPath('area-selection.png'),scale:'css'});
 
  const adjustTab=page.getByRole('navigation',{name:'Painéis do editor'}).getByRole('button',{name:'Ajustar'});
@@ -53,9 +57,12 @@ test('correção por IA em área: seleção, revisão, máscara enviada e versã
  expect(edit.instruction).toBe('Deixe o fundo azul mais escuro');
  expect(edit.mask).toMatch(/^data:image\/png;base64,/);
  expect(edit.image).toMatch(/^data:image\/png;base64,/);
- // A área é consumida pela correção: o editor volta ao estado sem seleção.
+ // Máscara enviada = área (metade esquerda) menos a proteção (centro): só 0–25% fica editável.
+ const samples=await page.evaluate(async(src:string)=>{const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d')!;x.drawImage(img,0,0);return [.1,.4,.8].map(f=>x.getImageData(Math.round(f*img.width),Math.round(img.height/2),1,1).data[0])},edit.mask);
+ expect(samples[0]).toBeGreaterThan(200);expect(samples[1]).toBeLessThan(50);expect(samples[2]).toBeLessThan(50);
+ // A área é consumida pela correção, mas a proteção permanece: a próxima correção vale para a imagem inteira exceto a zona protegida.
  await expect(page.getByRole('button',{name:'Selecionar área para IA',exact:true})).toBeVisible();
- await expect(page.locator('.area-chip')).toHaveCount(0);
+ await expect(page.locator('.area-chip')).toContainText('exceto o rosto protegido');
  await page.getByRole('button',{name:'Comparar',exact:true}).click();
  await expect(page.getByLabel('Versão para comparar')).toContainText('Correção por IA em área');
 });
