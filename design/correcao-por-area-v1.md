@@ -13,11 +13,11 @@ O teste real de correção (ver validacao-qualidade.md) alterou rosto, pele e m�
 
 ## Limites conhecidos
 - A recomposição garante o que fica fora da área; **não** garante qualidade dentro dela nem coerência de luz nas bordas. Revisar o resultado e comparar versões.
-- Se a pessoa estiver parcialmente dentro da área, o rosto pode mudar na parte selecionada. Selecionar o rosto inteiro ou nenhuma parte dele.
+- **Confirmado em teste real:** se o rosto estiver dentro da área, o modelo o reconstrói e a pessoa deixa de ser reconhecível. Use a correção em área para fundo, objetos e cenário, não para alterar o rosto.
 - A base é a imagem do projeto na resolução guardada; imagens de gerações antigas podem ter menos resolução.
 - Não se sabe ainda se os modelos usados respeitam o campo `mask`; por isso a recomposição é feita sempre, independentemente do fornecedor.
 - Seleção por pincel exige ponteiro/toque; teclado usa os atalhos de região. Não há seleção por contorno de pessoa ou objeto.
 - Texto incorporado na imagem por IA fica sujeito à mesma regra: só muda se estiver dentro da área.
 
 ## Validação
-Contratos e recomposição em `server/generation.test.mjs` (pixels dentro e fora da área, máscara enviada ao fornecedor, rejeição antes do orçamento). Interface em `tests/area-edit.spec.ts`. Pendente: uma rodada paga autorizada, com foto real, comparando rosto antes/depois.
+Contratos e recomposição em `server/generation.test.mjs` (pixels dentro e fora da área, máscara enviada ao fornecedor, rejeição antes do orçamento). Interface em `tests/area-edit.spec.ts`. Rodada paga com foto real autorizada em 05/10/2026: fora da área 0 pixels diferentes; dentro da área, com o rosto selecionado, a identidade NÃO foi preservada. Ver validacao-qualidade.md.
