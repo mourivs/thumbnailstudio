@@ -1,33 +1,117 @@
-import {useEffect,useRef,useState,type PointerEvent} from 'react';
-import {renderScene,textBounds,WIDTH,HEIGHT,type Bounds} from '../lib/renderer';
+import {useEffect,useMemo,useRef,useState,type PointerEvent as ReactPointerEvent} from 'react';
+import {renderScene,WIDTH,HEIGHT} from '../lib/renderer';
 import type {Composition} from '../lib/model';
-export function SceneCanvas({scene,selected,onSelect,onMove,small=false}:{scene:Composition;selected?:string|null;onSelect?:(id:string|null)=>void;onMove?:(id:string,x:number,y:number)=>void;small?:boolean}){
+import {dragHandle,find,hitTest,layerOf,movePatch,scaleUniform,snapCenter,snapRotation,type AnyLayer,type Handle,type LayerKind,type Patch} from '../lib/transform';
+
+type Gesture=
+ |{mode:'move';id:string;kind:LayerKind;layer:AnyLayer;start:{x:number;y:number};cx:number;cy:number}
+ |{mode:'handle';id:string;kind:LayerKind;layer:AnyLayer;handle:Handle}
+ |{mode:'rotate';id:string;kind:LayerKind;layer:AnyLayer;cx:number;cy:number;startAngle:number;startRot:number}
+ |{mode:'pinch';id:string;kind:LayerKind;layer:AnyLayer;d0:number;a0:number;startRot:number};
+const HANDLES:{h:Handle;label:string}[]=[{h:'nw',label:'Redimensionar'},{h:'ne',label:'Redimensionar'},{h:'sw',label:'Redimensionar'},{h:'se',label:'Redimensionar'},{h:'w',label:'Largura'},{h:'e',label:'Largura'}];
+const withPatch=(scene:Composition,id:string,patch:Patch):Composition=>({
+ ...scene,
+ texts:scene.texts.map(t=>t.id===id?{...t,...patch}:t),
+ shapes:scene.shapes?.map(s=>s.id===id?{...s,...patch}:s),
+ logo:scene.logo&&scene.logo.id===id?{...scene.logo,...patch}:scene.logo,
+});
+
+export function SceneCanvas({scene,selected,onSelect,onTransform,onActivate,small=false,guides=false}:{scene:Composition;selected?:string|null;onSelect?:(id:string|null)=>void;onTransform?:(id:string,patch:Patch)=>void;onActivate?:(id:string)=>void;small?:boolean;guides?:boolean}){
  const ref=useRef<HTMLCanvasElement>(null),host=useRef<HTMLDivElement>(null);
- const [error,setError]=useState(''),[bounds,setBounds]=useState<Bounds|null>(null),[drag,setDrag]=useState<{id:string;x:number;y:number;px:number;py:number}|null>(null);
+ const [error,setError]=useState(''),[tick,setTick]=useState(0);
+ const [live,setLive]=useState<{id:string;patch:Patch}|null>(null),[snap,setSnap]=useState({v:false,h:false});
+ const gesture=useRef<Gesture|null>(null),pointers=useRef(new Map<number,{x:number;y:number}>()),liveRef=useRef<typeof live>(null);
+ const shown=useMemo(()=>live?withPatch(scene,live.id,live.patch):scene,[scene,live]);
  useEffect(()=>{
   let alive=true;
   const temp=document.createElement('canvas');
-  renderScene(temp,scene).then(()=>{if(!alive||!ref.current)return;const c=ref.current;c.width=WIDTH;c.height=HEIGHT;c.getContext('2d')!.drawImage(temp,0,0);
-   const l=scene.texts.find(t=>t.id===selected);setBounds(l?textBounds(c.getContext('2d')!,l):scene.logo&&scene.logo.id===selected?{x:scene.logo.x,y:scene.logo.y,width:scene.logo.width,height:scene.logo.width/scene.logo.ratio}:null);setError('');
-  }).catch(e=>{if(alive)setError(e.message)});
+  renderScene(temp,shown).then(()=>{if(!alive||!ref.current)return;const c=ref.current;c.width=WIDTH;c.height=HEIGHT;c.getContext('2d')!.drawImage(temp,0,0);setTick(t=>t+1);setError('')}).catch(e=>{if(alive)setError(e.message)});
   return()=>{alive=false};
- },[scene,selected]);
- function down(e:PointerEvent<HTMLDivElement>){
-  if(!onSelect||!ref.current)return;
-  const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)*WIDTH/rect.width,y=(e.clientY-rect.top)*HEIGHT/rect.height;
-  const candidates=[...scene.texts.map(t=>({id:t.id,b:textBounds(ref.current!.getContext('2d')!,t),x:t.x,y:t.y})),...(scene.logo?[{id:scene.logo.id,b:{x:scene.logo.x,y:scene.logo.y,width:scene.logo.width,height:scene.logo.width/scene.logo.ratio},x:scene.logo.x,y:scene.logo.y}]:[])];
-  const hit=candidates.reverse().find(({b})=>x>=b.x&&x<=b.x+b.width&&y>=b.y&&y<=b.y+b.height);
-  onSelect(hit?.id??null);
-  if(hit){e.currentTarget.setPointerCapture(e.pointerId);setDrag({id:hit.id,x:hit.x,y:hit.y,px:e.clientX,py:e.clientY});}
+ },[shown]);
+ const found=small?null:find(shown,selected);
+ void tick;
+
+ function point(e:{clientX:number;clientY:number}){const r=host.current!.getBoundingClientRect();return {x:(e.clientX-r.left)*WIDTH/r.width,y:(e.clientY-r.top)*HEIGHT/r.height}}
+ function setLiveBoth(next:typeof live){liveRef.current=next;setLive(next)}
+ function begin(id:string,mode:Exclude<Gesture['mode'],'pinch'>,e:{clientX:number;clientY:number},handle?:Handle){
+  const f=find(scene,id);if(!f)return;const layer=layerOf(scene,f),p=point(e);
+  if(mode==='move')gesture.current={mode,id,kind:f.kind,layer,start:p,cx:f.box.cx,cy:f.box.cy};
+  else if(mode==='handle')gesture.current={mode,id,kind:f.kind,layer,handle:handle!};
+  else gesture.current={mode,id,kind:f.kind,layer,cx:f.box.cx,cy:f.box.cy,startAngle:Math.atan2(p.y-f.box.cy,p.x-f.box.cx)*180/Math.PI,startRot:f.box.rot};
  }
- function finish(e:PointerEvent<HTMLDivElement>){
-  if(!drag)return;
-  const rect=e.currentTarget.getBoundingClientRect(),x=drag.x+(e.clientX-drag.px)*WIDTH/rect.width,y=drag.y+(e.clientY-drag.py)*HEIGHT/rect.height;
-  onMove?.(drag.id,Math.max(0,Math.min(WIDTH-80,x)),Math.max(0,Math.min(HEIGHT-80,y)));setDrag(null);
+ function down(e:ReactPointerEvent<HTMLDivElement>){
+  if(!onSelect||small)return;
+  host.current!.setPointerCapture(e.pointerId);
+  pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.current.size===2&&selected){ // pinça: escala e gira a camada selecionada
+   const f=find(scene,selected);if(!f)return;
+   if(gesture.current&&liveRef.current)onTransform?.(liveRef.current.id,liveRef.current.patch);
+   const [a,b]=[...pointers.current.values()];
+   gesture.current={mode:'pinch',id:f.id,kind:f.kind,layer:layerOf(scene,f),d0:Math.hypot(b.x-a.x,b.y-a.y)||1,a0:Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,startRot:f.box.rot};
+   setLiveBoth(null);return;
+  }
+  if(pointers.current.size>1)return;
+  const handle=(e.target as HTMLElement).closest<HTMLElement>('[data-handle]')?.dataset.handle;
+  if(handle&&selected){begin(selected,handle==='rotate'?'rotate':'handle',e,handle as Handle);return}
+  const hit=hitTest(scene,point(e).x,point(e).y);
+  onSelect(hit);
+  if(hit)begin(hit,'move',e);
  }
- return <div ref={host} className={'scene '+(small?'scene-small':'')} onPointerDown={small?undefined:down} onPointerMove={e=>{if(drag&&bounds){const r=e.currentTarget.getBoundingClientRect();setBounds({...bounds,x:drag.x+(e.clientX-drag.px)*WIDTH/r.width,y:drag.y+(e.clientY-drag.py)*HEIGHT/r.height})}}} onPointerUp={finish} onPointerCancel={()=>setDrag(null)}>
+ function move(e:ReactPointerEvent<HTMLDivElement>){
+  if(pointers.current.has(e.pointerId))pointers.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const g=gesture.current;if(!g)return;
+  let patch:Patch|null=null;
+  if(g.mode==='pinch'){
+   const [a,b]=[...pointers.current.values()];if(!b)return;
+   const d=Math.hypot(b.x-a.x,b.y-a.y),ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+   patch={...scaleUniform(g.kind,g.layer,d/g.d0),...(g.kind==='logo'?{}:{rotation:snapRotation(g.startRot+ang-g.a0,false)})};
+  }else{
+   const p=point(e);
+   if(g.mode==='move'){
+    const c=snapCenter(g.cx+p.x-g.start.x,g.cy+p.y-g.start.y);
+    setSnap(c.guides);patch=movePatch(g.kind,g.layer,c.cx,c.cy);
+   }else if(g.mode==='handle')patch=dragHandle(g.kind,g.layer,g.handle,p,e.shiftKey);
+   else{
+    const ang=Math.atan2(p.y-g.cy,p.x-g.cx)*180/Math.PI;
+    patch={rotation:snapRotation(g.startRot+ang-g.startAngle,e.shiftKey)};
+   }
+  }
+  if(patch)setLiveBoth({id:g.id,patch});
+ }
+ function end(e:ReactPointerEvent<HTMLDivElement>){
+  pointers.current.delete(e.pointerId);
+  if(host.current?.hasPointerCapture(e.pointerId))host.current.releasePointerCapture(e.pointerId);
+  const g=gesture.current;if(!g)return;
+  if(g.mode==='pinch'&&pointers.current.size>0){ // um dedo continua: confirma e encerra o gesto
+   if(liveRef.current)onTransform?.(liveRef.current.id,liveRef.current.patch);
+   gesture.current=null;setLiveBoth(null);return;
+  }
+  if(liveRef.current&&e.type!=='pointercancel')onTransform?.(liveRef.current.id,liveRef.current.patch);
+  gesture.current=null;setLiveBoth(null);setSnap({v:false,h:false});
+ }
+ // Trackpad: Ctrl + roda (ou pinça do trackpad) escala a camada selecionada.
+ useEffect(()=>{
+  const el=host.current;if(!el||small||!onTransform)return;
+  const wheel=(e:WheelEvent)=>{
+   if(!e.ctrlKey||!selected)return;
+   const f=find(scene,selected);if(!f)return;
+   e.preventDefault();
+   onTransform(selected,scaleUniform(f.kind,layerOf(scene,f),Math.exp(-e.deltaY*.01)));
+  };
+  el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel);
+ },[scene,selected,small,onTransform]);
+
+ const box=found?.box;
+ const overlay=box&&<div className={'selection '+(live?'is-active':'')} aria-hidden="true" style={{left:(box.cx-box.w/2)/WIDTH*100+'%',top:(box.cy-box.h/2)/HEIGHT*100+'%',width:box.w/WIDTH*100+'%',height:box.h/HEIGHT*100+'%',transform:`rotate(${box.rot}deg)`}}>
+  {HANDLES.filter(h=>(h.h!=='e'&&h.h!=='w')||found!.kind!=='logo').map(({h})=><i key={h} className={'handle handle-'+h} data-handle={h}/>)}
+  {found!.kind!=='logo'&&<i className="handle handle-rotate" data-handle="rotate"><b/></i>}
+  {live&&<span className="selection-readout">{live.patch.rotation!==undefined&&Object.keys(live.patch).length===1?Math.round(live.patch.rotation)+'°':found!.kind==='text'&&live.patch.size?live.patch.size+' px':Math.round(box.w)+' × '+Math.round(box.h)}</span>}
+ </div>;
+ return <div ref={host} className={'scene '+(small?'scene-small ':'')+(selected?'scene-has-selection':'')} onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onDoubleClick={e=>{if(small||!onActivate)return;const p=point(e),id=hitTest(scene,p.x,p.y);if(id)onActivate(id)}}>
   <canvas ref={ref} width={WIDTH} height={HEIGHT} role="img" aria-label={'Thumbnail: '+scene.texts.map(t=>t.text).join(' ')}/>
-  {!small&&bounds&&<div className="selection" style={{left:bounds.x/WIDTH*100+'%',top:bounds.y/HEIGHT*100+'%',width:bounds.width/WIDTH*100+'%',height:bounds.height/HEIGHT*100+'%'}}><i/><i/><i/><i/></div>}
+  {!small&&guides&&<div className="safe-guides" aria-hidden="true"><i className="third v1"/><i className="third v2"/><i className="third h1"/><i className="third h2"/><i className="safe-margin"/><span className="yt-badge">Indicador de duração</span></div>}
+  {!small&&snap.v&&<i className="snap-line snap-v" aria-hidden="true"/>}{!small&&snap.h&&<i className="snap-line snap-h" aria-hidden="true"/>}
+  {!small&&overlay}
   {error&&<div role="alert" className="canvas-error">{error}</div>}
  </div>
 }

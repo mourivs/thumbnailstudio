@@ -1,5 +1,25 @@
 # Thumbnail Studio
 
+## Nova home, coleção de referências e efeitos · 12/10/2026
+
+**Coleção pessoal.** Qualquer referência (os 5 estilos do estúdio e as thumbnails do acervo dos canais) pode ser **favoritada** (coração), **salva** (marcador) e organizada em **pastas criadas pelo usuário** (nome de até 40 caracteres, 6 cores, até 24 pastas). Uma referência pode estar em várias pastas; excluir uma pasta nunca exclui as referências. Também é possível arrastar um cartão até a pasta (mouse) ou usar o marcador (teclado e celular). Tudo fica em `localStorage` (`ts-collection-v1`), só neste navegador. Os favoritos antigos (`ts-reference-favorites`) são migrados automaticamente e a chave antiga é preservada. Salvar, favoritar e navegar não geram imagem nem cobram. Código: `src/lib/collection.ts`.
+
+**Home refeita.** Biblioteca única com barra de coleções (Tudo, Estilos, Acervo dos canais, Favoritas, Salvas e as pastas), busca, filtros por nicho e por canal, ordenação, modo Leque (aprovado) ou Grade, prévia ampliada com navegação, atalho **F** para favoritar o cartão em foco, faixa "Continue de onde parou" com os últimos projetos, ideias para começar o briefing e indicador de progresso. A grade mostra 12 itens por vez ("Mostrar mais").
+
+**Importação por @.** Em Referências, o campo pede só o `@` do canal (ex.: `@AM3NlC`; sem o `@` também funciona). Nome de exibição com espaços é recusado com explicação. Links de vídeo e playlist continuam aceitos. Código: `src/lib/channel.ts`.
+
+**Efeitos (componentes adaptados do 21st.dev, paleta e identidade mantidas).** Holofote que segue o ponteiro nos cartões e painéis (`Spotlight Card`), feixe de luz no contorno do briefing (`Border Beam`), botão cintilante em "Gerar com IA" (`Shimmer Button`), contador nas estatísticas (`Number Ticker`), título que entra desfocado (`Blur Out Up`), grade de fundo (`Animated Grid`), pílula deslizante no menu e sublinhado deslizante nas abas do editor. Tudo é lento, só `transform`/`opacity`/gradientes, fica parado em telas pequenas e é **desligado com movimento reduzido**. Código em `src/components/fx/` e `src/fx.css`. Dependências novas: `motion`, `clsx`, `tailwind-merge`. Antes de publicar, revisar a licença de cada componente de origem.
+
+Testes: `tests/collection.spec.ts` (lógica da coleção, pastas, persistência, migração, arrastar, nenhuma chamada paga) e `tests/library.spec.ts` (entrada por @).
+
+## Edição direta e nova interface · 11/10/2026
+
+No canvas do editor, a camada selecionada tem alças reais: **cantos** escalam (texto, formas e logo), **laterais** mudam a largura do texto, a **alça superior** gira (Shift trava em passos de 15°, com ímã em 0/45/90°) e **dois dedos** escalam e giram (Ctrl + roda no trackpad também escala). O arrasto mostra o resultado ao vivo, imanta no centro e vira um único passo de desfazer. Atalhos: setas movem (Shift = 10 px), + e − escalam, [ ] giram, Delete exclui, Ctrl+D duplica, Ctrl+Y refaz, Esc desmarca.
+
+Novo: rotação, opacidade e brilho no texto; **Formas** (seta, círculo, retângulo, explosão, estrela, sublinhado); ajustes de **imagem** (contraste, saturação, luminosidade, calor, vinheta); **guias** de terços, margem segura e área aproximada do indicador de duração do YouTube (não são exportadas). Tamanho do texto agora vai de 18 a 280 px. A tela usa ícones de aplicativo em estilo iOS (glifos Lucide, nenhum recurso da Apple), cabeçalho fixo, fundo animado leve e transição nativa entre telas, tudo desligado com movimento reduzido.
+
+Correções: vulnerabilidade do `sharp`, negrito sintético em 8 fontes no canvas, histórico de desfazer consumido por sliders, contraste ignorado no Safari. Raio-x completo, riscos e pendências em [raio-x-2026-10-11.md](design/raio-x-2026-10-11.md). Testes: `tests/transform.spec.ts`.
+
 ## Correção por área · 05/10/2026
 
 Em projetos gerados por IA, **Selecionar área para IA** (embaixo da imagem) permite pintar com pincel/borracha, ou usar atalhos de região (metades, topo, base, centro, compatíveis com teclado) para indicar a parte que a IA pode mudar. A correção continua exigindo confirmação e custo igual ao de uma correção comum. O servidor envia a máscara à OpenAI (campo `mask`), descreve a região no prompt (também para o Google) e **recompõe o resultado sobre a imagem original**: fora da área selecionada os pixels permanecem os da versão anterior, com transição suave de poucos pixels dentro da borda. Áreas menores que 0,5% ou maiores que 90% são recusadas antes de reservar orçamento. **Proteger rosto** marca regiões que a IA nunca recebe para alteração (a máscara enviada é a área menos a proteção; sem área pintada vale a imagem inteira exceto a zona protegida). Ao abrir a ferramenta, os rostos são detectados e protegidos automaticamente por um modelo local (sem custo, a imagem não sai do computador); a marcação pode ser ajustada à mão e a detecção pode falhar com rostos pequenos, de perfil ou cobertos. Versões ficam registradas como "Correção por IA em área". Detalhes e limites em [correcao-por-area-v1.md](design/correcao-por-area-v1.md).
@@ -61,7 +81,7 @@ Imagens PNG/JPG/WebP: até 8 MB e 40 megapixels, decodificadas e regravadas loca
 
 ## Organização
 
-- `src/components/Home.tsx`: briefing e os dois carrosséis.
+- `src/components/Home.tsx`: abertura, faixa de projetos recentes e briefing; `src/components/home/`: biblioteca (explorador, pastas, diálogos).
 - `src/components/Editor.tsx`: edição, versões e exportação.
 - `src/components/SceneCanvas.tsx`: apresentação e seleção no canvas.
 - `src/lib/renderer.ts`: renderizador compartilhado entre visualização e arquivo exportado.

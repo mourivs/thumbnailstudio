@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test';
+﻿import {test,expect,type Page} from '@playwright/test';
 import fs from 'node:fs/promises';
 
 async function demo(page:Page){
@@ -17,7 +17,7 @@ test('briefing e anexos persistem; novo rascunho exige ação explícita',async(
  await page.getByLabel('Adicionar roteiro').setInputFiles({name:'roteiro.txt',mimeType:'text/plain',buffer:Buffer.from('Meu roteiro privado')});
  await page.getByLabel('Adicionar fotos',{exact:true}).setInputFiles('public/assets/card.png');
  await page.getByRole('button',{name:'Próxima referência',exact:true}).click();
- await page.getByRole('button',{name:'Usar referência',exact:true}).click();
+ await page.getByRole('button',{name:/^Usar estilo: Interação entre personagens/}).click();
  await page.getByRole('link',{name:'Projetos',exact:true}).click();
  await expect(page).toHaveURL(/view=projects/);
  await page.goBack();
@@ -27,10 +27,10 @@ test('briefing e anexos persistem; novo rascunho exige ação explícita',async(
  await expect(page.locator('.attachments')).toContainText('roteiro.txt');
  await expect(page.locator('.attachments')).toContainText('card.png');
  await expect(page.locator('.chosen-reference')).toContainText('Interação entre personagens');
- await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
- await page.getByRole('button',{name:'Continuar rascunho'}).click();
+ await page.getByRole('link',{name:'Projetos',exact:true}).click();await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
+ await page.getByRole('button',{name:'Continuar rascunho'}).click();await page.goto('/');
  await expect(page.getByLabel('Título opcional')).toHaveValue('Meu título');
- await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
+ await page.getByRole('link',{name:'Projetos',exact:true}).click();await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
  await page.getByRole('button',{name:'Iniciar novo rascunho'}).click();
  await expect(page.getByRole('textbox',{name:/Conte o que acontece/})).toBeEmpty();
  await page.reload();
@@ -122,3 +122,5 @@ test('abas por teclado, prévia móvel e frase completa no banco de fontes',asyn
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await page.screenshot({path:info.outputPath('fontes-revisadas.png')});
 });
+
+

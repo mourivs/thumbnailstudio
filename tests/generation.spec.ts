@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+﻿import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 
 test('geração real bloqueada sem credenciais e limites; demo continua acessível',async({page})=>{
@@ -33,7 +33,7 @@ for(const textMode of ['without-text','with-text']) test('contrato de interface:
  if(textMode==='with-text'){await page.getByRole('radio',{name:'Com texto',exact:true}).check();await expect(page.getByRole('button',{name:'Gerar uma imagem',exact:true})).toBeDisabled();await page.getByLabel('O que deve estar escrito?').fill('É UM HAMBÚRGUER?');}
  await page.getByRole('button',{name:'Gerar uma imagem',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('Aguardando o fornecedor');
- await page.reload();
+ await page.reload();await page.getByRole('button',{name:'Retomar geração em andamento'}).click();
  await expect(page.getByRole('dialog')).toContainText('Pedido existente');
  await expect(page.getByRole('radio',{name:textMode==='with-text'?'Com texto':'Sem texto',exact:true})).toBeChecked();
  if(textMode==='with-text')await expect(page.getByLabel('O que deve estar escrito?')).toHaveValue('É UM HAMBÚRGUER?');
@@ -55,8 +55,8 @@ for(const textMode of ['without-text','with-text']) test('contrato de interface:
 
 test('estilos, carrossel circular, gesto no canvas e caracteres acentuados',async({page},info)=>{
  await page.goto('/');
- await page.getByRole('button',{name:'Próximo estilo',exact:true}).click();
- await page.getByRole('button',{name:'Usar este estilo',exact:true}).click();
+ for(let i=0;i<3;i++)await page.getByRole('button',{name:'Próxima referência',exact:true}).click();
+ await page.getByRole('button',{name:/^Usar estilo: Aventura imersiva/}).click();
  await expect(page.locator('.chosen-reference')).toContainText('Aventura imersiva');
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Aventura de bicicleta pela montanha.');
  await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();

@@ -7,8 +7,8 @@ import {prepareUpscale,upscaleConfig,type UpscaleMethod,type UpscaleJob} from '.
 import type {Composition} from '../lib/model';
 import './ExportDialog.css';
 
-export function ExportDialog({scene,title,onClose,onExport}:{scene:Composition;title:string;onClose:()=>void;onExport:(message:string)=>void}){
- const [width,setWidth]=useState<ExportWidth>(1280),[format,setFormat]=useState<'png'|'jpeg'>('png'),[method,setMethod]=useState<UpscaleMethod>('conventional');
+export function ExportDialog({scene,title,defaultWidth=1280,onClose,onExport}:{scene:Composition;title:string;defaultWidth?:ExportWidth;onClose:()=>void;onExport:(message:string)=>void}){
+ const [width,setWidth]=useState<ExportWidth>(defaultWidth),[format,setFormat]=useState<'png'|'jpeg'>('png'),[method,setMethod]=useState<UpscaleMethod>('conventional');
  const [neural,setNeural]=useState(false),[connection,setConnection]=useState('Verificando modelo local…');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[sourceSize,setSourceSize]=useState('');
  const [prepared,setPrepared]=useState<{background:string;url:string;job:UpscaleJob}|null>(null);

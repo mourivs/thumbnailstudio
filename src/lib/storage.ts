@@ -1,4 +1,6 @@
-import type {Project, Attachment} from './model';
+import {emptyScene,type SceneOptions} from './scene';
+import type {Project, Attachment, GenerationQuality} from './model';
+import type {ExportWidth} from './renderer';
 let dbPromise: Promise<IDBDatabase> | undefined;
 function database() {
  return dbPromise ??= new Promise((resolve,reject)=>{
@@ -9,8 +11,12 @@ function database() {
   req.onsuccess=()=>{if(blocked){req.result.close();return}req.result.onversionchange=()=>{req.result.close();dbPromise=undefined};resolve(req.result)};req.onerror=()=>{dbPromise=undefined;reject(req.error)};
  });
 }
-export interface BriefDraft {description:string;title:string;attachments:Attachment[];referenceId:string;libraryReferenceId:string}
-export const emptyBrief=():BriefDraft=>({description:'',title:'',attachments:[],referenceId:'discovery',libraryReferenceId:''});
+// Escolhas feitas antes de gerar. Tudo aqui é real: modelo, intensidade (qualidade), texto na imagem e
+// resolução ao baixar. Proporção fica 16:9 até o editor aceitar outras.
+export interface ComposerOptions {model:string;quality:GenerationQuality;exportWidth:ExportWidth;textMode:'without-text'|'with-text';text:string}
+export const defaultComposer=():ComposerOptions=>({model:'',quality:'high',exportWidth:1280,textMode:'without-text',text:''});
+export interface BriefDraft {description:string;title:string;attachments:Attachment[];referenceId:string;libraryReferenceId:string;scene?:SceneOptions;composer?:ComposerOptions}
+export const emptyBrief=():BriefDraft=>({description:'',title:'',attachments:[],referenceId:'discovery',libraryReferenceId:'',scene:emptyScene()});
 export async function loadBrief():Promise<BriefDraft>{
  const db=await database();return new Promise((resolve,reject)=>{const req=db.transaction('drafts').objectStore('drafts').get('brief-v1');req.onsuccess=()=>resolve(req.result??emptyBrief());req.onerror=()=>reject(req.error)});
 }

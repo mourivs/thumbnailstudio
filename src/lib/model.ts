@@ -4,12 +4,22 @@ export interface TextLayer {
   id: string; text: string; x: number; y: number; width: number; size: number;
   font: string; color: string; accent: string; outline: number; depth: number;
   shadow: number; spacing: number; align: 'left' | 'center' | 'right'; preset: PresetId;
+  rotation?: number; opacity?: number; glow?: number;
+}
+export type ShapeKind = 'arrow' | 'circle' | 'rect' | 'burst' | 'star' | 'underline';
+export interface ShapeLayer {
+  id: string; kind: ShapeKind; x: number; y: number; width: number; height: number;
+  rotation: number; color: string; stroke: number; filled: boolean; opacity: number;
 }
 export interface LogoLayer { id: string; src: string; x: number; y: number; width: number; ratio: number }
-export interface Composition { background: string; texts: TextLayer[]; logo: LogoLayer | null; contrast: number; warmth: number }
+export interface Composition {
+  background: string; texts: TextLayer[]; logo: LogoLayer | null; contrast: number; warmth: number;
+  shapes?: ShapeLayer[]; saturation?: number; brightness?: number; vignette?: number;
+}
 export interface Attachment { id: string; name: string; kind: 'photo' | 'frame' | 'script'; src?: string; content?: string }
 export interface Version { id: string; label: string; scene: Composition; date: string }
 export interface Message { id: string; role: 'user' | 'assistant'; text: string }
+export type GenerationQuality = 'low' | 'medium' | 'high';
 export interface GenerationText { mode: 'with-text' | 'without-text'; text: string }
 export interface Project {
   libraryReferenceId?:string;
@@ -17,6 +27,8 @@ export interface Project {
   protect?:string;
   pendingEdit?:{instruction:string;image:string;mask?:string};
   generationText?: GenerationText;
+  generationQuality?: GenerationQuality;
+  exportWidth?: 1280 | 1920 | 2560 | 3840;
   origin?: 'demo' | 'pending' | 'generated';
   generation?: {jobId:string;model:string;provider:string;elapsedMs:number;reservedUsd:number;recipeVersion:string};
   id: string; title: string; description: string; referenceId: string; attachments: Attachment[];
@@ -43,10 +55,22 @@ export const presets: {id: PresetId; name: string; family: Family; sample: strin
 ];
 export const clone = <T,>(value: T): T => structuredClone(value);
 export function sameComposition(a:Composition,b:Composition){
- if(a.background!==b.background||a.contrast!==b.contrast||a.warmth!==b.warmth)return false;
- if(Boolean(a.logo)!==Boolean(b.logo))return false;
- if(a.logo&&b.logo&&(a.logo.src!==b.logo.src||a.logo.id!==b.logo.id||a.logo.x!==b.logo.x||a.logo.y!==b.logo.y||a.logo.width!==b.logo.width||a.logo.ratio!==b.logo.ratio))return false;
- return JSON.stringify(a.texts)===JSON.stringify(b.texts);
+ const pick=(c:Composition)=>JSON.stringify([c.background,c.contrast,c.warmth,c.saturation??1,c.brightness??1,c.vignette??0,c.texts,c.shapes??[],c.logo&&[c.logo.src,c.logo.id,c.logo.x,c.logo.y,c.logo.width,c.logo.ratio]]);
+ return pick(a)===pick(b);
+}
+export const shapeKinds:{id:ShapeKind;name:string;color:string}[]=[
+ {id:'arrow',name:'Seta',color:'#ffdd33'},
+ {id:'circle',name:'Círculo',color:'#ff3b3b'},
+ {id:'rect',name:'Retângulo',color:'#ffffff'},
+ {id:'burst',name:'Explosão',color:'#ffdd33'},
+ {id:'star',name:'Estrela',color:'#ffdd33'},
+ {id:'underline',name:'Sublinhado',color:'#ff3b3b'},
+];
+export function createShape(kind:ShapeKind,id=crypto.randomUUID()):ShapeLayer{
+ const meta=shapeKinds.find(k=>k.id===kind)!;
+ const size:Record<ShapeKind,[number,number]>={arrow:[300,150],circle:[260,260],rect:[360,220],burst:[240,240],star:[200,200],underline:[420,70]};
+ const [width,height]=size[kind];
+ return {id,kind,x:(1280-width)/2,y:(720-height)/2,width,height,rotation:kind==='arrow'?-20:0,color:meta.color,stroke:kind==='circle'||kind==='rect'?14:10,filled:kind==='burst'||kind==='star'||kind==='arrow',opacity:1};
 }
 export function createText(text='SEU TEXTO', id=crypto.randomUUID()): TextLayer {
  return {id,text,x:42,y:492,width:800,size:82,font:'Anton',color:'#ffe6a3',accent:'#c44731',outline:4,depth:8,shadow:5,spacing:0,align:'left',preset:'solid'};

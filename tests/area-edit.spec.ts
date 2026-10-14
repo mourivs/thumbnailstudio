@@ -30,6 +30,7 @@ test('correção por IA em área: seleção, revisão, máscara enviada e versã
 
  // Pincel: um traço sobre o canvas acrescenta área à seleção.
  await page.getByRole('button',{name:'Limpar área'}).click();
+ await page.locator('.area-overlays').scrollIntoViewIfNeeded();
  const box=(await page.locator('.area-overlays').boundingBox())!;
  await page.mouse.move(box.x+box.width*.6,box.y+box.height*.5);await page.mouse.down();
  await page.mouse.move(box.x+box.width*.9,box.y+box.height*.5,{steps:8});await page.mouse.up();

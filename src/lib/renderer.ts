@@ -1,6 +1,6 @@
-import {fontCatalog} from './fonts';
-const canvasWeight=(name:string)=>fontCatalog.slice(8).find(f=>f.name===name)?.weight??700;
-import type {Composition, TextLayer} from './model';
+import {fontWeight} from './fonts';
+import type {Composition, TextLayer, ShapeLayer} from './model';
+const canvasWeight=fontWeight;
 export const WIDTH=1280, HEIGHT=720;
 export const exportWidths=[1280,1920,2560,3840] as const;
 export type ExportWidth=typeof exportWidths[number];
@@ -36,7 +36,7 @@ export function textBounds(ctx:CanvasRenderingContext2D,l:TextLayer):Bounds {
  prepare(ctx,l);const lines=linesOf(ctx,l);
  return {x:l.x-12,y:l.y-10,width:l.width+24,height:lines.length*l.size*1.16+20+l.depth};
 }
-function drawText(ctx:CanvasRenderingContext2D,l:TextLayer,pixelScale=1){
+function drawTextBody(ctx:CanvasRenderingContext2D,l:TextLayer,pixelScale=1){
  ctx.save();prepare(ctx,l);
  const lines=linesOf(ctx,l);
  lines.forEach((line,i)=>{
@@ -57,6 +57,7 @@ function drawText(ctx:CanvasRenderingContext2D,l:TextLayer,pixelScale=1){
    });
   }else{
    if(l.preset==='headline'){ctx.fillStyle=l.accent;ctx.fillRect(x-10,y-4,width+20,l.size*1.1);}
+   if(l.glow){ctx.save();ctx.shadowColor=l.accent;ctx.shadowBlur=l.glow*2*pixelScale;ctx.shadowOffsetY=0;ctx.fillStyle=l.accent;ctx.fillText(line,x,y,l.width);ctx.fillText(line,x,y,l.width);ctx.restore();}
    ctx.shadowColor='#000b';ctx.shadowBlur=l.shadow*pixelScale;ctx.shadowOffsetY=l.shadow/2*pixelScale;
    if(l.preset==='sticker'){ctx.strokeStyle=l.accent;ctx.lineWidth=l.outline+14;ctx.strokeText(line,x,y,l.width);}
    if(l.preset==='solid'||l.preset==='chrome'){
@@ -74,6 +75,57 @@ function drawText(ctx:CanvasRenderingContext2D,l:TextLayer,pixelScale=1){
   }
  });ctx.restore();
 }
+
+export function rotated(ctx:CanvasRenderingContext2D,cx:number,cy:number,degrees:number,draw:()=>void){
+ if(!degrees){draw();return}
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(degrees*Math.PI/180);ctx.translate(-cx,-cy);draw();ctx.restore();
+}
+function drawText(ctx:CanvasRenderingContext2D,l:TextLayer,pixelScale=1){
+ const b=textBounds(ctx,l);
+ ctx.save();ctx.globalAlpha=l.opacity??1;
+ rotated(ctx,b.x+b.width/2,b.y+b.height/2,l.rotation??0,()=>drawTextBody(ctx,l,pixelScale));
+ ctx.restore();
+}
+function shapePath(ctx:CanvasRenderingContext2D,s:ShapeLayer){
+ const {x,y,width:w,height:h}=s;ctx.beginPath();
+ if(s.kind==='arrow'){
+  const t=h*.3,head=w*.38,mid=y+h/2;
+  ctx.moveTo(x,mid-t/2);ctx.lineTo(x+w-head,mid-t/2);ctx.lineTo(x+w-head,y);ctx.lineTo(x+w,mid);ctx.lineTo(x+w-head,y+h);ctx.lineTo(x+w-head,mid+t/2);ctx.lineTo(x,mid+t/2);ctx.closePath();
+ }else if(s.kind==='circle')ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);
+ else if(s.kind==='rect'){const r=Math.min(24,w/4,h/4);ctx.roundRect(x,y,w,h,r)}
+ else if(s.kind==='burst'||s.kind==='star'){
+  const n=s.kind==='burst'?14:5,inner=s.kind==='burst'?.72:.42,cx=x+w/2,cy=y+h/2;
+  for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,k=i%2?inner:1;const px=cx+Math.cos(a)*w/2*k,py=cy+Math.sin(a)*h/2*k;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+  ctx.closePath();
+ }else{ // underline: traço de marcador com leve ondulação
+  const mid=y+h/2;ctx.moveTo(x,mid+h*.15);ctx.bezierCurveTo(x+w*.25,mid-h*.35,x+w*.45,mid+h*.35,x+w*.7,mid-h*.1);ctx.quadraticCurveTo(x+w*.85,mid-h*.3,x+w,mid-h*.2);
+ }
+}
+function drawShape(ctx:CanvasRenderingContext2D,s:ShapeLayer,pixelScale=1){
+ ctx.save();ctx.globalAlpha=s.opacity;ctx.lineJoin='round';ctx.lineCap='round';
+ rotated(ctx,s.x+s.width/2,s.y+s.height/2,s.rotation,()=>{
+  shapePath(ctx,s);
+  const line=s.kind==='underline'||!s.filled||s.kind==='circle'||s.kind==='rect';
+  ctx.shadowColor='#000a';ctx.shadowBlur=10*pixelScale;ctx.shadowOffsetY=4*pixelScale;
+  // contorno escuro externo, no estilo das thumbnails
+  ctx.strokeStyle='#14100f';ctx.lineWidth=(line?s.stroke:Math.max(6,s.stroke*.6))+8;ctx.stroke();
+  ctx.shadowColor='transparent';
+  if(s.filled&&s.kind!=='underline'){ctx.fillStyle=s.color;ctx.fill();}
+  if(line||s.kind==='arrow'||s.filled){ctx.strokeStyle=s.color;ctx.lineWidth=line?s.stroke:Math.max(2,s.stroke*.2);if(!s.filled||line)ctx.stroke();}
+ });
+ ctx.restore();
+}
+// Safari não suporta ctx.filter em canvas; aplica os mesmos ajustes pixel a pixel.
+function adjustPixels(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:number,contrast:number,saturation:number,brightness:number){
+ const px=Math.max(0,Math.round(x)),py=Math.max(0,Math.round(y)),pw=Math.round(w),ph=Math.round(h);
+ const img=ctx.getImageData(px,py,pw,ph),d=img.data;
+ for(let i=0;i<d.length;i+=4){
+  let r=d[i]*brightness,g=d[i+1]*brightness,b=d[i+2]*brightness;
+  const gray=.299*r+.587*g+.114*b;r=gray+(r-gray)*saturation;g=gray+(g-gray)*saturation;b=gray+(b-gray)*saturation;
+  d[i]=(r-128)*contrast+128;d[i+1]=(g-128)*contrast+128;d[i+2]=(b-128)*contrast+128;
+ }
+ ctx.putImageData(img,px,py);
+}
 export async function renderScene(canvas:HTMLCanvasElement,scene:Composition,width:ExportWidth=WIDTH) {
  if(!exportWidths.includes(width))throw new Error('Resolução de exportação inválida.');
  await document.fonts.ready;
@@ -85,8 +137,16 @@ export async function renderScene(canvas:HTMLCanvasElement,scene:Composition,wid
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.fillStyle='#111317';ctx.fillRect(0,0,WIDTH,HEIGHT);
  const scale=Math.min(WIDTH/background.width,HEIGHT/background.height),w=background.width*scale,h=background.height*scale;
- ctx.filter=`contrast(${scene.contrast})`;ctx.drawImage(background,(WIDTH-w)/2,(HEIGHT-h)/2,w,h);ctx.filter='none';
+ const contrast=scene.contrast,saturation=scene.saturation??1,brightness=scene.brightness??1;
+ const adjusted=contrast!==1||saturation!==1||brightness!==1;
+ if(adjusted&&'filter' in ctx){ctx.filter=`contrast(${contrast}) saturate(${saturation}) brightness(${brightness})`;ctx.drawImage(background,(WIDTH-w)/2,(HEIGHT-h)/2,w,h);ctx.filter='none';}
+ else{
+  ctx.drawImage(background,(WIDTH-w)/2,(HEIGHT-h)/2,w,h);
+  if(adjusted){ctx.save();ctx.setTransform(1,0,0,1,0,0);adjustPixels(ctx,((WIDTH-w)/2)*pixelScale,((HEIGHT-h)/2)*pixelScale,w*pixelScale,h*pixelScale,contrast,saturation,brightness);ctx.restore();}
+ }
  if(scene.warmth){ctx.fillStyle=`rgba(236,125,42,${scene.warmth})`;ctx.fillRect(0,0,WIDTH,HEIGHT);}
+ if(scene.vignette){const g=ctx.createRadialGradient(WIDTH/2,HEIGHT/2,HEIGHT*.35,WIDTH/2,HEIGHT/2,WIDTH*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${scene.vignette})`);ctx.fillStyle=g;ctx.fillRect(0,0,WIDTH,HEIGHT);}
+ for(const shape of scene.shapes??[])drawShape(ctx,shape,pixelScale);
  for(const layer of scene.texts)drawText(ctx,layer,pixelScale);
  if(logo&&scene.logo)ctx.drawImage(logo,scene.logo.x,scene.logo.y,scene.logo.width,scene.logo.width/scene.logo.ratio);
 }

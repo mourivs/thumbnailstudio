@@ -1,7 +1,8 @@
-import {clone,createProject,type Attachment,type GenerationText,type Project,type Reference} from './model';
+import {clone,createProject,type Attachment,type GenerationQuality,type GenerationText,type Project,type Reference} from './model';
 import {listProjects,saveProject} from './storage';
+import {supabase} from './account';
 export interface ModelOption {id:string;label:string;model:string;reserveUsd:number;configured:boolean;available:boolean}
-export interface GenerationConfig {token:string;budgetUsd:number;reservedUsd:number;requestsUsed:number;maxRequests:number|null;accounting?:{reservedUsd:number;estimatedUsd:number;confirmedUsd:number|null;availableUsd:number;committedUsd:number};busy:boolean;models:ModelOption[]}
+export interface GenerationConfig {token:string;accountCredits?:boolean;budgetUsd:number;reservedUsd:number;requestsUsed:number;maxRequests:number|null;accounting?:{reservedUsd:number;estimatedUsd:number;confirmedUsd:number|null;availableUsd:number;committedUsd:number};busy:boolean;models:ModelOption[]}
 export interface GenerationJob {id:string;status:'running'|'succeeded'|'failed'|'unknown';model:string;provider:string;startedAt:string;elapsedMs:number;reservedUsd:number;error?:string;hasResult:boolean;recipeVersion:string}
 const pendingKey='ts-pending-generation';
 export const pendingGeneration=()=>{try{return localStorage.getItem(pendingKey)}catch{return null}};
@@ -14,9 +15,11 @@ async function api<T>(url:string,token:string,options:RequestInit={}):Promise<T>
  const response=await fetch(url,{...options,headers:{'Content-Type':'application/json','X-Studio-Token':token,...options.headers},cache:'no-store'});
  const result=await response.json();if(!response.ok)throw Object.assign(new Error(result.error||'Não foi possível concluir o pedido.'),{status:response.status});return result;
 }
-export async function prepareGeneration(description:string,title:string,reference:Reference,attachments:Attachment[],model:string,generationText:GenerationText={mode:'without-text',text:''},libraryReferenceId=''){
+export async function prepareGeneration(description:string,title:string,reference:Reference,attachments:Attachment[],model:string,generationText:GenerationText={mode:'without-text',text:''},libraryReferenceId='',extra:{quality?:GenerationQuality;exportWidth?:Project['exportWidth']}={}){
  const project=createProject(description,title,reference,attachments);
  project.generationText=generationText;project.libraryReferenceId=libraryReferenceId;
+ if(extra.quality)project.generationQuality=extra.quality;
+ if(extra.exportWidth)project.exportWidth=extra.exportWidth;
  project.origin='pending';project.scene.texts=[];project.versions=[];project.messages=[];
  project.generation={jobId:crypto.randomUUID(),model,provider:'',elapsedMs:0,reservedUsd:0,recipeVersion:'thumbnail-v1'};
  await saveProject(project);
@@ -24,7 +27,11 @@ export async function prepareGeneration(description:string,title:string,referenc
  return project;
 }
 export const findPending=async()=>{const id=pendingGeneration();return (await listProjects()).find(p=>p.id===id)??null};
-export const sendGeneration=(project:Project,model:string,token:string)=>api<GenerationJob>('/api/generation/jobs',token,{method:'POST',body:JSON.stringify({requestId:project.generation!.jobId,confirmed:true,model,description:project.description,title:project.title,referenceId:project.referenceId,attachments:project.attachments,generationText:project.generationText,libraryReferenceId:project.libraryReferenceId,edit:project.pendingEdit})});
+// Com créditos de conta ativos no servidor, o token da sessão acompanha o pedido; sem sessão, nada é enviado.
+const sessionHeaders=async():Promise<Record<string,string>>=>{
+ try{const session=(await supabase?.auth.getSession())?.data.session;return session?{Authorization:'Bearer '+session.access_token}:{}}catch{return {}}
+};
+export const sendGeneration=async(project:Project,model:string,token:string)=>api<GenerationJob>('/api/generation/jobs',token,{method:'POST',headers:await sessionHeaders(),body:JSON.stringify({requestId:project.generation!.jobId,confirmed:true,model,description:project.description,title:project.title,referenceId:project.referenceId,attachments:project.attachments,generationText:project.generationText,...(project.generationQuality?{quality:project.generationQuality}:{}),libraryReferenceId:project.libraryReferenceId,edit:project.pendingEdit})});
 export const getJob=(id:string,token:string)=>api<GenerationJob>('/api/generation/jobs/'+encodeURIComponent(id),token);
 export async function finishGeneration(project:Project,job:GenerationJob,token:string){
  const response=await fetch(`/api/generation/jobs/${job.id}/image?original=1`,{headers:{'X-Studio-Token':token},cache:'no-store'});

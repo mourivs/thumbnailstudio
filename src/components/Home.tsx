@@ -1,93 +1,150 @@
-import {useEffect,useRef,useState,type CSSProperties,type Dispatch,type SetStateAction} from 'react';
-import {ArrowRight,ChevronLeft,ChevronRight,Heart,Check,ImagePlus,Clapperboard,FileText,Lock,X,Maximize2,LayoutGrid,Sparkles} from 'lucide-react';
-import gsap from 'gsap';
-import {ScrollTrigger} from 'gsap/ScrollTrigger';
-import {references,createProject,type Reference,type Project,type Attachment} from '../lib/model';
-import {readAttachments,readPreference,writePreference,type BriefDraft} from '../lib/storage';
+﻿import {useEffect,useMemo,useState,type Dispatch,type SetStateAction} from 'react';
+import {Aperture,ChevronDown,ArrowRight,ImagePlus,Clapperboard,FileText,Lock,X,Sparkles} from 'lucide-react';
+import {references,createProject,type Project,type Attachment} from '../lib/model';
+import {readAttachments,listProjects,type BriefDraft} from '../lib/storage';
 import {loadImage} from '../lib/renderer';
+import {BRIEF_MAX,emptyScene,sceneBlock,sceneParts,type SceneOptions} from '../lib/scene';
+import {LivePreview} from './home/LivePreview';
+import {SceneBuilder} from './home/SceneBuilder';
+import {Composer} from './home/Composer';
+import {PromptInput} from './ui/ai-chat-input';
+import {FeedPreferences} from './home/FeedPreferences';
+import {useFeedPrefs} from '../lib/feed';
+import {config,type ModelOption} from '../lib/generation';
+import type {GenerationQuality} from '../lib/model';
+import {defaultComposer} from '../lib/storage';
+import {useLibrary} from '../lib/useLibrary';
 import {Modal} from './ui/Modal';
+import {SceneCanvas} from './SceneCanvas';
 import {GenerationDialog} from './GenerationDialog';
-import {ReferenceOptions} from './ReferenceOptions';
+import {ReferencePreview} from './ReferencePreview';
+import {ReferenceExplorer} from './home/ReferenceExplorer';
 import {pendingGeneration} from '../lib/generation';
-gsap.registerPlugin(ScrollTrigger);
 
-function CircularDiscovery({onChoose}:{onChoose:(ref:Reference)=>void}){
- const root=useRef<HTMLElement>(null);
- const [index,setIndex]=useState(2),[grid,setGrid]=useState(false);
- useEffect(()=>{
-  if(grid||!root.current)return;
-  const mm=gsap.matchMedia();
-  mm.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)',()=>{
-   const ctx=gsap.context(()=>{
-    gsap.fromTo('.orbit-gallery',{y:28,rotate:-2},{y:-16,rotate:2,ease:'none',scrollTrigger:{trigger:root.current,start:'top bottom',end:'bottom center',scrub:.4}});
-   },root);
-   return()=>ctx.revert();
-  });
-  return()=>mm.revert();
- },[grid]);
- const active=references[index];
- return <section className="discovery" ref={root} aria-labelledby="discovery-heading">
-  <div className="section-heading"><div><span className="eyebrow">EXPLORAÇÃO OPCIONAL</span><h2 id="discovery-heading">Outras formas de contar.</h2></div><button className="text-button" onClick={()=>setGrid(!grid)}><LayoutGrid size={15}/>{grid?'Ver carrossel':'Ver em grade'}</button></div>
-  {grid?<div className="reference-grid">{references.map(r=><button key={r.id} onClick={()=>onChoose(r)}><img src={r.image} alt="" loading="lazy"/><strong>{r.title}</strong><span>Usar referência <ArrowRight size={14}/></span></button>)}</div>:
-  <div className="orbit-layout">
-   <div className="orbit-labels" aria-label="Famílias de composição">{references.map((r,i)=><button key={r.id} className={index===i?'active':''} aria-pressed={index===i} onClick={()=>setIndex(i)}><span className="orbit-dot"/>{r.title}</button>)}</div>
-   <div className="orbit-stage"><div className="orbit-gallery">{[-1,0,1].map(offset=>{const r=references[(index+offset+references.length)%references.length];return <button key={offset} className={'orbit-photo orbit-'+(offset+1)} onClick={()=>offset?setIndex((index+offset+references.length)%references.length):onChoose(r)} aria-label={offset?'Explorar '+r.title:'Usar '+r.title}><img src={r.image} alt={r.title} loading="lazy"/></button>})}</div>
-    <div className="orbit-actions"><button className="icon-button" aria-label="Estilo anterior" onClick={()=>setIndex((index+4)%5)}><ChevronLeft size={18}/></button><button className="outline-button" onClick={()=>onChoose(active)}>Usar este estilo <ArrowRight size={15}/></button><button className="icon-button" aria-label="Próximo estilo" onClick={()=>setIndex((index+1)%5)}><ChevronRight size={18}/></button></div>
-   </div>
-  </div>}
- </section>
-}
+// Pontos de partida para o briefing. São só texto: o usuário edita antes de usar.
+const starters=[
+ {label:'Reação a algo inesperado',text:'Eu reagi a algo que ninguém esperava: '},
+ {label:'Antes e depois',text:'O antes e depois de '},
+ {label:'Desafio extremo',text:'Aceitei um desafio extremo: '},
+ {label:'Review honesto',text:'Testei e dou meu review honesto de '},
+ {label:'Tutorial rápido',text:'Aprenda em poucos minutos como '},
+];
+const modelLabel=(m:ModelOption)=>m.label+(!m.configured?' · sem chave':'');
+const effortLabels=['Rápida','Equilibrada','Máxima'],effortIds:GenerationQuality[]=['low','medium','high'];
+const greeting=()=>{const h=new Date().getHours();return h<5?'Boa madrugada':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
 
-export default function Home({onCreate,draft,onDraft,onNew,openLibrary=false}:{onCreate:(project:Project)=>void;draft:BriefDraft;onDraft:Dispatch<SetStateAction<BriefDraft>>;onNew:()=>void;openLibrary?:boolean}){
- const [niche,setNiche]=useState('Todos'),[favorites,setFavorites]=useState(()=>readPreference('ts-reference-favorites')),[onlyFavorites,setOnlyFavorites]=useState(false);
- const [focusId,setFocusId]=useState(draft.referenceId);const selected=draft.referenceId;const setSelected=(referenceId:string)=>onDraft(d=>({...d,referenceId}));
- const {description,title,attachments}=draft;const setDescription=(description:string)=>onDraft(d=>({...d,description}));const setTitle=(title:string)=>onDraft(d=>({...d,title}));const [showTitle,setShowTitle]=useState(Boolean(title));const setAttachments=(value:SetStateAction<Attachment[]>)=>onDraft(d=>({...d,attachments:typeof value==='function'?value(d.attachments):value}));
- const [error,setError]=useState(''),[uploading,setUploading]=useState(false);
- const [modal,setModal]=useState<'generate'|'preview'|'real'|null>(()=>pendingGeneration()?'real':null),[creating,setCreating]=useState(false);
- const textarea=useRef<HTMLTextAreaElement>(null),swipe=useRef<number|null>(null);
- const filtered=references.filter(r=>(niche==='Todos'||r.niche.includes(niche))&&(!onlyFavorites||favorites.includes(r.id)));
- const focusIndex=Math.max(0,filtered.findIndex(r=>r.id===focusId)),focus=filtered[focusIndex];
- const chosen=references.find(r=>r.id===selected)!;
+export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=false}:{onCreate:(project:Project)=>void;draft:BriefDraft;onDraft:Dispatch<SetStateAction<BriefDraft>>;onNew:()=>void;onNavigate:(page:'projects'|'editor',id?:string)=>void;openLibrary?:boolean}){
+ const {description,title,attachments}=draft;
+ const setDescription=(value:string)=>onDraft(d=>({...d,description:value}));
+ const setTitle=(value:string)=>onDraft(d=>({...d,title:value}));
+ const setAttachments=(value:SetStateAction<Attachment[]>)=>onDraft(d=>({...d,attachments:typeof value==='function'?value(d.attachments):value}));
+ const [styleOpen,setStyleOpen]=useState(false),[showTitle,setShowTitle]=useState(Boolean(title)),[error,setError]=useState(''),[uploading,setUploading]=useState(false),[creating,setCreating]=useState(false);
+ const [modal,setModal]=useState<'generate'|'real'|null>(null);
+ const [recent,setRecent]=useState<Project[]>([]);
+ const [modelOpts,setModelOpts]=useState<ModelOption[]>([]);
+ const library=useLibrary();
+ const {prefs:feed,save:saveFeed}=useFeedPrefs();
+ const [feedOpen,setFeedOpen]=useState(false);
+ const feedCount=feed.countries.length+feed.niches.length+feed.channels.length;
+ const scene=draft.scene??emptyScene(),sceneExtra=sceneBlock(scene),fullDescription=description.trimEnd()+sceneExtra,limit=BRIEF_MAX-sceneExtra.length,photos=attachments.filter(a=>a.kind==='photo').length;
+ const setScene=(value:SceneOptions)=>onDraft(d=>({...d,scene:value}));
+ const chosen=references.find(r=>r.id===draft.referenceId)??references[0];
+ const inspiration=library.items.find(i=>i.id===draft.libraryReferenceId);
+ const generated=useMemo(()=>recent.filter(p=>p.origin!=='pending').slice(0,4),[recent]);
+ useEffect(()=>{let alive=true;void config().then(c=>{if(alive)setModelOpts([...c.models].sort((a,b)=>Number(/openai/i.test(b.id+b.label))-Number(/openai/i.test(a.id+a.label))))}).catch(()=>{});return()=>{alive=false}},[]);
+ function onSettings(s:{model:string;effort:string}){
+  const id=modelOpts.find(m=>modelLabel(m)===s.model)?.id,quality=effortIds[effortLabels.indexOf(s.effort)];
+  if(!id||!quality)return;
+  onDraft(d=>{const c=d.composer??defaultComposer();return c.model===id&&c.quality===quality?d:{...d,composer:{...c,model:id,quality}}});
+ }
+ useEffect(()=>{let alive=true;void listProjects().then(p=>{if(alive)setRecent(p)}).catch(()=>{});return()=>{alive=false}},[]);
  useEffect(()=>{if(openLibrary)document.getElementById('reference-section')?.scrollIntoView({behavior:'instant'})},[openLibrary]);
- function favorite(id:string){const next=favorites.includes(id)?favorites.filter(v=>v!==id):[...favorites,id];setFavorites(next);writePreference('ts-reference-favorites',next)}
- function cycle(direction:number){if(filtered.length)setFocusId(filtered[(focusIndex+direction+filtered.length)%filtered.length].id)}
+
  async function attach(files:FileList|null,kind:Attachment['kind']){
   if(!files?.length)return;setError('');setUploading(true);
-  try{if(attachments.length+files.length>6)throw new Error('Use no máximo 6 materiais neste projeto.');const result=await readAttachments([...files],kind);setAttachments(a=>[...a,...result])}catch(e){setError((e as Error).message)}finally{setUploading(false)}
+  try{if(attachments.length+files.length>6)throw new Error('Use no máximo 6 materiais neste projeto.');const result=await readAttachments([...files],kind);setAttachments(a=>[...a,...result])}
+  catch(e){setError((e as Error).message)}finally{setUploading(false)}
  }
  async function generate(){
   if(creating)return;setCreating(true);setError('');
-  try{await loadImage(chosen.image);onCreate(createProject(description,title,chosen,attachments));}catch{setError('Não foi possível abrir a imagem demonstrativa. Tente novamente.');setCreating(false)}
+  try{await loadImage(chosen.image);onCreate(createProject(description,title,chosen,attachments))}
+  catch{setError('Não foi possível abrir a imagem demonstrativa. Tente novamente.');setCreating(false)}
  }
- function choose(r:Reference){setSelected(r.id);setFocusId(r.id);setNiche('Todos');setOnlyFavorites(false);textarea.current?.focus();textarea.current?.scrollIntoView({block:'center',behavior:'instant'})}
- const slots=filtered.length>=5?[-2,-1,0,1,2]:filtered.map((_,i)=>i-Math.floor(filtered.length/2));
- return <main className="home">
-  <div className="draft-actions"><button className="outline-button" onClick={()=>{textarea.current?.focus();textarea.current?.scrollIntoView({block:'center'})}}>Descrever meu vídeo <ArrowRight size={16}/></button><button className="text-button" onClick={onNew}>Novo projeto</button></div>
-  <section id="reference-section" aria-labelledby="home-heading">
-   <div className="home-heading"><div><span className="eyebrow">01 / REFERÊNCIA</span><h1 id="home-heading">Encontre o olhar do seu vídeo.</h1><p>Escolha a composição que combina com a sua história.</p></div>
-    <div className="filters" aria-label="Filtrar referências">{['Todos','Gameplay','IRL','Vlog'].map(n=><button key={n} aria-pressed={niche===n} className={'chip '+(niche===n?'active':'')} onClick={()=>setNiche(n)}>{n}</button>)}<button aria-label="Mostrar referências favoritas" aria-pressed={onlyFavorites} className={'favorite-filter '+(onlyFavorites?'active':'')} onClick={()=>setOnlyFavorites(!onlyFavorites)}><Heart size={16} fill={onlyFavorites?'currentColor':'none'}/><span>Favoritos</span></button></div>
+ function useStarter(text:string){
+  setDescription(description.trim()?description.replace(/\s*$/,' ')+text:text);
+  requestAnimationFrame(()=>{const el=document.getElementById('brief')?.querySelector('textarea');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}});
+ }
+
+ const canSend=Boolean(description.trim())&&!uploading&&fullDescription.length<=BRIEF_MAX;
+ return <main className="home home-min">
+  <header className="min-hero">
+   <Aperture size={30} strokeWidth={1.5} aria-hidden="true"/>
+   <h1>{greeting()}. O que vamos criar hoje?</h1>
+  </header>
+
+  <section id="brief" className="min-prompt" aria-label="Descrição do vídeo">
+   <div className="prompt-beam">
+    <PromptInput
+     ariaLabel="Conte o que acontece no vídeo"
+     placeholder="Conte o que acontece no seu vídeo…"
+     value={description} onChange={setDescription}
+     beam alwaysExpanded expandedMaxWidth={760} keepValueOnSubmit
+     submitLabel="Gerar com IA" disabled={!canSend}
+     models={modelOpts.map(modelLabel)} defaultModel={(()=>{const m=modelOpts.find(m=>m.id===draft.composer?.model);return m?modelLabel(m):undefined})()}
+     efforts={effortLabels} defaultEffort={effortLabels[effortIds.indexOf(draft.composer?.quality??'high')]}
+     onSettingsChange={onSettings}
+     panel={<div className="prompt-panel">
+      {showTitle?<label className="title-field">Título do projeto<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100} placeholder="Dê um nome ao projeto"/></label>:<button type="button" className="text-button add-title" onClick={()=>setShowTitle(true)}>＋ Adicionar título</button>}
+      <div className="brief-materials"><h3>Suas fotos e arquivos <span>Opcional</span></h3>
+       {([{kind:'photo',label:'Fotos',icon:ImagePlus},{kind:'frame',label:'Frames do vídeo',icon:Clapperboard},{kind:'script',label:'Roteiro',icon:FileText}] as const).map(({kind,label,icon:Icon})=>
+        <label className="upload-button" key={kind}><Icon size={18}/>{label}<span>＋</span><input aria-label={'Adicionar '+label.toLowerCase()} type="file" multiple disabled={uploading} accept={kind==='script'?'.txt,.md':'image/png,image/jpeg,image/webp'} onChange={e=>{void attach(e.target.files,kind);e.target.value=''}}/></label>)}
+       <p className="privacy"><Lock size={12}/>Seus arquivos ficam neste aparelho. Só vão para a IA depois que você confirmar.</p>{uploading&&<p role="status">Preparando arquivos…</p>}
+      </div>
+      <SceneBuilder scene={scene} onChange={setScene} photos={photos}/>
+      <Composer value={draft.composer} onChange={composer=>onDraft(d=>({...d,composer}))}/>
+     </div>} panelLabel="Cena, tamanho e arquivos"
+     onSubmit={(_,meta)=>{if(meta.attachments.length)void readAttachments(meta.attachments,'photo').then(r=>setAttachments(a=>[...a,...r].slice(0,6))).catch(e=>setError((e as Error).message));setModal('real')}}/>
    </div>
-   {focus?<><div className="fan-stage" aria-label="Carrossel de referências" onPointerDown={e=>{if(e.pointerType==='touch')swipe.current=e.clientX}} onPointerUp={e=>{if(swipe.current!==null&&Math.abs(e.clientX-swipe.current)>50)cycle(e.clientX<swipe.current?1:-1);swipe.current=null}}>
-    {slots.map(offset=>{const r=filtered[(focusIndex+offset+filtered.length)%filtered.length];return <button key={r.id} className={'fan-card '+(offset===0?'in-focus':'')} style={{'--slot':offset,'--distance':Math.abs(offset),zIndex:10-Math.abs(offset)} as CSSProperties} tabIndex={offset===0?0:-1} onClick={()=>setFocusId(r.id)} aria-label={'Visualizar '+r.title}><img src={r.image} alt={r.title} loading={offset===0?'eager':'lazy'}/>{selected===r.id&&offset===0&&<span className="photo-check"><Check size={17}/></span>}</button>})}
-    {filtered.length>1&&<><button className="fan-arrow left icon-button" aria-label="Referência anterior" onClick={()=>cycle(-1)}><ChevronLeft size={21}/></button><button className="fan-arrow right icon-button" aria-label="Próxima referência" onClick={()=>cycle(1)}><ChevronRight size={21}/></button></>}
-   </div>
-   <div className="fan-caption" aria-live="polite"><h2>{focus.title}</h2><p>{focus.description}</p><div className="fan-actions">{selected===focus.id?<span className="selected-label"><Check size={15}/>Referência selecionada</span>:<button className="outline-button" onClick={()=>setSelected(focus.id)}>Usar referência <Check size={15}/></button>}<button className="icon-button" aria-label={'Favoritar '+focus.title} aria-pressed={favorites.includes(focus.id)} onClick={()=>favorite(focus.id)}><Heart size={18} fill={favorites.includes(focus.id)?'currentColor':'none'}/></button><button className="text-button" onClick={()=>setModal('preview')}><Maximize2 size={14}/>Ver maior</button></div><span className="counter">{focusIndex+1} de {filtered.length}</span></div></>:
-   <div className="empty-state"><Heart/><h2>Nenhuma referência por aqui.</h2><p>Salve favoritas ou escolha outro filtro.</p><button className="outline-button" onClick={()=>{setOnlyFavorites(false);setNiche('Todos')}}>Ver todas as referências</button></div>}
+   {!description.trim()&&<div className="starter-row" aria-label="Ideias para começar">{starters.map(s=><button key={s.label} type="button" className="chip" onClick={()=>useStarter(s.text)}>{s.label}</button>)}</div>}
+   {description.trim()&&<div className="min-actions"><span className="char-count" aria-live="off">{description.length}/{limit}</span><button className="text-button" disabled={!canSend} onClick={()=>setModal('generate')}>Criar thumbnail demo <ArrowRight size={15}/></button></div>}
   </section>
-  <ReferenceOptions selected={draft.libraryReferenceId} onChoose={libraryReferenceId=>onDraft(d=>({...d,libraryReferenceId}))}/>
-  <section id="brief" className="brief-panel" aria-labelledby="brief-title">
-   <div className="brief-main"><span className="eyebrow">02 / SEU VÍDEO</span><label className="brief-label" htmlFor="description" id="brief-title">Conte o que acontece no vídeo <span>• Obrigatório</span></label><textarea ref={textarea} id="description" value={description} maxLength={2000} onChange={e=>setDescription(e.target.value)} placeholder="Ex.: viajei ao Japão e encontrei um hambúrguer preto…" rows={3}/>
-    {showTitle?<label className="title-field">Título opcional<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100} placeholder="Dê um nome ao projeto"/></label>:<button className="text-button add-title" onClick={()=>setShowTitle(true)}>＋ Adicionar título</button>}
-   </div>
-   <div className="brief-materials"><h3>Materiais de apoio <span>Opcional</span></h3>{([{kind:'photo',label:'Fotos',icon:ImagePlus},{kind:'frame',label:'Frames do vídeo',icon:Clapperboard},{kind:'script',label:'Roteiro',icon:FileText}] as const).map(({kind,label,icon:Icon})=><label className="upload-button" key={kind}><Icon size={18}/>{label}<span>＋</span><input aria-label={'Adicionar '+label.toLowerCase()} type="file" multiple disabled={uploading} accept={kind==='script'?'.txt,.md':'image/png,image/jpeg,image/webp'} onChange={e=>{void attach(e.target.files,kind);e.target.value=''}}/></label>)}<p className="privacy"><Lock size={12}/>Anexos locais. Envio à IA somente após confirmação.</p>{uploading&&<p role="status">Preparando arquivos…</p>}</div>
-   {attachments.length>0&&<div className="attachments">{attachments.map(a=><div key={a.id}>{a.src?<img src={a.src} alt=""/>:<FileText size={18}/>}<span>{a.name}</span><button className="icon-button" aria-label={'Remover '+a.name} onClick={()=>setAttachments(v=>v.filter(i=>i.id!==a.id))}><X size={14}/></button></div>)}</div>}
-   {draft.libraryReferenceId&&<p className="brief-inspiration">Inspiração visual do acervo selecionada. Confira a miniatura na revisão antes de gerar. <button className="text-button" onClick={()=>onDraft(d=>({...d,libraryReferenceId:''}))}>Remover inspiração</button></p>}<div className="brief-footer"><div className="chosen-reference"><img src={chosen.image} alt=""/><div><small>Referência selecionada</small><strong>{chosen.title}</strong></div></div><div className="generate-action"><button className="primary-button real-generation-link" disabled={!description.trim()||uploading} onClick={()=>setModal('real')}>Gerar com IA <Sparkles size={14}/></button><button className="text-button" disabled={!description.trim()||uploading} onClick={()=>setModal('generate')}>Criar thumbnail demo <ArrowRight size={17}/></button><small>{description.trim()?'Uma imagem por confirmação. Revise a reserva antes de gerar.':'Adicione uma descrição para continuar.'}</small></div></div>
-  </section>
+
+  {attachments.length>0&&<div className="attachments min-attachments">{attachments.map(a=><div key={a.id}>{a.src?<img src={a.src} alt=""/>:<FileText size={18}/>}<span>{a.name}</span><button className="icon-button" aria-label={'Remover '+a.name} onClick={()=>setAttachments(v=>v.filter(i=>i.id!==a.id))}><X size={14}/></button></div>)}</div>}
   {error&&<p className="error" role="alert">{error}</p>}
+
+  <details className="min-fold" open={styleOpen||openLibrary} onToggle={e=>setStyleOpen(e.currentTarget.open)}>
+   <summary><span className="chosen-reference"><img src={chosen.image} alt=""/><span><small>Estilo</small><strong>{chosen.title}</strong></span></span>{inspiration&&library.token&&<span className="inspiration-thumb" title={'Inspiração: '+inspiration.title}><ReferencePreview id={inspiration.id} token={library.token}/></span>}<ChevronDown size={16} aria-hidden="true" className="fold-chevron"/></summary>
+   <div className="min-fold-body">
+    <ReferenceExplorer styleId={draft.referenceId} libraryId={draft.libraryReferenceId} library={library}
+     onUseStyle={referenceId=>onDraft(d=>({...d,referenceId}))} onUseLibrary={libraryReferenceId=>onDraft(d=>({...d,libraryReferenceId:d.libraryReferenceId===libraryReferenceId?'':libraryReferenceId}))}/>
+   </div>
+  </details>
+
+
+
+  <div className="feed-line">
+   <button type="button" className="text-button" onClick={()=>setFeedOpen(true)}>{feed.done&&feedCount>0?'Meu acervo: '+[...feed.countries,...feed.niches].slice(0,3).join(', ')+(feedCount>3?' +'+(feedCount-3):'')+' · editar':'Personalizar o acervo: país, nichos e canais'}</button>
+  </div>
+  {feedOpen&&<FeedPreferences items={library.items} initial={feed} onSave={saveFeed} onClose={()=>setFeedOpen(false)}/>}
+
+  {description.trim()&&<aside className="min-preview" aria-label="Prévia da composição"><LivePreview reference={chosen} title={title} parts={sceneParts(scene)}/></aside>}
+
+  {generated.length>0&&<section className="min-recent" aria-labelledby="recent-title">
+   <div className="recent-head"><h2 id="recent-title">Continue de onde parou</h2><a className="text-button" href="/?view=projects" onClick={e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();onNavigate('projects')}}>Ver todos <ArrowRight size={14}/></a></div>
+   <ul>{generated.slice(0,3).map(p=><li key={p.id}><a href={'/?view=editor&project='+encodeURIComponent(p.id)} onClick={e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();onNavigate('editor',p.id)}}><SceneCanvas scene={p.scene} small/><span><strong>{p.title}</strong><small>{new Date(p.updatedAt).toLocaleDateString('pt-BR')} · {p.versions.length} {p.versions.length===1?'versão':'versões'}</small></span></a></li>)}</ul>
+  </section>}
+
   {pendingGeneration()&&<button className="outline-button resume-generation" onClick={()=>setModal('real')}>Retomar geração em andamento</button>}
-  <CircularDiscovery onChoose={choose}/>
-  {modal==='real'&&<GenerationDialog libraryReferenceId={draft.libraryReferenceId} onReferenceChange={libraryReferenceId=>onDraft(d=>({...d,libraryReferenceId}))} description={description} title={title} reference={chosen} attachments={attachments} onClose={()=>setModal(null)} onCreate={onCreate}/>}<footer className="home-footer"><span>THUMBNAIL STUDIO</span><span>Feito para dar forma à sua próxima ideia.</span><span>Protótipo · 2026</span></footer>
-  {modal==='preview'&&focus&&<Modal title={focus.title} onClose={()=>setModal(null)} wide><img className="full-reference" src={focus.image} alt={focus.title}/><p>{focus.description}</p><button className="primary-button" onClick={()=>{setSelected(focus.id);setModal(null)}}>Usar esta referência</button></Modal>}
+  {modal==='real'&&<GenerationDialog composer={draft.composer??defaultComposer()} libraryReferenceId={draft.libraryReferenceId} onReferenceChange={libraryReferenceId=>onDraft(d=>({...d,libraryReferenceId}))} description={fullDescription} title={title} reference={chosen} attachments={attachments} onClose={()=>setModal(null)} onCreate={onCreate}/>}
   {modal==='generate'&&<Modal title="Vamos experimentar o editor?" onClose={()=>{if(!creating)setModal(null)}}><div className="demo-explanation"><Sparkles size={28}/><p>Você vai abrir uma <strong>imagem demonstrativa pronta</strong>, com a composição escolhida. O texto e o logo poderão ser editados e exportados de verdade.</p><p>Seu briefing e seus anexos ficam no projeto, mas <strong>não são usados por IA</strong> nesta versão. Nenhum crédito será cobrado.</p></div><div className="modal-actions"><button className="outline-button" disabled={creating} onClick={()=>setModal(null)}>Voltar</button><button className="primary-button" disabled={creating} onClick={()=>void generate()}>{creating?'Carregando exemplo…':'Abrir editor demonstrativo'}<ArrowRight size={17}/></button></div>{error&&<p role="alert" className="error">{error}</p>}</Modal>}
- </main>
+ </main>;
 }
+
+
+
+
+
+
+
+
+

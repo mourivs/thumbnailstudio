@@ -1,0 +1,42 @@
+/* Transformação direta no canvas: alças, rotação, guias e menus de camadas. */
+.scene.scene-has-selection{touch-action:none;cursor:default}
+.scene:not(.scene-small):not(.scene-has-selection){touch-action:pan-y}
+.selection{position:absolute;border:1.5px solid var(--coral);pointer-events:none;transform-origin:center;box-shadow:0 0 0 1px #0006}
+.selection.is-active{border-style:solid;box-shadow:0 0 0 1px #0008,0 0 24px #ed988855}
+.selection .handle{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#fff;border:2px solid var(--coral);box-shadow:0 2px 6px #0007;pointer-events:auto;touch-action:none;transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+.selection .handle::after{content:"";position:absolute;inset:-12px}
+.selection .handle:hover{transform:scale(1.25)}
+.handle-nw{left:0;top:0;cursor:nwse-resize}.handle-ne{left:100%;top:0;cursor:nesw-resize}
+.handle-sw{left:0;top:100%;cursor:nesw-resize}.handle-se{left:100%;top:100%;cursor:nwse-resize}
+.selection .handle-e,.selection .handle-w{width:9px;height:22px;border-radius:5px;margin:-11px 0 0 -4.5px;top:50%;cursor:ew-resize}
+.handle-e{left:100%}.handle-w{left:0}
+.selection .handle-rotate{left:50%;top:-34px;width:20px;height:20px;margin:-10px 0 0 -10px;cursor:grab;background:var(--coral);border-color:#fff}
+.handle-rotate:active{cursor:grabbing}
+.handle-rotate b{position:absolute;left:50%;top:100%;width:1.5px;height:24px;margin-left:-.75px;background:var(--coral);pointer-events:none}
+.selection-readout{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);padding:3px 9px;border-radius:99px;background:#101216ee;border:1px solid #ffffff22;color:#fff;font:600 11px "Space Grotesk",sans-serif;white-space:nowrap;pointer-events:none}
+.safe-guides{position:absolute;inset:0;pointer-events:none}
+.safe-guides .third{position:absolute;background:#ffffff40}
+.safe-guides .v1,.safe-guides .v2{top:0;bottom:0;width:1px}.safe-guides .v1{left:33.333%}.safe-guides .v2{left:66.666%}
+.safe-guides .h1,.safe-guides .h2{left:0;right:0;height:1px}.safe-guides .h1{top:33.333%}.safe-guides .h2{top:66.666%}
+.safe-margin{position:absolute;inset:5%;border:1px dashed #6aa7ff99;border-radius:2px}
+.yt-badge{position:absolute;right:1%;bottom:2%;width:15%;height:10.5%;display:grid;place-items:center;background:#ff3b3b33;border:1px dashed #ff6b6bcc;border-radius:4px;color:#fff;font-size:clamp(7px,.75vw,10px);text-align:center;line-height:1.1}
+.snap-line{position:absolute;background:#ff4fd8;pointer-events:none}
+.snap-v{left:50%;top:0;bottom:0;width:1px}.snap-h{top:50%;left:0;right:0;height:1px}
+.icon-button.toggled{color:var(--coral);background:#ed988820}
+.shape-menu-wrap{position:relative}
+.shape-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;min-width:176px;padding:6px;border-radius:14px;background:#1e2229f2;backdrop-filter:blur(18px);border:1px solid #ffffff1c;box-shadow:0 18px 50px #000a;display:grid;gap:2px;animation:menu-in 160ms cubic-bezier(.23,1,.32,1)}
+.shape-menu button{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:9px;text-align:left;font-size:13px}
+.shape-menu button:hover,.shape-menu button:focus-visible{background:#ffffff12}
+.shape-glyph{width:22px;height:22px;display:inline-block;border:3px solid currentColor;box-sizing:border-box}
+.shape-circle{border-radius:50%}.shape-rect{border-radius:5px}
+.shape-arrow{border:0;background:currentColor;clip-path:polygon(0 35%,60% 35%,60% 5%,100% 50%,60% 95%,60% 65%,0 65%)}
+.shape-star{border:0;background:currentColor;clip-path:polygon(50% 0,62% 36%,98% 38%,69% 60%,79% 95%,50% 74%,21% 95%,31% 60%,2% 38%,38% 36%)}
+.shape-burst{border:0;background:currentColor;clip-path:polygon(50% 0,60% 18%,80% 8%,78% 30%,100% 35%,84% 52%,100% 70%,78% 72%,80% 94%,60% 84%,50% 100%,40% 84%,20% 94%,22% 72%,0 70%,16% 52%,0 35%,22% 30%,20% 8%,40% 18%)}
+.shape-underline{border:0;border-bottom:4px solid currentColor;border-radius:0 0 60% 60%;height:12px}
+.layer-actions{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:14px}
+.image-adjust{width:100%;text-align:left;display:grid;gap:10px;margin-bottom:18px}
+.image-adjust h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14px}
+.image-adjust label{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.image-adjust output{text-align:right;font-variant-numeric:tabular-nums}
+@keyframes menu-in{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.shape-menu{animation:none}.selection .handle{transition:none}}

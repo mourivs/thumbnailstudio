@@ -2,6 +2,7 @@ import http from 'node:http';
 import {accounting,estimateUsd} from './accounting.mjs';
 import {createLibrary} from './library.mjs';
 import {createUpscaler} from './upscale.mjs';
+import {createCredits} from './credits.mjs';
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {mkdir,readFile,writeFile,rename,unlink} from 'node:fs/promises';
 import path from 'node:path';
@@ -13,10 +14,11 @@ const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 const origins=new Set(['http://127.0.0.1:5174','http://localhost:5174','http://127.0.0.1:4174','http://localhost:4174']);
 const numberSetting=(value,fallback)=>{const n=Number(value??fallback);if(!Number.isFinite(n)||n<0)throw new Error('Configuração de limite inválida.');return n;};
 
-export async function createApp({env=process.env,directory=path.join(ROOT,'.local'),provider=callProvider,timeoutMs=280000}={}){
+export async function createApp({env=process.env,directory=path.join(ROOT,'.local'),provider=callProvider,timeoutMs=280000,creditsFetch=globalThis.fetch}={}){
  const models=baseModels.map(m=>env.GENERATION_IMAGE_QUALITY==='low'&&m.provider==='openai'?{...m,reserveUsd:0.50}:m);
  await mkdir(directory,{recursive:true});
  const library=await createLibrary({directory,env});
+ const credits=createCredits({env,fetchImpl:creditsFetch});
  const upscaler=await createUpscaler({directory,toolDirectory:path.join(ROOT,'.tools','upscale')});
  const ledgerPath=path.join(directory,'ledger.json');
  let jobs={};
@@ -57,13 +59,15 @@ export async function createApp({env=process.env,directory=path.join(ROOT,'.loca
  async function run(job,model,brief,images){
   let patch;
   try{
-   const result=await provider(model,brief,images,{key:env[model.key],signal:AbortSignal.timeout(timeoutMs),quality:env.GENERATION_IMAGE_QUALITY??'high'});
+   const result=await provider(model,brief,images,{key:env[model.key],signal:AbortSignal.timeout(timeoutMs),quality:brief.quality??env.GENERATION_IMAGE_QUALITY??'high'});
    await writeFile(path.join(directory,job.id+'.png'),result.image,{mode:0o600});
    if(result.original)await writeFile(path.join(directory,job.id+'.original.png'),result.original,{mode:0o600});
    patch={status:'succeeded',usage:result.usage,elapsedMs:Date.now()-Date.parse(job.startedAt)};
   }catch(e){
    patch={status:e.name==='TimeoutError'||e.name==='AbortError'?'unknown':'failed',elapsedMs:Date.now()-Date.parse(job.startedAt),error:e instanceof ApiError?e.message:'Não foi possível concluir. O resultado e a cobrança podem estar pendentes no fornecedor. Não houve reenvio automático.'};
   }
+  // Falha definitiva (nada entregue) devolve o crédito; timeout fica como 'unknown' e não estorna.
+  if(job.creditOwner&&patch.status==='failed')await credits.refund(job.creditOwner,job.id);
   await locked(async()=>{Object.assign(job,patch);await persist();busy=false;}).catch(()=>{busy=true;console.error('Falha no registro local. Novas gerações bloqueadas.');});
  }
  const server=http.createServer(async(req,res)=>{
@@ -71,7 +75,7 @@ export async function createApp({env=process.env,directory=path.join(ROOT,'.loca
    authorize(req);
    const url=new URL(req.url,'http://127.0.0.1');
    if(req.method==='GET'&&url.pathname==='/api/generation/config')return json(res,200,{
-    token,budgetUsd:budget,reservedUsd:used(),requestsUsed:count(),maxRequests:env.GENERATION_BUDGET_ONLY==='true'?null:maxRequests,busy,accounting:costs(),
+    token,accountCredits:credits.enforced,budgetUsd:budget,reservedUsd:used(),requestsUsed:count(),maxRequests:env.GENERATION_BUDGET_ONLY==='true'?null:maxRequests,busy,accounting:costs(),
     models:models.map(m=>({id:m.id,label:m.label,model:m.model,reserveUsd:m.reserveUsd,configured:Boolean(env[m.key]),available:permitted(m)})),
    });
    requireToken(req);
@@ -99,19 +103,24 @@ export async function createApp({env=process.env,directory=path.join(ROOT,'.loca
     const body=await bodyOf(req);
     if(!idPattern.test(body.requestId)||body.confirmed!==true)throw new ApiError(400,'Confirme a geração de uma imagem.');
     const brief=validateBrief(body);
+    const account=credits.enforced?await credits.authenticate(req.headers.authorization):null;
     const hash=createHash('sha256').update(JSON.stringify(brief)).digest('hex');
     const job=await locked(async()=>{
      const existing=jobs[body.requestId];
      if(existing){if(existing.hash!==hash)throw new ApiError(409,'Este pedido já existe com outro conteúdo.');return existing;}
-     const model=models.find(m=>m.id===brief.model);
+     const found=models.find(m=>m.id===brief.model);
+     // Intensidade escolhida pelo pedido; 'low' no OpenAI usa a reserva menor, igual ao modo global.
+     const model=found&&brief.quality&&found.provider==='openai'?{...found,reserveUsd:brief.quality==='low'?0.50:baseModels.find(m=>m.id===found.id).reserveUsd}:found;
      if(!permitted(model))throw new ApiError(403,'Geração indisponível. Configure credencial, autorização e limites no arquivo local do servidor.');
      if(busy)throw new ApiError(429,'Já existe uma geração em andamento. Aguarde concluir.');
      if(brief.edit?.mask)brief.edit.region=(await describeMask(brief.edit.mask)).region;
      const images=[];if(brief.edit)images.push(await normalizeImage(brief.edit.image,{maxBytes:16_000_000}));for(const a of brief.attachments)if(a.kind!=='script')images.push(await normalizeImage(a.src));
      if(brief.libraryReferenceId)images.push(await normalizeImage('data:image/webp;base64,'+(await library.image(brief.libraryReferenceId)).toString('base64')));
-     const j={id:body.requestId,hash,model:model.model,provider:model.provider,status:'running',reservedUsd:model.reserveUsd,startedAt:new Date().toISOString()};
+     // Crédito da conta só é gasto depois de todas as validações; falha ao registrar o pedido devolve o crédito.
+     const tier=account?await credits.spend(account.userId,body.requestId):null;
+     const j={id:body.requestId,hash,model:model.model,provider:model.provider,status:'running',reservedUsd:model.reserveUsd,startedAt:new Date().toISOString(),...(account?{creditOwner:account.userId,creditTier:tier}:{})};
      jobs[j.id]=j;busy=true;
-     try{await persist();}catch(e){delete jobs[j.id];busy=false;throw e;}
+     try{await persist();}catch(e){delete jobs[j.id];busy=false;if(account)await credits.refund(account.userId,body.requestId);throw e;}
      void run(j,model,brief,images);
      return j;
     });

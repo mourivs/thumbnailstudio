@@ -83,6 +83,8 @@ export function validateBrief(value){
  if(!Array.isArray(value.attachments)||value.attachments.length>6)throw new ApiError(400,'Use até seis materiais.');
  const generationText=value.generationText??{mode:'without-text',text:''};
  if(!generationText||!['with-text','without-text'].includes(generationText.mode)||typeof generationText.text!=='string'||generationText.text.length>120||(generationText.mode==='with-text'&&!generationText.text.trim()))throw new ApiError(400,'Informe o modo e uma frase de até 120 caracteres para gerar com texto.');
+ const quality=value.quality;
+ if(quality!==undefined&&!['low','medium','high'].includes(quality))throw new ApiError(400,'Intensidade inválida.');
  const libraryReferenceId=value.libraryReferenceId??'';
  if(typeof libraryReferenceId!=='string'||(libraryReferenceId&&!/^[\w-]{11}$/.test(libraryReferenceId)))throw new ApiError(400,'Referência inválida.');
  let edit;
@@ -101,7 +103,7 @@ export function validateBrief(value){
   return {kind:a.kind,src:a.src};
  });
  if(scriptLength>12000)throw new ApiError(400,'Para geração real, resuma os roteiros para até 12 mil caracteres no total.');
- return {model:value.model,description:value.description.trim(),title:value.title,referenceId:value.referenceId,attachments,...(libraryReferenceId?{libraryReferenceId}:{}),...(edit?{edit}:{}),generationText:{mode:generationText.mode,text:generationText.mode==='with-text'?generationText.text.trim():''}};
+ return {model:value.model,description:value.description.trim(),title:value.title,referenceId:value.referenceId,attachments,...(quality?{quality}:{}),...(libraryReferenceId?{libraryReferenceId}:{}),...(edit?{edit}:{}),generationText:{mode:generationText.mode,text:generationText.mode==='with-text'?generationText.text.trim():''}};
 }
 export function composePrompt(brief){
  const roles=brief.attachments.filter(a=>a.kind!=='script').map((a,i)=>`Image ${i+1+(brief.edit?1:0)}: ${a.kind==='photo'?'identity/subject reference; preserve facial anatomy and recognizable physical features':'video frame: use authentic scene/object details'}.`).join('\n');

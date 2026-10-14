@@ -1,0 +1,81 @@
+/* Tema claro: o app foi desenhado no escuro, então o claro inverte a luminância da página inteira
+   e devolve a cor original a imagens, canvas e ícones. Funciona em todas as telas sem duplicar
+   centenas de cores; ajustes finos entram aqui em vez de espalhar regras. */
+html[data-theme=light]{filter:invert(1) hue-rotate(180deg);background:#fff}
+html[data-theme=light] :is(img,video,canvas,picture,iframe,.app-tile,.photo-check,.reference-placeholder,.kind-badge,.primary-button,.shimmer-button){filter:invert(1) hue-rotate(180deg)}
+html[data-theme=light] ::selection{background:#ed988880}
+
+/* ---------- Páginas simples: painel e configurações ---------- */
+.page-simple{max-width:1100px;margin:0 auto;padding:28px 5% 60px;display:grid;gap:20px}
+.page-head{display:grid;gap:6px}
+.page-head h1{font:600 34px/1.15 "Cormorant Garamond",serif;color:var(--warm)}
+.page-head p{color:var(--muted);font-size:14px}
+.dash-card{display:grid;gap:16px;padding:20px;border-radius:22px;background:var(--glass);border:1px solid var(--glass-border)}
+.dash-head{display:flex;align-items:center;gap:14px}
+.dash-head h2{font-size:18px}
+.dash-head p{font-size:13px;color:var(--muted)}
+.dash-total{margin-left:auto;font-size:34px;color:var(--warm)}
+.dash-empty{display:grid;gap:12px;justify-items:start}
+.tier-row,.plan-row,.stat-row{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.tier-card{display:grid;gap:4px;justify-items:start;padding:14px;border-radius:18px;background:#ffffff08;border:1px solid var(--glass-border)}
+.tier-card strong{font-size:30px;color:var(--warm);line-height:1.1}
+.tier-card>span:not(.app-tile){font-size:14px}
+.tier-card small{color:var(--muted);font-size:12px}
+.tier-card.spent{opacity:.55}
+.plan-card{display:grid;gap:10px;align-content:start;padding:16px;border-radius:18px;background:#ffffff08;border:1px solid var(--glass-border)}
+.plan-card.current{border-color:var(--coral);box-shadow:0 0 0 1px #ed988855 inset}
+.plan-card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plan-badge{font-size:11px;padding:3px 9px;border-radius:999px;background:#ed988826;color:var(--coral-2)}
+.plan-bonus{font-size:18px;color:var(--warm);font-weight:600}
+.plan-card ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13px;color:var(--muted)}
+.plan-card li{display:flex;gap:8px;align-items:center}
+.stat-card{width:100%;display:grid;gap:4px;justify-items:start;padding:14px;border-radius:18px;background:#ffffff08;border:1px solid var(--glass-border);text-align:left;transition:border-color 180ms,transform 160ms}
+.stat-card:hover{border-color:#ed988899}
+.stat-card:active{transform:scale(.97)}
+.stat-card strong{font-size:26px;color:var(--warm);line-height:1.1}
+.stat-card>span:not(.app-tile){font-size:13px;color:var(--muted)}
+.kv{display:grid;gap:10px;margin:0}
+.kv div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--glass-border);font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;color:var(--warm)}
+.settings-note{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.settings-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.settings-tabs{display:grid;gap:6px;padding:10px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-border)}
+.settings-tab{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:14px;font-size:14px;color:var(--muted);text-align:left;transition:background 160ms,color 160ms}
+.settings-tab.active{color:var(--warm);background:linear-gradient(180deg,#ed988826,#ed98880f);box-shadow:0 0 0 1px #ed988855 inset}
+.settings-panel{display:grid;gap:16px;padding:22px;border-radius:22px;background:var(--glass);border:1px solid var(--glass-border);min-height:260px}
+.settings-panel h2{font-size:18px}
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.theme-card{display:grid;gap:6px;justify-items:start;padding:14px;border-radius:18px;border:1px solid var(--glass-border);background:#ffffff08;text-align:left;transition:border-color 180ms,transform 160ms}
+.theme-card.active{border-color:var(--coral);box-shadow:0 0 0 1px #ed988855 inset}
+.theme-card:active{transform:scale(.97)}
+.theme-card small{color:var(--muted);font-size:12px}
+.theme-swatch{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#ffffff10}
+.plain-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:14px;color:var(--muted)}
+.plain-list li{display:flex;gap:10px;align-items:flex-start}
+.shortcut-list{display:grid;gap:8px;margin:0}
+.shortcut-list div{display:flex;gap:14px;align-items:center;font-size:14px}
+.shortcut-list dt{min-width:130px}
+.shortcut-list dd{margin:0;color:var(--muted)}
+kbd{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:8px;background:#ffffff12;border:1px solid var(--glass-border);font:500 12px "Space Grotesk",sans-serif}
+@media(max-width:760px){.settings-layout{grid-template-columns:1fr}.settings-tabs{display:flex;overflow-x:auto}.settings-tab{flex:none}.page-head h1{font-size:28px}}
+
+/* ---------- Alinhamento comum das páginas (revisão 13/10/2026) ---------- */
+.page-simple,.projects-page{max-width:1510px;margin:0 auto;padding-left:5%;padding-right:5%}
+.imported-grid article{display:flex;flex-direction:column;gap:8px}
+.imported-grid article .ref-actions{margin-top:auto;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.imported-grid article .ref-actions .outline-button{margin-top:0;flex:1 1 auto}
+.imported-grid article>p{font-size:12px;color:var(--muted)}
+.remove-ref{opacity:.7}
+.remove-ref:hover{opacity:1;color:#f3a48e}
+
+.import-details{margin-top:16px}
+.import-details>summary{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid #363c44;cursor:pointer;font-size:14px;list-style:none}
+.import-details>summary::-webkit-details-marker{display:none}
+.import-details[open]>summary{border-color:var(--coral);margin-bottom:12px}
+
+/* Botões de ícone: sem moldura quadrada ao passar o mouse; fundo suave e redondo. */
+.icon-button{border:0;border-radius:50%}
+.icon-button:hover{background:#ffffff14;border-color:transparent}
+.icon-button.on{border-color:transparent;background:transparent}
+.icon-button:focus-visible{outline-offset:2px}

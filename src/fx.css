@@ -1,0 +1,66 @@
+/* Camada de efeitos (componentes adaptados do 21st.dev). Mantém grafite + coral.
+   Regras de conforto: sem piscar, movimento lento, só transform/opacity, desligado com movimento reduzido,
+   parado em telas pequenas e sem nada que dependa de animação para entender a tela. */
+@property --beam-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+/* ---------- Holofote que segue o ponteiro (.spot) ---------- */
+.spot{position:relative}
+:is(.spot,.panel)::before,:is(.spot,.panel)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity 320ms var(--ease-out)}
+:is(.spot,.panel)::before{background:radial-gradient(300px circle at var(--sx,50%) var(--sy,0%),#ed98881f,transparent 72%);z-index:0}
+:is(.spot,.panel)::after{padding:1px;background:radial-gradient(200px circle at var(--sx,50%) var(--sy,0%),#f6b3a3aa,transparent 70%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){:is(.spot,.panel):hover::before,:is(.spot,.panel):hover::after{opacity:1}}
+:is(.spot,.panel):focus-within::after{opacity:.6}
+
+/* ---------- Feixe de luz no contorno (.beam) e botão cintilante ---------- */
+.beam{position:relative}
+.beam::after,.shimmer-ring{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+ background:conic-gradient(from var(--beam-a),transparent 0 72%,#f6b3a399 86%,#ffe3da 93%,transparent 100%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.beam::after{opacity:.0;transition:opacity 500ms var(--ease-out)}
+.beam.beam-on::after,.beam:focus-within::after{opacity:.85}
+@media(prefers-reduced-motion:no-preference){
+ .beam::after{animation:beam-spin 14s linear infinite}
+ .shimmer-ring{animation:beam-spin 6s linear infinite}
+}
+@keyframes beam-spin{to{--beam-a:360deg}}
+.shimmer-button{position:relative;overflow:hidden;isolation:isolate}
+.shimmer-ring{opacity:.9;mix-blend-mode:overlay;z-index:2}
+.shimmer-label{position:relative;z-index:1;display:inline-flex;align-items:center;gap:9px}
+.shimmer-button:disabled .shimmer-ring{display:none}
+.shimmer-button::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff55 50%,transparent 60%);transform:translateX(-120%);z-index:1;pointer-events:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .shimmer-button:not(:disabled):hover::before{transform:translateX(120%);transition:transform 700ms var(--ease-out)}
+}
+
+/* ---------- Grade de fundo ---------- */
+.grid-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.55;
+ background-image:linear-gradient(to right,#ffffff0a 1px,transparent 1px),linear-gradient(to bottom,#ffffff0a 1px,transparent 1px);
+ background-size:44px 44px;
+ -webkit-mask-image:radial-gradient(70% 55% at 50% 18%,#000,transparent 78%);mask-image:radial-gradient(70% 55% at 50% 18%,#000,transparent 78%)}
+@media(prefers-reduced-motion:no-preference) and (min-width:900px){
+ .grid-backdrop{animation:grid-drift 90s linear infinite}
+}
+@keyframes grid-drift{to{background-position:176px 176px}}
+body:has(dialog[open]) .grid-backdrop{animation:none}
+
+/* ---------- Palavras que entram desfocadas ---------- */
+.blur-word-slot{display:inline}
+.blur-word{display:inline-block;will-change:transform,opacity,filter}
+.home h1 .blur-word{padding-right:.04em}
+
+/* ---------- Navegação: pílula deslizante ---------- */
+.app-header nav :is(button,a){position:relative}
+.nav-pill{position:absolute;inset:2px 0;border-radius:16px;background:#ffffff0f;border:1px solid #ffffff1c;box-shadow:0 8px 24px -14px #ed9888;z-index:0}
+.app-header nav :is(button,a)>:not(.nav-pill){position:relative;z-index:1}
+
+/* ---------- Abas do editor: sublinhado deslizante ---------- */
+.inspector-tabs button{position:relative}
+.inspector-tabs button[aria-selected=true]{border-color:transparent}
+.tab-underline{position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;background:var(--coral);box-shadow:0 0 12px #ed988888}
+
+/* ---------- Pequenas entradas ---------- */
+.fx-pop{animation:fx-pop 380ms var(--spring) both}
+@keyframes fx-pop{from{opacity:0;transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){.fx-pop{animation:none}.grid-backdrop,.beam::after,.shimmer-ring{animation:none}.shimmer-button::before{display:none}}
+@media(max-width:850px){.grid-backdrop{animation:none}.beam::after,.shimmer-ring{animation-duration:20s}}

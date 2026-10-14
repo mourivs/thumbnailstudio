@@ -1,0 +1,120 @@
+/* Camada de experiência: ícones estilo iOS, vidro, aurora, transições e microinterações.
+   Mantém grafite + coral e a tipografia aprovadas. Só usa transform/opacity para animar. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--spring:cubic-bezier(.34,1.56,.64,1);--glass:#1b1f26b8;--glass-border:#ffffff1c;--coral-2:#f7b8a8;--coral-deep:#d9705e}
+
+/* ---------- Ícones de aplicativo (squircle) ---------- */
+.app-tile{--a:#f6b3a3;--b:#d9705e;display:inline-grid;place-items:center;flex-shrink:0;border-radius:22.37%;color:#fff;position:relative;
+ background:linear-gradient(160deg,var(--a),var(--b));
+ box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 4px #00000026,0 6px 14px -4px color-mix(in srgb,var(--b) 70%,transparent),0 1px 2px #0006;
+ transition:transform 260ms var(--spring),box-shadow 260ms var(--ease-out)}
+.app-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#ffffff38,transparent 52%);pointer-events:none}
+.app-tile svg{position:relative;z-index:1;filter:drop-shadow(0 1px 1px #0004)}
+@supports (corner-shape:squircle){.app-tile{corner-shape:squircle;border-radius:34%}}
+.tone-coral{--a:#ffb7a5;--b:#e0654f}.tone-blue{--a:#7cc0ff;--b:#2f7bf0}.tone-violet{--a:#c3a0ff;--b:#7a4cf0}
+.tone-green{--a:#86e3b6;--b:#2fae78}.tone-amber{--a:#ffd37a;--b:#f09a24}.tone-pink{--a:#ffa2cf;--b:#e0467f}.tone-slate{--a:#9aa4b5;--b:#576173}
+
+/* ---------- Fundo vivo ---------- */
+body{background:#101216;min-height:100dvh}
+body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;
+ background:radial-gradient(40vmax 30vmax at 18% 12%,#ed988829,transparent 70%),radial-gradient(36vmax 28vmax at 86% 22%,#7a4cf01f,transparent 70%),radial-gradient(44vmax 32vmax at 60% 96%,#2f7bf01a,transparent 72%);
+ will-change:transform}
+@media(prefers-reduced-motion:no-preference){body::before{animation:aurora 28s ease-in-out infinite alternate}}
+@keyframes aurora{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(3%,-2%,0) scale(1.08)}}
+
+/* ---------- Cabeçalho em vidro ---------- */
+.app-header{position:sticky;top:0;z-index:40;height:84px;background:#12151af2;border-bottom:1px solid var(--glass-border)}
+.brand svg{filter:drop-shadow(0 0 12px #ed988866)}
+.app-header nav :is(button,a){min-height:68px;gap:5px;min-width:92px}
+.app-header nav :is(button,a)::before{border-radius:16px}
+.app-header nav :is(button,a)::after{display:none}
+.app-header nav :is(button,a).active .app-tile{box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 4px #00000026,0 0 0 2px #ffffff22,0 8px 22px -4px color-mix(in srgb,var(--b) 80%,transparent)}
+.app-header nav :is(button,a):active .app-tile{transform:scale(.9)}
+@media(hover:hover){.app-header nav :is(button,a):hover .app-tile{transform:translateY(-3px) scale(1.06)}}
+.nav-icon{width:38px!important;height:38px!important}
+.avatar{background:linear-gradient(160deg,#c3a0ff,#7a4cf0);border:0;color:#fff;font-weight:600;box-shadow:inset 0 1px 0 #fff6,0 4px 12px #7a4cf055}
+.demo-badge{padding:6px 12px;border-radius:99px;background:#ffffff0d;border:1px solid var(--glass-border)}
+
+/* ---------- Home ---------- */
+.home h1 em{font-style:italic;background:linear-gradient(100deg,#ffd0c4,#ed9888 45%,#c3a0ff);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+.how-strip{list-style:none;margin:6px 0 26px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.how-strip li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--glass);border:1px solid var(--glass-border);transition:transform 320ms var(--ease-out),border-color 200ms}
+.how-strip li div{display:grid;gap:2px;min-width:0}.how-strip strong{font-size:14px;font-weight:600}.how-strip span{font-size:12px;color:var(--muted);line-height:1.35}
+@media(hover:hover){.how-strip li:hover{transform:translateY(-3px);border-color:#ed988855}}
+@media(max-width:760px){.how-strip{grid-template-columns:1fr;gap:10px}.how-strip li{padding:12px 14px}}
+.fan-card{transition:transform 520ms var(--ease-out),box-shadow 320ms,filter 320ms}
+.fan-card img{transition:transform 600ms var(--ease-out)}
+.fan-card.in-focus{box-shadow:0 30px 70px -18px #000c,0 0 0 1px #ffffff2e,0 0 80px -20px #ed988866}
+@media(hover:hover){.fan-card.in-focus:hover img{transform:scale(1.035)}}
+.brief-panel{background:#1a1e25ee;border-color:var(--glass-border);border-radius:24px}
+.brief-panel textarea{border-radius:14px}
+.upload-button{border-radius:14px;transition:transform 200ms var(--ease-out),border-color 200ms,background 200ms}
+@media(hover:hover){.upload-button:hover{transform:translateY(-1px);border-color:#ed988877;background:#ed98880c}}
+
+/* ---------- Botões ---------- */
+.primary-button{background:linear-gradient(180deg,#f6b3a3,#e0806c);border:0;color:#2a1410;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff80,0 10px 26px -10px #ed9888cc;transition:transform 180ms var(--spring),box-shadow 220ms,filter 200ms}
+.primary-button:not(:disabled):hover{filter:brightness(1.06);box-shadow:inset 0 1px 0 #ffffff80,0 14px 34px -10px #ed9888ee}
+.primary-button:not(:disabled):active,.outline-button:not(:disabled):active,.chip:active{transform:scale(.96)}
+.outline-button{border-radius:14px;background:#ffffff08;border-color:var(--glass-border)}
+.outline-button:not(:disabled):hover{background:#ffffff12}
+.chip{transition:transform 160ms var(--spring),border-color 180ms,color 180ms,background 180ms}
+.chip.active{background:linear-gradient(180deg,#ed988826,#ed98880f);box-shadow:0 0 0 1px #ed988855 inset}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+
+/* ---------- Editor ---------- */
+.panel{border-radius:20px;background:linear-gradient(150deg,#1d2128dd,#14181ddd);border-color:var(--glass-border)}
+.canvas-panel .scene{border-radius:12px;border:1px solid #ffffff22;box-shadow:0 24px 60px -24px #000c}
+.canvas-tools .outline-button{border-radius:12px}
+.preset-tile{border-radius:14px;transition:transform 220ms var(--spring),border-color 200ms}
+@media(hover:hover){.preset-tile:hover{transform:translateY(-2px)}}
+.preset-tile.selected{box-shadow:0 0 0 1px var(--coral),0 10px 30px -12px #ed9888aa}
+.toast{border-radius:16px;background:#1f242bf5;border:1px solid var(--glass-border);animation:toast-in 360ms var(--spring)}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,16px) scale(.95)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.modal{border-radius:24px;background:#1b1f26;border-color:var(--glass-border)}
+.modal[open]{animation:modal-in 320ms var(--ease-out)}
+@keyframes modal-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ---------- Transições entre telas e entrada ---------- */
+::view-transition-old(root){animation:vt-out 200ms var(--ease-out) both}
+::view-transition-new(root){animation:vt-in 380ms var(--ease-out) both}
+@keyframes vt-out{to{opacity:0;transform:scale(.985) translateY(-6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(16px) scale(.99)}}
+@media(prefers-reduced-motion:no-preference){
+ .home>*,.editor-page>div>*,.projects-page>*{animation:rise 620ms var(--ease-out) both}
+ .home>*:nth-child(2){animation-delay:60ms}.home>*:nth-child(3){animation-delay:120ms}.home>*:nth-child(4){animation-delay:180ms}.home>*:nth-child(5){animation-delay:240ms}
+ .project-grid article{animation:rise 560ms var(--ease-out) both}.project-grid article:nth-child(2){animation-delay:70ms}.project-grid article:nth-child(3){animation-delay:140ms}
+}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}.app-tile,.fan-card,.fan-card img,.how-strip li{transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none}.toast,.modal[open]{animation:none}}
+
+/* Celular: cabeçalho em duas linhas, sem fixar no topo. */
+@media(max-width:600px){
+ .app-header{position:static;height:auto;min-height:0;padding:14px 16px 8px}
+ .app-header nav{height:auto;order:3;width:100%}
+ .app-header nav :is(button,a){min-height:64px;min-width:0;flex:1}
+ .nav-icon{width:36px!important;height:36px!important}
+}
+@media(max-width:600px){
+ .how-strip{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+ .how-strip li{flex-direction:column;text-align:center;padding:12px 6px;gap:8px}
+ .how-strip span{display:none}.how-strip strong{font-size:12px}
+}
+
+/* Desempenho: com diálogo aberto ou em tela pequena, a aurora fica parada. */
+body:has(dialog[open])::before{animation:none}
+@media(max-width:850px){body::before{animation:none}}
+
+/* Compositor de geração (modelo, intensidade, resolução, proporção, texto) */
+.composer{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px 14px;padding:12px;margin-top:12px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:16px;background:rgba(255,255,255,.03)}
+.composer-field{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12px}
+.composer-field>span{display:flex;align-items:center;gap:6px;opacity:.7;letter-spacing:.02em}
+.composer-field select{width:100%;min-height:40px;border-radius:12px}
+.composer-seg{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05)}
+.composer-seg button{flex:1 1 auto;min-height:34px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer;transition:background .15s,color .15s}
+.composer-seg button:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.composer-seg button.active{background:var(--accent,#ff5a36);color:#fff}
+.composer-seg button:disabled:not(.active){opacity:.4;cursor:not-allowed}
+.composer-seg button:focus-visible,.composer-field select:focus-visible,.composer-text input:focus-visible{outline:2px solid var(--accent,#ff5a36);outline-offset:2px}
+.composer-text{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.composer-text input{min-height:40px;border-radius:12px;font-size:16px}
+.composer-note{grid-column:1/-1;margin:0;font-size:12px;opacity:.6}
+@media (prefers-reduced-motion:reduce){.composer-seg button{transition:none}}

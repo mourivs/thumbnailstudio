@@ -168,3 +168,21 @@ test('API: máscara inválida é recusada antes de reservar orçamento',async(t)
  const good=await maskPng({left:0,top:0,width:160,height:180});
  assert.equal((await app.request('/api/generation/jobs','POST',{...brief,requestId:randomUUID(),confirmed:true,edit:{image,instruction:'x',mask:good}})).status,202);
 });
+
+test('intensidade por pedido: qualidade chega ao fornecedor, reserva acompanha e valor inválido é recusado',async(t)=>{
+ const directory=await mkdtemp(path.join(os.tmpdir(),'thumbnail-quality-'));
+ const seen=[];
+ const app=await start(t,{directory,env:{GENERATION_ENABLED:'true',GENERATION_BUDGET_ONLY:'true',GENERATION_MAX_REQUESTS:'0',GENERATION_BUDGET_USD:'10',OPENAI_API_KEY:'test'},provider:async(model,b,images,opts)=>{seen.push(opts.quality);return {image:output,original:fixture,usage:{input_tokens:1}}}});
+ const send=async(quality)=>{
+  const data={...brief,requestId:randomUUID(),confirmed:true,...(quality?{quality}:{})};
+  const r=await app.request('/api/generation/jobs','POST',data);
+  if(r.status!==202)return r;
+  let job;do{await new Promise(x=>setTimeout(x,10));job=await(await app.request('/api/generation/jobs/'+data.requestId)).json()}while(job.status==='running');
+  return job;
+ };
+ const low=await send('low');assert.equal(low.status,'succeeded');assert.equal(low.reservedUsd,0.5);
+ const high=await send('high');assert.equal(high.status,'succeeded');
+ const bare=await send();assert.equal(bare.status,'succeeded');
+ assert.deepEqual(seen,['low','high','high']);
+ const invalid=await send('ultra');assert.equal(invalid.status,400);
+});
