@@ -3,6 +3,8 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { Cpu, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BorderBeam } from "border-beam";
+import { Modal } from './Modal';
+import './ai-chat-input.css';
 
 function MaybeBeam({ on, children }: { on?: boolean; children: React.ReactNode }) {
   return on ? <BorderBeam size="md" colorVariant="colorful" duration={5} borderRadius={24}>{children}</BorderBeam> : <>{children}</>;
@@ -83,10 +85,10 @@ function AttachmentThumb({ attachment, index, onRemove, onOpen }: {
   const [isHovered, setIsHovered] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   return (
+    <div className="prompt-attachment relative shrink-0">
     <button
       ref={btnRef}
       type="button"
-      onMouseDown={(e) => e.preventDefault()}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={(e) => {
@@ -102,22 +104,20 @@ function AttachmentThumb({ attachment, index, onRemove, onOpen }: {
       aria-label={`Ver ${attachment.name}`}
     >
       <img src={attachment.url} alt="" className="size-full object-cover" draggable={false} />
-      <span className={cn("absolute inset-0 flex items-start justify-end bg-black/0 transition-colors duration-200", isHovered && "bg-black/25")}>
-        <span
-          role="button"
-          tabIndex={-1}
+    </button>
+        <button
+          type="button"
           onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
           onClick={(e) => { e.stopPropagation(); onRemove(attachment.id); }}
           className={cn(
-            "m-1 flex size-4 items-center justify-center rounded-full bg-background/90 text-foreground/70 shadow-sm transition-all duration-200 hover:bg-background hover:text-foreground hover:scale-110",
-            isHovered ? "opacity-100 scale-100" : "opacity-0 scale-50 pointer-events-none"
+            "prompt-attachment-remove absolute right-0 top-0 flex size-6 items-center justify-center rounded-full bg-background text-foreground shadow-sm",
+            isHovered ? "opacity-100" : ""
           )}
           aria-label={`Remover ${attachment.name}`}
         >
           <CloseIcon />
-        </span>
-      </span>
-    </button>
+        </button>
+    </div>
   );
 }
 
@@ -126,68 +126,10 @@ function AttachmentGalleryModal({ attachment, originRect, onClose }: {
   originRect: DOMRect;
   onClose: () => void;
 }) {
-  const [phase, setPhase] = useState<"opening" | "open" | "closing">("opening");
-  const [targetRect, setTargetRect] = useState<{ top: number; left: number; width: number; height: number; radius: number } | null>(null);
-
-  useEffect(() => {
-    const maxW = Math.min(window.innerWidth * 0.86, 560);
-    const maxH = Math.min(window.innerHeight * 0.78, 720);
-    const naturalW = attachment.width || 800;
-    const naturalH = attachment.height || 600;
-    const scale = Math.min(maxW / naturalW, maxH / naturalH, 1.6);
-    const width = naturalW * scale;
-    const height = naturalH * scale;
-    setTargetRect({ top: (window.innerHeight - height) / 2, left: (window.innerWidth - width) / 2, width, height, radius: 20 });
-    const raf = requestAnimationFrame(() => setPhase("open"));
-    return () => cancelAnimationFrame(raf);
-  }, [attachment]);
-
-  const handleClose = useCallback(() => setPhase("closing"), []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") handleClose(); };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [handleClose]);
-
-  const isOpen = phase === "open";
-  const isClosing = phase === "closing";
-  const geometry = isOpen && targetRect
-    ? targetRect
-    : { top: originRect.top, left: originRect.left, width: originRect.width, height: originRect.height, radius: 12 };
-  const easing = isClosing ? "ease-out" : "cubic-bezier(0.175, 0.885, 0.32, 1.275)";
-  const dur = isClosing ? "0.3s" : "0.45s";
-  const flip = `top ${dur} ${easing}, left ${dur} ${easing}, width ${dur} ${easing}, height ${dur} ${easing}, border-radius ${dur} ${easing}`;
-
-  return (
-    <div className="fixed inset-0 z-[100]" onClick={handleClose} role="dialog" aria-modal="true" aria-label={attachment.name}>
-      <div className="absolute inset-0 bg-background/70 backdrop-blur-md transition-opacity duration-400" style={{ opacity: isOpen ? 1 : 0 }} />
-      <div
-        style={{
-          position: "fixed", top: geometry.top, left: geometry.left, width: geometry.width, height: geometry.height,
-          borderRadius: geometry.radius, transition: flip, overflow: "hidden",
-          boxShadow: isOpen ? "0 24px 60px -12px rgb(0 0 0 / 0.35)" : "none",
-        }}
-        className="bg-muted"
-        onTransitionEnd={() => { if (phase === "closing") onClose(); }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <img src={attachment.url} alt={attachment.name} className="size-full object-cover" draggable={false} />
-      </div>
-      <button
-        type="button"
-        onClick={handleClose}
-        aria-label="Fechar"
-        style={{ opacity: isOpen ? 1 : 0, transform: isOpen ? "scale(1)" : "scale(0.7)" }}
-        className={cn(
-          "fixed right-4 top-4 flex size-9 items-center justify-center rounded-full bg-card/90 text-foreground/70 shadow-md backdrop-blur-sm",
-          "transition-all duration-300 hover:bg-card hover:text-foreground",
-          !isOpen && "pointer-events-none"
-        )}
-      >
-        <span className="scale-150"><CloseIcon /></span>
-      </button>
-    </div>
-  );
+  void originRect;
+  return <Modal title={attachment.name} onClose={onClose}>
+    <img src={attachment.url} alt={attachment.name} className="prompt-attachment-preview" draggable={false}/>
+  </Modal>;
 }
 
 export interface PromptInputProps {
@@ -215,6 +157,8 @@ export interface PromptInputProps {
   defaultModel?: string;
   defaultEffort?: string;
   onSettingsChange?: (settings: { model: string; effort: string }) => void;
+  /** Controles extras na barra de baixo, ao lado de modelo e intensidade (ex.: resolução). */
+  toolbarExtra?: React.ReactNode;
   /** Conteúdo do painel de opções (abre pelo botão de ajustes do campo). */
   panel?: React.ReactNode;
   panelLabel?: string;
@@ -243,6 +187,7 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
       defaultModel,
       defaultEffort,
       onSettingsChange,
+      toolbarExtra,
       panel,
       panelLabel = "Opções",
       beam = false,
@@ -264,6 +209,7 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
     const [activeAttachment, setActiveAttachment] = useState<{ attachment: Attachment; rect: DOMRect } | null>(null);
     const [hoverStyle, setHoverStyle] = useState({ opacity: 0, transform: "translateY(0px) scale(0.95)", transition: "none" });
     const [containerHeight, setContainerHeight] = useState(116);
+    const [toolbarHeight, setToolbarHeight] = useState(32);
     const [textareaHeight, setTextareaHeight] = useState(68);
     const [isScrolling, setIsScrolling] = useState(false);
 
@@ -278,6 +224,11 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
     const topFadeRef = useRef<HTMLDivElement>(null);
     const bottomFadeRef = useRef<HTMLDivElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const toolbarRef = useRef<HTMLDivElement>(null);
+    const modelButtonRef = useRef<HTMLButtonElement>(null);
+    const modelListRef = useRef<HTMLDivElement>(null);
+    const panelButtonRef = useRef<HTMLButtonElement>(null);
+    const modelListId = React.useId();
     const attachmentsRef = useRef<Attachment[]>([]);
     attachmentsRef.current = attachments;
 
@@ -298,7 +249,7 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
       onChange?.(val);
     }, [isControlled, onChange]);
 
-    const expand = () => { setIsSmoothResize(false); setExpanded(true); };
+    const expand = () => { setIsSmoothResize(false); setExpanded(true); requestAnimationFrame(()=>textareaRef.current?.focus()); };
 
     useEffect(() => () => { attachmentsRef.current.forEach((a) => URL.revokeObjectURL(a.url)); }, []);
 
@@ -328,16 +279,22 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
     }, [value, expanded]);
 
     useEffect(() => {
-      setContainerHeight(Math.max(116, textareaHeight + 48));
+      setContainerHeight(Math.max(116, textareaHeight + toolbarHeight + 24));
       setTimeout(updateFades, 0);
-    }, [textareaHeight]);
+    }, [textareaHeight,toolbarHeight]);
+
+    useEffect(()=>{
+      const el=toolbarRef.current;if(!el)return;
+      const observer=new ResizeObserver(()=>setToolbarHeight(Math.ceil(el.getBoundingClientRect().height)));
+      observer.observe(el);return()=>observer.disconnect();
+    },[]);
 
     useEffect(() => {
       if (!panelOpen) return;
       const onOutside = (e: MouseEvent) => {
         if (internalContainerRef.current && !internalContainerRef.current.contains(e.target as Node)) setPanelOpen(false);
       };
-      const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPanelOpen(false); };
+      const onKey = (e: KeyboardEvent) => { if (e.key === "Escape"&&!document.querySelector('dialog[open]')) {e.preventDefault();setPanelOpen(false);panelButtonRef.current?.focus();} };
       document.addEventListener("mousedown", onOutside);
       document.addEventListener("keydown", onKey);
       return () => { document.removeEventListener("mousedown", onOutside); document.removeEventListener("keydown", onKey); };
@@ -345,6 +302,7 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
 
     useEffect(() => {
       if (!isModelSelectOpen) return;
+      modelListRef.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
       const onOutside = (e: MouseEvent) => {
         if (internalContainerRef.current && !internalContainerRef.current.contains(e.target as Node)) setIsModelSelectOpen(false);
       };
@@ -354,6 +312,8 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
 
     const handleBlur = (e: React.FocusEvent<HTMLDivElement>) => {
       if (internalContainerRef.current && internalContainerRef.current.contains(e.relatedTarget as Node)) return;
+      setIsModelSelectOpen(false);
+      setPanelOpen(false);
       if (!hasValue && !hasAttachments && !alwaysExpanded) {
         setIsSmoothResize(false);
         setExpanded(false);
@@ -415,7 +375,7 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
             (internalContainerRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
           }}
           onBlur={handleBlur}
-          className={cn("relative flex flex-col w-full", className)}
+          className={cn("prompt-input relative flex flex-col w-full", className)}
           style={{
             maxWidth: expanded ? expandedMaxWidth : 320,
             transition: isSmoothResize ? "max-width 0.15s ease-out" : "max-width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
@@ -424,7 +384,8 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
           <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleFilesChosen} className="hidden" tabIndex={-1} aria-hidden="true" />
 
           <div
-            aria-hidden={!hasAttachments}
+            aria-hidden={!hasAttachments||!expanded}
+            inert={!expanded}
             style={{
               height: hasAttachments && expanded ? 68 : 0,
               transition: isSmoothResize ? "height 0.15s ease-out" : "height 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
@@ -461,12 +422,15 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
               overflow: expanded ? "visible" : "hidden",
             }}
             className={cn(
-              "relative w-full border border-border bg-card shadow-sm focus-within:border-ring/40 focus-within:ring-1 focus-within:ring-ring/20 z-10",
+              "prompt-input-body relative w-full border border-border bg-card shadow-sm focus-within:border-ring/40 focus-within:ring-1 focus-within:ring-ring/20 z-10",
               expanded ? "cursor-text" : "cursor-default"
             )}
           >
             <textarea
               ref={textareaRef}
+              tabIndex={expanded?0:-1}
+              aria-hidden={!expanded}
+              onFocus={()=>{if(!expanded)setExpanded(true)}}
               value={value}
               onChange={(e) => handleValueChange(e.target.value)}
               onScroll={updateFades}
@@ -514,19 +478,25 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
             </button>
 
             <div
+              ref={toolbarRef}
+              inert={!expanded}
+              aria-hidden={!expanded}
               className={cn(
-                "absolute bottom-2 left-3 right-12 z-[10] flex items-center gap-0 transition-all duration-300",
+                "prompt-input-toolbar absolute bottom-2 left-3 right-12 z-[10] flex items-center gap-0 transition-all duration-300",
                 expanded ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-2 pointer-events-none"
               )}
             >
               {models.length > 0 && (
-                <div className="relative">
+                <div className="prompt-input-model relative">
                   <button
                     type="button"
+                    ref={modelButtonRef}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => { e.stopPropagation(); setIsModelSelectOpen((prev) => !prev); }}
                     aria-haspopup="listbox"
                     aria-expanded={isModelSelectOpen}
+                    aria-controls={modelListId}
+                    onKeyDown={e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();setIsModelSelectOpen(true)}}}
                     className={cn(
                       "group flex items-center gap-1 rounded-full px-2 py-1 text-foreground/60 transition-all duration-200 outline-none hover:bg-accent/60 hover:text-foreground cursor-pointer",
                       isModelSelectOpen && "bg-accent/60 text-foreground"
@@ -553,9 +523,12 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
                 </button>
               )}
 
+              {toolbarExtra}
+
               {panel && (
                 <button
                   type="button"
+                  ref={panelButtonRef}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={(e) => { e.stopPropagation(); setPanelOpen((v) => !v); setIsModelSelectOpen(false); }}
                   aria-expanded={panelOpen}
@@ -588,15 +561,27 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
               disabled={!canSend}
               aria-label={submitLabel}
               style={{ borderRadius: 9999 }}
-              className="absolute right-2 bottom-2 z-[10] flex h-8 w-8 items-center justify-center bg-primary text-primary-foreground transition-all duration-300 hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="prompt-input-submit absolute right-2 bottom-2 z-[10] flex h-8 w-8 items-center justify-center bg-primary text-primary-foreground transition-all duration-300 hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <ArrowUpIcon />
             </button>
           </div>
           </MaybeBeam>
           <div
+                    ref={modelListRef}
+                    id={modelListId}
                     role="listbox"
                     aria-label="Modelos"
+                    inert={!isModelSelectOpen}
+                    aria-hidden={!isModelSelectOpen}
+                    onKeyDown={e=>{
+                      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();setIsModelSelectOpen(false);modelButtonRef.current?.focus();return;}
+                      if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+                      const options=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role=option]'));
+                      const i=options.indexOf(document.activeElement as HTMLButtonElement);
+                      const next=e.key==='Home'?0:e.key==='End'?options.length-1:(i+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;
+                      e.preventDefault();options[next]?.focus();
+                    }}
                     style={{ transformOrigin: "top left" }}
                     onMouseLeave={() => setHoverStyle((prev) => ({ ...prev, opacity: 0, transition: "opacity 0.2s ease-in" }))}
                     className={cn(
@@ -611,6 +596,7 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
                           key={model}
                           type="button"
                           role="option"
+                          tabIndex={model === selectedModel?0:-1}
                           aria-selected={model === selectedModel}
                           onMouseDown={(e) => e.preventDefault()}
                           onMouseEnter={() => setHoverStyle((prev) => ({
@@ -618,7 +604,7 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
                             transform: `translateY(${idx * 34}px) scale(1)`,
                             transition: prev.opacity === 0 ? "opacity 0.15s ease-out" : "transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.15s ease",
                           }))}
-                          onClick={(e) => { e.stopPropagation(); setModel(model); setIsModelSelectOpen(false); }}
+                          onClick={(e) => { e.stopPropagation(); setModel(model); setIsModelSelectOpen(false);modelButtonRef.current?.focus(); }}
                           className={cn(
                             "relative flex h-8 w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium outline-none active:scale-[0.98] cursor-pointer",
                             model === selectedModel ? "text-foreground" : "text-foreground/75"

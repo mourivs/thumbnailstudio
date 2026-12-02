@@ -1,8 +1,9 @@
-import {test,expect,type Page} from '@playwright/test';
+import {openExplorer,openOptions} from '../design/auditoria-integral/qa-final-helpers';
+import {test,expect,type Page} from '../design/auditoria-integral/qa-final-network';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 async function enterEditor(page:Page){
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.getByRole('textbox',{name:/Conte o que acontece no vídeo/}).fill('Viajei ao Japão e encontrei um hambúrguer preto.');
  await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('imagem demonstrativa pronta');
@@ -13,20 +14,22 @@ async function enterEditor(page:Page){
 }
 test('início: biblioteca com filtros, favoritos, seleção e grade',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/');
- await expect(page.getByRole('button',{name:'Criar thumbnail demo',exact:true})).toBeDisabled();
+ await page.goto('/',{waitUntil:'domcontentloaded'});
+ await expect(page.getByRole('button',{name:'Criar thumbnail demo',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Gerar com IA',exact:true})).toBeDisabled();
+ await openExplorer(page);
  await page.evaluate(()=>document.fonts.ready);
  await page.screenshot({path:info.outputPath('home-initial.png')});
- await page.getByRole('button',{name:'Favoritar Descoberta surpreendente',exact:true}).click();
+ await page.getByRole('button',{name:'Favoritar Objeto em destaque',exact:true}).click();
  await page.getByRole('button',{name:/^Favoritas/}).click();
  await expect(page.locator('.counter')).toHaveText('1 de 1');
- await page.getByRole('button',{name:'Gameplay',exact:true}).click();
+ await page.getByRole('button',{name:'IRL',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Nenhuma referência encontrada.'})).toBeVisible();
  await page.getByRole('button',{name:'Limpar filtros',exact:true}).click();
  await page.getByRole('button',{name:/^Tudo/}).click();
  await page.getByRole('button',{name:'Próxima referência',exact:true}).click();
  await page.getByRole('button',{name:/^Usar estilo: Interação entre personagens/}).click();
- await expect(page.locator('.chosen-reference')).toContainText('Interação entre personagens');
+ await expect(page.locator('.chosen-reference')).toContainText('Uma história, dois olhares');
  await page.getByRole('button',{name:'Grade',exact:true}).click();
  await page.locator('.ref-card').filter({hasText:'Objeto em destaque'}).getByRole('button',{name:/^Usar estilo/}).click();
  await expect(page.locator('.chosen-reference')).toContainText('Objeto em destaque');
@@ -80,7 +83,8 @@ test('edição: estilos, fontes, logo, histórico e exportação PNG fiel ao can
  expect(errors).toEqual([]);
 });
 test('uploads: anexos locais e validação de formato',async({page})=>{
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
+ await openOptions(page);
  await page.getByLabel('Adicionar fotos',{exact:true}).setInputFiles(path.resolve('public/assets/adventure.png'));
  await expect(page.locator('.attachments')).toContainText('adventure.png');
  await page.getByLabel('Adicionar roteiro',{exact:true}).setInputFiles({name:'roteiro.txt',mimeType:'text/plain',buffer:Buffer.from('Uma viagem e uma descoberta.')});
@@ -107,7 +111,7 @@ test('chat demonstrativo, restauração de versão e download JPG',async({page},
 });
 test('movimento reduzido e teclado preservam a jornada',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.keyboard.press('Tab');
  await expect(page.getByRole('link',{name:'Pular para o conteúdo'})).toBeFocused();
  await page.getByRole('button',{name:'Grade',exact:true}).click();

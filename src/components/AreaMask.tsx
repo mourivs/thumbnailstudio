@@ -26,9 +26,11 @@ const toPng=(whiteLayer:HTMLCanvasElement)=>{const out=make(),ctx=out.getContext
 // The mask sent for correction is: edit (or the whole image when nothing is painted) minus protect. White = editable.
 export function AreaMask({active,value,protect,image,onChange,onProtect,children}:{active:boolean;value:string|null;protect:string|null;image:string;onChange:(mask:string|null,share:number,info:AreaInfo)=>void;onProtect:(mask:string|null)=>void;children:ReactNode}){
  const displays={edit:useRef<HTMLCanvasElement>(null),protect:useRef<HTMLCanvasElement>(null)};
- const masks=useRef<Record<Layer,HTMLCanvasElement>|null>(null),last=useRef<{x:number;y:number}|null>(null),loaded=useRef(false);
+ const masks=useRef<Record<Layer,HTMLCanvasElement>|null>(null),last=useRef<{x:number;y:number}|null>(null),restored=useRef<string|null|undefined>(undefined);
  const [layer,setLayer]=useState<Layer>('edit'),[brush,setBrush]=useState(70),[erase,setErase]=useState(false);
  const autoRan=useRef<string|null>(null),[faces,setFaces]=useState<{state:'idle'|'loading'|'error'}|{state:'done';count:number}>({state:'idle'});
+ const detection=useRef(0),protectRevision=useRef(0),mounted=useRef(true),currentImage=useRef(image);currentImage.current=image;
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;detection.current++;autoRan.current=null}},[]);
  const [editShare,setEditShare]=useState(0),[protectShare,setProtectShare]=useState(0),[removed,setRemoved]=useState(false);
  const m=()=>{masks.current??={edit:make(),protect:make()};return masks.current};
  const shown=active||editShare>0||protectShare>0;
@@ -41,41 +43,50 @@ export function AreaMask({active,value,protect,image,onChange,onProtect,children
  // Recomputes the mask to send: edit (or everything) minus protect.
  function emit(notifyProtect=false){
   const e=share(m().edit),p=share(m().protect);setEditShare(e);setProtectShare(p);
-  const hasEdit=e>=0.005,hasProtect=p>=0.005;
-  if(notifyProtect)onProtect(hasProtect?toPng(m().protect):null);
+  // Limites de tamanho são validados antes da correção. Nunca transformar uma área
+  // pequena ou totalmente protegida em autorização para alterar a imagem inteira.
+  const hasEdit=e>0,hasProtect=p>0;
+  if(notifyProtect){protectRevision.current++;const next=hasProtect?toPng(m().protect):null;restored.current=next;onProtect(next);}
   if(!hasEdit&&!hasProtect){setRemoved(false);onChange(null,0,{hasEdit:false,protectedShare:0,removedByProtection:false});return}
   const eff=make(),ctx=eff.getContext('2d')!;
   if(hasEdit)ctx.drawImage(m().edit,0,0);else{ctx.fillStyle='#fff';ctx.fillRect(0,0,WIDTH,HEIGHT)}
   if(hasProtect){ctx.globalCompositeOperation='destination-out';ctx.drawImage(m().protect,0,0)}
   const s=share(eff),lost=hasEdit&&hasProtect&&s<e-0.002;setRemoved(lost);
-  onChange(s<0.005?null:toPng(eff),s,{hasEdit,protectedShare:hasProtect?p:0,removedByProtection:lost});
+  onChange(toPng(eff),s,{hasEdit,protectedShare:hasProtect?p:0,removedByProtection:lost});
  }
  function clear(l:Layer){
   m()[l].getContext('2d')!.clearRect(0,0,WIDTH,HEIGHT);repaint(l);emit(l==='protect');
  }
- // Restore a saved protection once, then rebuild the mask to send.
+ // Restore external changes, including removal; locally emitted masks are already drawn.
  useEffect(()=>{
-  if(loaded.current||!protect)return;loaded.current=true;
+  if(restored.current===protect)return;restored.current=protect;
+  const revision=++protectRevision.current;let cancelled=false;
+  if(!protect){m().protect.getContext('2d')!.clearRect(0,0,WIDTH,HEIGHT);repaint('protect');emit();return}
   const img=new Image();img.onload=()=>{
+   if(cancelled||revision!==protectRevision.current)return;
    const c=document.createElement('canvas');c.width=WIDTH;c.height=HEIGHT;const ctx=c.getContext('2d',{willReadFrequently:true})!;ctx.drawImage(img,0,0,WIDTH,HEIGHT);
    const d=ctx.getImageData(0,0,WIDTH,HEIGHT);for(let i=0;i<d.data.length;i+=4){const on=d.data[i]>127;d.data[i]=d.data[i+1]=d.data[i+2]=255;d.data[i+3]=on?255:0}
-   m().protect.getContext('2d')!.putImageData(d,0,0);emit();
+   m().protect.getContext('2d')!.putImageData(d,0,0);repaint('protect');emit();
   };img.src=protect;
+  return()=>{cancelled=true;restored.current=undefined};
  },[protect]); // eslint-disable-line react-hooks/exhaustive-deps
  // The editor clears the area after a correction finishes; the protection stays.
  useEffect(()=>{if(value===null&&editShare>0){m().edit.getContext('2d')!.clearRect(0,0,WIDTH,HEIGHT);repaint('edit');emit()}},[value]); // eslint-disable-line react-hooks/exhaustive-deps
  // Local face detection fills the protect layer; the user can still refine it with brush and eraser.
  async function findFaces(){
+  const request=++detection.current,revision=protectRevision.current;
   setFaces({state:'loading'});
   try{
    const boxes=await detectFaces(image);
+   if(!mounted.current||request!==detection.current||currentImage.current!==image)return;
+   if(revision!==protectRevision.current){setFaces({state:'idle'});return}
    if(boxes.length){
     const ctx=m().protect.getContext('2d')!;ctx.fillStyle='#fff';
     for(const b of boxes){const f=faceProtection(b);ctx.beginPath();ctx.ellipse(f.cx,f.cy,f.rx,f.ry,0,0,Math.PI*2);ctx.fill()}
     repaint('protect');emit(true);
    }
    setFaces({state:'done',count:boxes.length});
-  }catch{setFaces({state:'error'})}
+  }catch{if(mounted.current&&request===detection.current&&currentImage.current===image)setFaces({state:'error'})}
  }
  // Runs once per image when the area tool opens and no protection was saved yet.
  useEffect(()=>{
@@ -99,9 +110,9 @@ export function AreaMask({active,value,protect,image,onChange,onProtect,children
   repaint(layer);emit(layer==='protect');
  }
  const percent=(v:number)=>Math.max(1,Math.round(v*100));
- const status=editShare>=0.005
-  ?'Área para a IA: '+percent(editShare)+'% da imagem.'+(protectShare>=0.005?' Zona protegida: '+percent(protectShare)+'%.':'')+(removed?' A parte da área que cobria a zona protegida foi retirada.':'')
-  :protectShare>=0.005?'Nenhuma área pintada: a correção atuará na imagem inteira, exceto a zona protegida ('+percent(protectShare)+'%).':'Nenhuma área selecionada. A correção atuará na imagem inteira.';
+ const status=editShare>0
+  ?'Área para a IA: '+percent(editShare)+'% da imagem.'+(protectShare>0?' Zona protegida: '+percent(protectShare)+'%.':'')+(removed?' A parte da área que cobria a zona protegida foi retirada.':'')
+  :protectShare>0?'Nenhuma área pintada: a correção atuará na imagem inteira, exceto a zona protegida ('+percent(protectShare)+'%).':'Nenhuma área selecionada. A correção atuará na imagem inteira.';
  return <>
   <div className="area-stack">{children}
    {shown&&<div className={'area-overlays '+(active?'is-active':'')} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>

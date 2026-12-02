@@ -1,0 +1,16 @@
+.prompt-input :is(button,textarea):focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.prompt-input{min-width:0}
+.prompt-input-toolbar{flex-wrap:wrap;gap:4px;right:56px}
+.prompt-input-model{min-width:0;max-width:100%}
+.prompt-input-model button{max-width:100%}
+.prompt-input-model button>span{min-width:0;overflow:hidden}
+.prompt-input-model button>span>span{max-width:100%}
+@media(max-width:600px){
+ .prompt-input-model{flex-basis:100%}
+ .prompt-input-toolbar>button{min-width:36px;min-height:36px}
+ .prompt-input-submit{width:44px;height:44px}
+}
+.prompt-attachment-preview{display:block;width:100%;max-height:70vh;object-fit:contain}
+.prompt-attachment-remove{opacity:1}
+@media(hover:hover){.prompt-attachment-remove{opacity:0}.prompt-attachment:is(:hover,:focus-within) .prompt-attachment-remove{opacity:1}}
+@media(prefers-reduced-motion:reduce){.prompt-input,.prompt-input *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

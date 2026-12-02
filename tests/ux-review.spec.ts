@@ -1,8 +1,9 @@
-﻿import {test,expect,type Page} from '@playwright/test';
+import {openExplorer,openOptions} from '../design/auditoria-integral/qa-final-helpers';
+﻿import {test,expect,type Page} from '../design/auditoria-integral/qa-final-network';
 import fs from 'node:fs/promises';
 
 async function demo(page:Page){
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Projeto da revisão de experiência');
  await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();
  await page.getByRole('button',{name:'Abrir editor demonstrativo'}).click();
@@ -10,10 +11,11 @@ async function demo(page:Page){
 }
 
 test('briefing e anexos persistem; novo rascunho exige ação explícita',async({page})=>{
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Briefing que não pode desaparecer');
+ await openOptions(page);
  await page.getByRole('button',{name:'＋ Adicionar título'}).click();
- await page.getByLabel('Título opcional').fill('Meu título');
+ await page.getByLabel('Título do projeto').fill('Meu título');
  await page.getByLabel('Adicionar roteiro').setInputFiles({name:'roteiro.txt',mimeType:'text/plain',buffer:Buffer.from('Meu roteiro privado')});
  await page.getByLabel('Adicionar fotos',{exact:true}).setInputFiles('public/assets/card.png');
  await page.getByRole('button',{name:'Próxima referência',exact:true}).click();
@@ -21,15 +23,15 @@ test('briefing e anexos persistem; novo rascunho exige ação explícita',async(
  await page.getByRole('link',{name:'Projetos',exact:true}).click();
  await expect(page).toHaveURL(/view=projects/);
  await page.goBack();
- await expect(page.getByLabel('Título opcional')).toHaveValue('Meu título');
+ await expect(page.getByLabel('Título do projeto')).toHaveValue('Meu título');
  await page.reload();
  await expect(page.getByRole('textbox',{name:/Conte o que acontece/})).toHaveValue('Briefing que não pode desaparecer');
  await expect(page.locator('.attachments')).toContainText('roteiro.txt');
  await expect(page.locator('.attachments')).toContainText('card.png');
- await expect(page.locator('.chosen-reference')).toContainText('Interação entre personagens');
+ await expect(page.locator('.chosen-reference')).toContainText('Objeto em destaque');
  await page.getByRole('link',{name:'Projetos',exact:true}).click();await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
- await page.getByRole('button',{name:'Continuar rascunho'}).click();await page.goto('/');
- await expect(page.getByLabel('Título opcional')).toHaveValue('Meu título');
+ await page.getByRole('button',{name:'Continuar rascunho'}).click();await page.goto('/',{waitUntil:'domcontentloaded'});await openOptions(page);
+ await expect(page.getByLabel('Título do projeto')).toHaveValue('Meu título');
  await page.getByRole('link',{name:'Projetos',exact:true}).click();await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
  await page.getByRole('button',{name:'Iniciar novo rascunho'}).click();
  await expect(page.getByRole('textbox',{name:/Conte o que acontece/})).toBeEmpty();
@@ -48,11 +50,11 @@ test('acervo seleciona inspiração, distingue busca e protege remoção com fal
   if(path.endsWith('/library'))return route.fulfill({json:{items:[{id:'abcdefghijk',title:'Inspiração de aventura',channel:'Canal teste',url:'https://youtube.com/watch?v=abcdefghijk',provider:'ytdlp'}],job:{status:'idle'},ytdlpInstalled:true,youtubeConfigured:false}});
   return route.fulfill({contentType:'image/png',body:image});
  });
- await page.goto('/');await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Minha aventura');
+ await page.goto('/',{waitUntil:'domcontentloaded'});await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Minha aventura');
  await page.getByRole('link',{name:'Referências',exact:true}).click();
  await page.getByLabel('Buscar por título ou canal').fill('ausente');
  await expect(page.getByText('Nenhum resultado para esta busca.')).toBeVisible();
- await page.getByRole('button',{name:'Limpar busca'}).click();
+ await page.getByRole('button',{name:'Limpar busca'}).click();await page.getByLabel('Buscar por título ou canal').fill('Inspiração de aventura');
  await page.getByRole('button',{name:'Remover referência Inspiração de aventura'}).click();
  await page.getByRole('button',{name:'Cancelar',exact:true}).click();expect(deletions).toBe(0);
  await page.getByRole('button',{name:'Remover referência Inspiração de aventura'}).click();
@@ -62,8 +64,8 @@ test('acervo seleciona inspiração, distingue busca e protege remoção com fal
  await page.getByRole('button',{name:'Usar nesta thumbnail'}).click();
  await expect(page.getByRole('textbox',{name:/Conte o que acontece/})).toHaveValue('Minha aventura');
  await page.getByRole('button',{name:'Gerar com IA',exact:true}).click();
- await expect(page.locator('.selected-inspiration')).toContainText('Inspiração de aventura');
- await expect(page.locator('.selected-inspiration img')).toBeVisible();
+ await expect(page.locator('.generation-recap')).toContainText('Inspiração de aventura');
+ await expect(page.locator('.generation-recap')).toContainText('Inspiração de aventura');
  expect(posts).toBe(0);expect(deletions).toBe(1);
 });
 

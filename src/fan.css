@@ -1,0 +1,20 @@
+/* Leque de referências. Tudo é medido pela largura da própria coluna (cqw), então nunca invade a sidebar. */
+.fan{container-type:inline-size;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.fan-stage{position:relative;width:100%;height:30cqw;min-height:150px;max-height:250px;overflow:hidden;touch-action:pan-y;isolation:isolate}
+.fan-card{--w:42cqw;position:absolute;top:50%;left:50%;width:var(--w);aspect-ratio:16/9;padding:0;border:1px solid #ffffff1f;border-radius:10px;overflow:hidden;background:#16191d;
+ transform:translate(-50%,-50%) translateX(calc(var(--slot)*var(--step,20cqw) - (var(--d) - 1)*var(--slot)*var(--pull,4cqw))) rotate(calc(var(--slot)*4.5deg)) scale(calc(1 - var(--d)*.1));
+ filter:brightness(calc(1 - var(--d)*.18));box-shadow:0 14px 34px -14px #000c;cursor:pointer;
+ transition:transform 320ms cubic-bezier(.23,1,.32,1),filter 240ms,box-shadow 240ms,border-color 160ms;will-change:transform}
+.fan-card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.fan-card.in-focus{border-color:#ffffff40;filter:none;box-shadow:0 26px 60px -20px #000d,0 0 0 1px #ffffff26}
+.fan-card:not(.in-focus):hover{border-color:var(--coral);filter:brightness(.95)}
+.fan-card:focus-visible,.fan-arrow:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.fan-arrow{position:absolute;top:50%;translate:0 -50%;z-index:20;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff22;background:#15181dd9;color:#e8eaee;transition:background 140ms,border-color 140ms}
+.fan-arrow:hover{background:#1d2127;border-color:#ffffff44}.fan-arrow.left{left:4px}.fan-arrow.right{right:4px}
+.fan-caption{text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
+.fan-caption h2{font-family:"Cormorant Garamond",serif;font-size:clamp(17px,2.2cqw + 11px,22px);font-weight:600;color:var(--warm);line-height:1.25}
+.fan-caption p{font-size:13px;color:#b0b5bf;max-width:46ch}
+.fan-actions{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;min-height:38px}
+.fan-used{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-size:13px}.fan-count{font-size:11px;letter-spacing:1.5px;color:var(--muted)}
+@container (max-width:560px){.fan-stage{height:44cqw}.fan-card{--w:64cqw;--step:30cqw;--pull:0cqw}.fan-card[data-far]{display:none}.fan-arrow{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){.fan-card,.fan-arrow{transition:none}}

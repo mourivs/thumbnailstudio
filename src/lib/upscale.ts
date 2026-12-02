@@ -16,7 +16,10 @@ function pause(signal:AbortSignal){return new Promise<void>((resolve,reject)=>{
  const timer=setTimeout(()=>{signal.removeEventListener('abort',abort);resolve();},500);signal.addEventListener('abort',abort,{once:true});
 });}
 export async function prepareUpscale(background:string,width:ExportWidth,method:UpscaleMethod,signal:AbortSignal):Promise<{background:string;job:UpscaleJob}>{
- const c=await config();signal.throwIfAborted();
+ const id=crypto.randomUUID();let completed=false;
+ const c=await config();
+ try{
+ signal.throwIfAborted();
  let image=background;
  if(!background.startsWith('data:')){
   const url=new URL(background,location.href);
@@ -24,8 +27,7 @@ export async function prepareUpscale(background:string,width:ExportWidth,method:
   const response=await fetch(url,{signal});if(!response.ok)throw new Error('Não foi possível abrir a imagem original.');
   image=await dataUrl(await response.blob());
  }
- signal.throwIfAborted();const id=crypto.randomUUID();let completed=false;
- try{
+ signal.throwIfAborted();
   // Let creation finish even when closing, then cancel the known job id.
   let job:UpscaleJob=await (await request(root,c.token,{method:'POST',body:JSON.stringify({requestId:id,confirmed:true,image,width,method})})).json();
   signal.throwIfAborted();

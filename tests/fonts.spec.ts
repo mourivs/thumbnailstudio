@@ -1,8 +1,8 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from '../design/auditoria-integral/qa-final-network';
 import {fontCatalog} from '../src/lib/fonts';
 test('banco: fontes locais, busca, favoritos, aplicação e exportação',async({page},info)=>{
  let paid=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/api/generation'))paid++});
- await page.goto('/');await page.getByRole('textbox',{name:/Conte o que acontece no vídeo/}).fill('Viagem ao Japão');await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();await page.getByRole('button',{name:'Abrir editor demonstrativo'}).click();
+ await page.goto('/',{waitUntil:'domcontentloaded'});await page.getByRole('textbox',{name:/Conte o que acontece no vídeo/}).fill('Viagem ao Japão');await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();await page.getByRole('button',{name:'Abrir editor demonstrativo'}).click();
  await page.getByLabel('Texto da thumbnail').fill('AÇÃO É INCRÍVEL!');await page.getByRole('button',{name:/Banco de fontes/}).click();await expect(page.locator('.font-bank-card')).toHaveCount(24);
  const loaded=await page.evaluate(async catalog=>Promise.all(catalog.map(async f=>({name:f.name,count:(await document.fonts.load(`${f.weight} 32px "${f.name}"`,'AÇÃO É INCRÍVEL! ¿QUÉ?')).length}))),fontCatalog);
  expect(loaded.filter(f=>!f.count)).toEqual([]);

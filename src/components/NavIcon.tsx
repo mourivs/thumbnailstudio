@@ -1,10 +1,7 @@
-﻿import {Sparkles,FolderOpen,Compass,ChartNoAxesColumn,Settings} from 'lucide-react';
-import {AppIcon} from './AppIcon';
+import {Sparkles,FolderOpen,Compass,LayoutDashboard,Settings} from 'lucide-react';
+// Ícones só de contorno: a cor vem do texto do item (currentColor), sem fundo preenchido.
+const icons={studio:Sparkles,projects:FolderOpen,references:Compass,dashboard:LayoutDashboard,settings:Settings};
 export function NavIcon({kind}:{kind:'studio'|'projects'|'references'|'dashboard'|'settings'}){
- return kind==='studio'?<AppIcon icon={Sparkles} tone="coral" size={38} className="nav-icon"/>
-  :kind==='projects'?<AppIcon icon={FolderOpen} tone="coral" size={38} className="nav-icon"/>
-  :kind==='references'?<AppIcon icon={Compass} tone="coral" size={38} className="nav-icon"/>
-  :kind==='dashboard'?<AppIcon icon={ChartNoAxesColumn} tone="coral" size={38} className="nav-icon"/>
-  :<AppIcon icon={Settings} tone="slate" size={38} className="nav-icon"/>;
+ const Icon=icons[kind];
+ return <Icon className="nav-icon" size={17} strokeWidth={1.4} fill="none" aria-hidden="true"/>;
 }
-

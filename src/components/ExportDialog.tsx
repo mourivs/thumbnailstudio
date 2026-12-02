@@ -11,37 +11,39 @@ export function ExportDialog({scene,title,defaultWidth=1280,onClose,onExport}:{s
  const [width,setWidth]=useState<ExportWidth>(defaultWidth),[format,setFormat]=useState<'png'|'jpeg'>('png'),[method,setMethod]=useState<UpscaleMethod>('conventional');
  const [neural,setNeural]=useState(false),[connection,setConnection]=useState('Verificando modelo local…');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[sourceSize,setSourceSize]=useState('');
- const [prepared,setPrepared]=useState<{background:string;url:string;job:UpscaleJob}|null>(null);
+ const [prepared,setPrepared]=useState<{background:string;url:string;job:UpscaleJob;scene:Composition}|null>(null);
  const [before,setBefore]=useState(false),[zoom,setZoom]=useState(false),[beforeUrl,setBeforeUrl]=useState('');
  const active=useRef<AbortController|null>(null),urls=useRef<string[]>([]),mounted=useRef(true);
  useEffect(()=>{
-  mounted.current=true;
-  upscaleConfig().then(c=>{if(mounted.current){setNeural(c.neuralAvailable);setConnection(c.neuralAvailable?'Real-ESRGAN disponível neste computador.':'Modelo neural não instalado. Ampliação convencional disponível.');}}).catch(()=>{if(mounted.current)setConnection('Servidor local indisponível. Exportação padrão continua disponível.');});
-  loadImage(scene.background).then(img=>{if(mounted.current)setSourceSize(`${img.naturalWidth} × ${img.naturalHeight} px`);}).catch(()=>{});
-  return()=>{mounted.current=false;active.current?.abort();urls.current.forEach(URL.revokeObjectURL);};
- },[scene.background]);
+  mounted.current=true;let current=true;
+  upscaleConfig().then(c=>{if(current){setNeural(c.neuralAvailable);setConnection(c.neuralAvailable?'Real-ESRGAN disponível neste computador.':'Modelo neural não instalado. Ampliação convencional disponível.');}}).catch(()=>{if(current)setConnection('Servidor local indisponível. Exportação padrão continua disponível.');});
+  return()=>{current=false;mounted.current=false;active.current?.abort();urls.current.forEach(URL.revokeObjectURL);};
+ },[]);
+ useEffect(()=>{let current=true;setSourceSize('');loadImage(scene.background).then(img=>{if(current)setSourceSize(`${img.naturalWidth} × ${img.naturalHeight} px`)}).catch(()=>{});return()=>{current=false}},[scene.background]);
+ useEffect(()=>{active.current?.abort();active.current=null;setBusy(false);release()},[scene]);
  function release(){urls.current.forEach(URL.revokeObjectURL);urls.current=[];setPrepared(null);setBeforeUrl('');setBefore(false);setError('');}
  function close(){active.current?.abort();onClose();}
  async function prepare(){
-  if(busy)return;setBusy(true);setError('');const controller=new AbortController();active.current=controller;
+  if(active.current)return;setBusy(true);setError('');const controller=new AbortController();active.current=controller;
   try{
    const result=await prepareUpscale(scene.background,width,method,controller.signal);
    const [afterBlob,beforeBlob]=await Promise.all([exportScene({...scene,background:result.background},'png',width),exportScene(scene,'png',width)]);
    controller.signal.throwIfAborted();
    const url=URL.createObjectURL(afterBlob),original=URL.createObjectURL(beforeBlob);urls.current.push(url,original);
-   setPrepared({...result,url});setBeforeUrl(original);
+   setPrepared({...result,url,scene});setBeforeUrl(original);
   }catch(e){if(!controller.signal.aborted&&mounted.current)setError((e as Error).message);}
-  finally{active.current=null;if(mounted.current)setBusy(false);}
+  finally{if(active.current===controller){active.current=null;if(mounted.current)setBusy(false);}}
  }
  async function download(){
-  if(busy)return;setBusy(true);setError('');
+  if(active.current)return;setBusy(true);setError('');const controller=new AbortController();active.current=controller;
   try{
-   const blob=await exportScene(prepared?{...scene,background:prepared.background}:scene,format,width);
+   const blob=await exportScene(prepared?.scene===scene?{...scene,background:prepared.background}:scene,format,width);
+   controller.signal.throwIfAborted();
    if(!mounted.current)return;
    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(title.replace(/[^\p{L}\p{N}\s]/gu,'').trim().replace(/\s+/g,'-').slice(0,60)||'thumbnail')+(width===1280?'':`-${width}x${width*9/16}`)+'.'+(format==='jpeg'?'jpg':'png');a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
    onExport(`Arquivo exportado em ${width} × ${width*9/16}.`);onClose();
-  }catch(e){if(mounted.current)setError((e as Error).message||'Não foi possível exportar. Tente uma resolução menor.');}
-  finally{if(mounted.current)setBusy(false);}
+  }catch(e){if(!controller.signal.aborted&&mounted.current)setError((e as Error).message||'Não foi possível exportar. Tente uma resolução menor.');}
+  finally{if(active.current===controller){active.current=null;if(mounted.current)setBusy(false);}}
  }
  const needsPreparation=width!==1280||method==='neural';
  return <Modal title="Sua thumbnail, pronta para sair." onClose={close}>
@@ -56,7 +58,7 @@ export function ExportDialog({scene,title,defaultWidth=1280,onClose,onExport}:{s
    <p className="subtle">{method==='neural'?'A IA local amplia a imagem base. Confira rostos e palavras incorporadas: detalhes podem mudar. Textos editáveis são desenhados separadamente.':'Ampliação convencional aumenta o tamanho sem reconstruir detalhes por IA. Textos editáveis são desenhados na resolução final.'}</p>
    <details><summary>Processamento e privacidade</summary><p>{connection} O upscale roda neste computador. Nenhuma imagem é enviada a um fornecedor e nenhum crédito de geração é usado. A prévia fica disponível temporariamente; baixe para guardar o resultado.</p></details>
    {error&&<p className="error" role="alert">{error}</p>}
-   {busy&&<p role="status">{active.current?'Preparando imagem e camadas… Você pode cancelar.':'Exportando arquivo…'}</p>}
+   {busy&&<p role="status">Preparando arquivo e camadas… Você pode cancelar.</p>}
    <div className="modal-actions">{busy?<button className="outline-button" onClick={close}>Cancelar e fechar</button>:needsPreparation&&!prepared?<button className="primary-button" onClick={()=>void prepare()}>Preparar upscale · sem créditos</button>:<button className="primary-button" onClick={()=>void download()}><Download size={17}/>{prepared?'Aprovar e baixar':'Baixar arquivo'}</button>}</div>
   </div>
  </Modal>;

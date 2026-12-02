@@ -64,12 +64,14 @@ export function scaleUniform(kind:LayerKind,layer:AnyLayer,s:number,anchor:{x:nu
   scaled={...t,...patch} as TextLayer;
  }else if(kind==='shape'){
   const sh=layer as ShapeLayer;
-  const k=clamp(s,40/Math.min(sh.width,sh.height),1200/Math.max(sh.width,sh.height));
+  const maxScale=1200/Math.max(sh.width,sh.height);
+  const k=clamp(s,Math.min(maxScale,40/Math.min(sh.width,sh.height)),maxScale);
   patch={width:Math.round(sh.width*k),height:Math.round(sh.height*k),stroke:clamp(Math.round(sh.stroke*(.6+.4*k)),3,32)};
   scaled={...sh,...patch} as ShapeLayer;
  }else{
   const l=layer as LogoLayer;
-  patch={width:clamp(Math.round(l.width*s),40,Math.min(1000,720*l.ratio))};
+  const maxWidth=Math.min(1000,720*l.ratio);
+  patch={width:clamp(Math.round(l.width*s),Math.min(40,maxWidth),maxWidth)};
   scaled={...l,...patch} as LogoLayer;
  }
  const after=boxOfLayer(kind,scaled);

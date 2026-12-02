@@ -1,0 +1,2159 @@
+{
+  "generatedAt": "2026-10-28T22:47:17.376Z",
+  "scope": "read-only local inventory, no browser, no credentials",
+  "excluded": [
+    "tests/unit/account-state.mjs"
+  ],
+  "tests": [
+    {
+      "path": "tests/account.spec.ts",
+      "bytes": 583,
+      "lines": 12,
+      "sha256": "4796df2997257fa43da4d69768610d0d8cfeee76fcaa5ef05531286784c919fc",
+      "caseDeclarationSites": [
+        {
+          "line": 3,
+          "title": "conta: entrar com Google é oferecido e avisa se o provedor não está ativo"
+        }
+      ],
+      "routePatterns": [
+        "'**/auth/v1/settings'",
+        "'**/auth/v1/authorize**'"
+      ],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/area-edit.spec.ts",
+      "bytes": 6006,
+      "lines": 73,
+      "sha256": "5976ee6ba115674248a917d5f6b91ae0f278878078c7c5ce62a8ae406e15f299",
+      "caseDeclarationSites": [
+        {
+          "line": 5,
+          "title": "correção por IA em área: seleção, revisão, máscara enviada e versão registrada"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/**'"
+      ],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/collection.spec.ts",
+      "bytes": 8835,
+      "lines": 140,
+      "sha256": "fb158d6a8f2a6b718634f1d937e1497962749d919e71e0a57b38f014214607cf",
+      "caseDeclarationSites": [
+        {
+          "line": 5,
+          "title": "coleção: pastas, favoritos e remoção preservam a integridade"
+        },
+        {
+          "line": 29,
+          "title": "coleção: dados corrompidos ou excessivos são saneados"
+        },
+        {
+          "line": 44,
+          "title": "coleção: criar pasta, salvar, filtrar por pasta e persistir após recarregar"
+        },
+        {
+          "line": 76,
+          "title": "coleção: renomear e excluir pasta mantém as referências salvas"
+        },
+        {
+          "line": 108,
+          "title": "coleção: arrastar um cartão para a pasta salva a referência"
+        },
+        {
+          "line": 121,
+          "title": "coleção: favoritos antigos do localStorage são migrados sem perda"
+        },
+        {
+          "line": 130,
+          "title": "coleção: salvar e navegar não faz nenhuma chamada de geração"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/config'",
+        "'**/api/generation/library'",
+        "'**/api/generation/library/*'",
+        "'**/api/generation/jobs**'"
+      ],
+      "historicStyles": [
+        "Descoberta surpreendente",
+        "Aventura imersiva"
+      ]
+    },
+    {
+      "path": "tests/design/auditoria-integral/editor-resultados-mobile-mascaras.json",
+      "bytes": 5025,
+      "lines": 181,
+      "sha256": "f7e04cd5a5466feca75aee860df8c90ff67095791f7531548cd15ff92a8e51c8",
+      "caseDeclarationSites": [],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/design/auditoria-integral/editor-resultados.json",
+      "bytes": 35722,
+      "lines": 811,
+      "sha256": "8df555c118d4128277bbaceabfce5dc2243bff181c93e4447ff91a868150834e",
+      "caseDeclarationSites": [
+        {
+          "line": 232,
+          "title": "área totalmente protegida continua máscara preta em vez de virar área oposta"
+        }
+      ],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/editor-regressions.config.ts",
+      "bytes": 935,
+      "lines": 9,
+      "sha256": "6563043233f0e89a9590f29cce2d479d1000876c5bf0093ec821ce363690f474",
+      "caseDeclarationSites": [],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/editor-regressions.spec.ts",
+      "bytes": 18675,
+      "lines": 282,
+      "sha256": "f4e6f8bda9705df098c983c76823202527a190bdf1e1f061136948c16fc03a1f",
+      "caseDeclarationSites": [
+        {
+          "line": 19,
+          "title": "projeto sem versões e referência removida continua editável e exportável"
+        },
+        {
+          "line": 33,
+          "title": "editar imediatamente após desfazer cria novo passo recuperável"
+        },
+        {
+          "line": 45,
+          "title": "logo decodificado depois de outra edição conserva o texto mais recente"
+        },
+        {
+          "line": 62,
+          "title": "área totalmente protegida continua máscara preta em vez de virar área oposta"
+        },
+        {
+          "line": 77,
+          "title": "proteção restaurada é visível e responde a substituição e remoção externas"
+        },
+        {
+          "line": 89,
+          "title": "cancelar pinça não confirma uma transformação"
+        },
+        {
+          "line": 100,
+          "title": "transição de arrasto para pinça preserva o deslocamento e confirma uma vez"
+        },
+        {
+          "line": 113,
+          "title": "exclusão abortada rejeita sem ficar pendente e conserva o projeto"
+        },
+        {
+          "line": 127,
+          "title": "persistência recupera após falha sem perder o estado atual"
+        },
+        {
+          "line": 142,
+          "title": "fallback de ajustes de pixels corresponde ao filtro nativo"
+        },
+        {
+          "line": 157,
+          "title": "trocar a cena invalida resultado preparado"
+        },
+        {
+          "line": 173,
+          "title": "limites de escala respeitam altura de logos estreitos e dimensão máxima de formas"
+        },
+        {
+          "line": 184,
+          "title": "flush grava a atualização recebida enquanto a escrita anterior está pendente"
+        },
+        {
+          "line": 206,
+          "title": "resultado tardio da detecção não desfaz uma proteção manual removida"
+        },
+        {
+          "line": 218,
+          "title": "exportação ${format} contém as camadas atuais e dimensões reais"
+        },
+        {
+          "line": 233,
+          "title": "fechar durante codificação impede download tardio"
+        },
+        {
+          "line": 247,
+          "title": "loadBrief completa cena e opções antigas sem regravar o original"
+        },
+        {
+          "line": 265,
+          "title": "loadBrief rejeita corrupção grave e preserva cada registro original"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/**'",
+        "'**/assets/*.png'",
+        "/\\/src\\/lib\\/faces\\.ts(?:\\?|$)/",
+        "'**/api/**'",
+        "/\\/src\\/lib\\/faces\\.ts(?:\\?|$)/"
+      ],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/editor-regressions.vite.ts",
+      "bytes": 1153,
+      "lines": 17,
+      "sha256": "faa1eb6251ce1517138d2bf6a838716404c75d9cb9bae4820e84d3cdd4d1adf7",
+      "caseDeclarationSites": [],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/faces.spec.ts",
+      "bytes": 1430,
+      "lines": 20,
+      "sha256": "7aefb0270424f7f85ad22c1b5d9f8c2cdc1bffdea2da71057198fbdbf7fda5c2",
+      "caseDeclarationSites": [
+        {
+          "line": 6,
+          "title": "detecção local encontra os rostos das imagens de demonstração, em coordenadas da cena"
+        }
+      ],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/fixtures/editor-audit.html",
+      "bytes": 235,
+      "lines": 2,
+      "sha256": "20656769db313938fcbe17bbf0a8727080a51daade215ce5a9ed11f5c5db66bd",
+      "caseDeclarationSites": [],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/fixtures/editor-audit.tsx",
+      "bytes": 2809,
+      "lines": 33,
+      "sha256": "ecf1afde410297b70b0a61ab8dddd33e0de986d6d95e6e34130455702523a466",
+      "caseDeclarationSites": [],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/fonts.spec.ts",
+      "bytes": 2245,
+      "lines": 15,
+      "sha256": "885385baee53dc067188d39a444072fb8c45a29632d8365ade0760b69b34b45d",
+      "caseDeclarationSites": [
+        {
+          "line": 3,
+          "title": "banco: fontes locais, busca, favoritos, aplicação e exportação"
+        }
+      ],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/generation-consent.spec.ts",
+      "bytes": 1250,
+      "lines": 24,
+      "sha256": "c8c220acdf7bbb99b32e85786f18666bbe64b7db8fdaf3a61d61d27df2751acd",
+      "caseDeclarationSites": [
+        {
+          "line": 3,
+          "title": "preferência antiga não dispensa confirmação de um novo pedido pago"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/**'"
+      ],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/generation.spec.ts",
+      "bytes": 6742,
+      "lines": 78,
+      "sha256": "d360a927fa3b2386a80e0fff42106cbb18f2e6a63bee390150f2dac275d41431",
+      "caseDeclarationSites": [
+        {
+          "line": 4,
+          "title": "geração real bloqueada sem credenciais e limites; demo continua acessível"
+        },
+        {
+          "line": 16,
+          "title": "contrato de interface: '+textMode+' é retomado após reload sem segundo POST"
+        },
+        {
+          "line": 56,
+          "title": "estilos, carrossel circular, gesto no canvas e caracteres acentuados"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/config'",
+        "'**/api/generation/library'",
+        "'**/api/generation/**'"
+      ],
+      "historicStyles": [
+        "Aventura imersiva"
+      ]
+    },
+    {
+      "path": "tests/home-curation.spec.ts",
+      "bytes": 2710,
+      "lines": 49,
+      "sha256": "188ac2d565ecf9dcba919e319fe624975081bb13fa1dd5e75ac8ea9e1b5a6a09",
+      "caseDeclarationSites": [
+        {
+          "line": 3,
+          "title": "home inclui acervo no leque, exclui conteúdo rejeitado e selecionar não gera"
+        },
+        {
+          "line": 34,
+          "title": "curadoria permite comida somente com aprovação individual; Japão/China continuam excluídos"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/**'"
+      ],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/library.spec.ts",
+      "bytes": 2958,
+      "lines": 26,
+      "sha256": "6aff8dc94285587ff74ab262f1148f3db0c571b45631c6fcb47684a2ea76f418",
+      "caseDeclarationSites": [
+        {
+          "line": 3,
+          "title": "canal: só o @ basta; links continuam aceitos"
+        },
+        {
+          "line": 10,
+          "title": "biblioteca importa, busca e remove sem chamadas de geração"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/**'"
+      ],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/reference-studies.spec.ts",
+      "bytes": 2622,
+      "lines": 31,
+      "sha256": "6e3e852448dcc1d9c622d813e6fb68f94dc692914a7cb5b18fd1db5920b9ac19",
+      "caseDeclarationSites": [
+        {
+          "line": 2,
+          "title": "referências dos canais permitem estudar e selecionar sem gerar"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/config'",
+        "'**/api/generation/library'",
+        "'**/api/generation/library/*'",
+        "'**/api/generation/jobs'"
+      ],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/scene.spec.ts",
+      "bytes": 1534,
+      "lines": 26,
+      "sha256": "cdf515c160737e7a546169fdb40cf030de15c54494198541c70702fde798cf01",
+      "caseDeclarationSites": [
+        {
+          "line": 3,
+          "title": "cena: opções guiadas aparecem na prévia, persistem e podem ser limpas"
+        }
+      ],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/studio.spec.ts",
+      "bytes": 8806,
+      "lines": 123,
+      "sha256": "7d9b71f0fbbbeef12bbf2cd175819bc2c0c6b938896f9736262586845e3256b7",
+      "caseDeclarationSites": [
+        {
+          "line": 14,
+          "title": "início: biblioteca com filtros, favoritos, seleção e grade"
+        },
+        {
+          "line": 37,
+          "title": "edição: estilos, fontes, logo, histórico e exportação PNG fiel ao canvas"
+        },
+        {
+          "line": 82,
+          "title": "uploads: anexos locais e validação de formato"
+        },
+        {
+          "line": 93,
+          "title": "chat demonstrativo, restauração de versão e download JPG"
+        },
+        {
+          "line": 108,
+          "title": "movimento reduzido e teclado preservam a jornada"
+        }
+      ],
+      "routePatterns": [],
+      "historicStyles": [
+        "Descoberta surpreendente"
+      ]
+    },
+    {
+      "path": "tests/transform.spec.ts",
+      "bytes": 3360,
+      "lines": 64,
+      "sha256": "82ed8eef1139f7930b8242d142c389e7be66e0ea8531ed24f5fb5bc4f75b7130",
+      "caseDeclarationSites": [
+        {
+          "line": 15,
+          "title": "alça de canto escala o texto e desfazer restaura em um passo"
+        },
+        {
+          "line": 27,
+          "title": "alça de rotação gira a camada e o painel reflete o ângulo"
+        },
+        {
+          "line": 37,
+          "title": "formas: adicionar seta, mover por teclado, duplicar e excluir"
+        },
+        {
+          "line": 54,
+          "title": "ajustes de imagem aparecem sem camada selecionada e podem ser redefinidos"
+        }
+      ],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/unit/latest-save.mjs",
+      "bytes": 1489,
+      "lines": 24,
+      "sha256": "88929e30c223732f91bf9393f7166096eb48df357b5342b9fe6675e56e45897a",
+      "caseDeclarationSites": [
+        {
+          "line": 9,
+          "title": "a change during an active save is persisted before either flush resolves"
+        },
+        {
+          "line": 18,
+          "title": "failed save rejects and preserves the previous saved state; retry succeeds"
+        }
+      ],
+      "routePatterns": [],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/upscale.spec.ts",
+      "bytes": 4603,
+      "lines": 37,
+      "sha256": "4f5ecb82b057eefe46f9f290a17b7d41fd2fd8678afca0e2e2dd594dca926ce7",
+      "caseDeclarationSites": [
+        {
+          "line": 5,
+          "title": "upscale 4K preserva camadas, permite comparar e exporta dimensões reais sem geração"
+        },
+        {
+          "line": 27,
+          "title": "fechar durante upscale cancela tarefa e permite voltar a exportar"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/config'",
+        "'**/api/generation/jobs'",
+        "'**/api/generation/upscale**'",
+        "'**/api/generation/config'",
+        "'**/api/generation/upscale**'"
+      ],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/ux-review.spec.ts",
+      "bytes": 9269,
+      "lines": 127,
+      "sha256": "2982a0b82d2504703f0b63f958028a74585ce1d4c79fca3b7b3607d2df7bc062",
+      "caseDeclarationSites": [
+        {
+          "line": 12,
+          "title": "briefing e anexos persistem; novo rascunho exige ação explícita"
+        },
+        {
+          "line": 40,
+          "title": "acervo seleciona inspiração, distingue busca e protege remoção com falha"
+        },
+        {
+          "line": 70,
+          "title": "projeto reabre pela URL; comparar não restaura até confirmar"
+        },
+        {
+          "line": 93,
+          "title": "falha de armazenamento continua visível e impede saída até recuperar"
+        },
+        {
+          "line": 109,
+          "title": "abas por teclado, prévia móvel e frase completa no banco de fontes"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/**'"
+      ],
+      "historicStyles": []
+    },
+    {
+      "path": "tests/workflow.spec.ts",
+      "bytes": 3525,
+      "lines": 17,
+      "sha256": "f7d4b645210e80cbb5195408afa993ee1e6a1ec9e15cf1a0420370c03d03bfa1",
+      "caseDeclarationSites": [
+        {
+          "line": 2,
+          "title": "referência → geração → correção retomada → camadas e versões preservadas"
+        }
+      ],
+      "routePatterns": [
+        "'**/api/generation/**'"
+      ],
+      "historicStyles": []
+    }
+  ],
+  "css": [
+    {
+      "path": "src/canvas-tools.css",
+      "bytes": 4660,
+      "lines": 43,
+      "sha256": "c5b3196fdae4a007098c703de33de4c6c7f42ed186c70c450a0eb612a9b41232",
+      "parse": "ok",
+      "rules": 52,
+      "media": [
+        "(prefers-reduced-motion:reduce)"
+      ],
+      "imports": [],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/experience.css",
+      "bytes": 9955,
+      "lines": 118,
+      "sha256": "a6a3cdf5043674d3475d797f047135770b13972531cc507bb77bc6d9785306a4",
+      "parse": "ok",
+      "rules": 103,
+      "media": [
+        "(prefers-reduced-motion:no-preference)",
+        "(hover:hover)",
+        "(hover:hover)",
+        "(max-width:760px)",
+        "(hover:hover)",
+        "(hover:hover)",
+        "(hover:hover)",
+        "(prefers-reduced-motion:no-preference)",
+        "(prefers-reduced-motion:reduce)",
+        "(max-width:600px)",
+        "(max-width:600px)",
+        "(max-width:850px)",
+        "(prefers-reduced-motion:reduce)"
+      ],
+      "imports": [],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/fan.css",
+      "bytes": 2505,
+      "lines": 21,
+      "sha256": "ada5fb55c292c49f6bb93afab3ab0d0fc4d905c40d73430839b8998618a2fec2",
+      "parse": "ok",
+      "rules": 22,
+      "media": [
+        "(prefers-reduced-motion:reduce)"
+      ],
+      "imports": [],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/font-library.css",
+      "bytes": 1689,
+      "lines": 25,
+      "sha256": "c1444684b3c205eb38ebdda76bf912cbd037e22c7f097ccaa3f36640a9d8e5c0",
+      "parse": "ok",
+      "rules": 8,
+      "media": [],
+      "imports": [
+        "'@fontsource/bangers/latin-400.css'",
+        "'@fontsource/luckiest-guy/latin-400.css'",
+        "'@fontsource/black-ops-one/latin-400.css'",
+        "'@fontsource/russo-one/latin-400.css'",
+        "'@fontsource/archivo-black/latin-400.css'",
+        "'@fontsource/titan-one/latin-400.css'",
+        "'@fontsource/lilita-one/latin-400.css'",
+        "'@fontsource/righteous/latin-400.css'",
+        "'@fontsource/teko/latin-700.css'",
+        "'@fontsource/fredoka/latin-700.css'",
+        "'@fontsource/montserrat/latin-800.css'",
+        "'@fontsource/playfair-display/latin-700.css'",
+        "'@fontsource/sora/latin-700.css'",
+        "'@fontsource/passion-one/latin-700.css'",
+        "'@fontsource/fugaz-one/latin-400.css'",
+        "'@fontsource/rubik-mono-one/latin-400.css'",
+        "'@fontsource/space-grotesk/latin-600.css'"
+      ],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/fx.css",
+      "bytes": 4723,
+      "lines": 67,
+      "sha256": "4d692bc0c0a7214e07537dad550b42bb28a24f1fec848c56ef5fa38b45f5f70a",
+      "parse": "ok",
+      "rules": 39,
+      "media": [
+        "(hover:hover) and (prefers-reduced-motion:no-preference)",
+        "(prefers-reduced-motion:no-preference)",
+        "(hover:hover) and (prefers-reduced-motion:no-preference)",
+        "(prefers-reduced-motion:no-preference) and (min-width:900px)",
+        "(prefers-reduced-motion:reduce)",
+        "(max-width:850px)"
+      ],
+      "imports": [],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/generation.css",
+      "bytes": 2239,
+      "lines": 10,
+      "sha256": "45fa2f392b43b48ae996089027b39d4c8b67254ceca66d96c20e128a94aa2b30",
+      "parse": "ok",
+      "rules": 28,
+      "media": [
+        "(max-width:600px)"
+      ],
+      "imports": [],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/home.css",
+      "bytes": 30660,
+      "lines": 408,
+      "sha256": "4ae6eb34f0112832ed9ca2e29f32c4de902532de9c3d071d895414adc5d6e4bb",
+      "parse": "ok",
+      "rules": 355,
+      "media": [
+        "(hover:hover)",
+        "(max-width:600px)",
+        "(prefers-reduced-motion:reduce)",
+        "(hover:hover) and (prefers-reduced-motion:no-preference)",
+        "(prefers-reduced-motion:no-preference)",
+        "(prefers-reduced-motion:reduce)",
+        "(max-width:1100px)",
+        "(max-width:860px)",
+        "(max-width:600px)",
+        "(prefers-reduced-motion:no-preference)",
+        "(max-width:600px)",
+        "(max-width:1100px)",
+        "(max-width:700px)",
+        "(max-width:700px)",
+        "(max-width:700px)"
+      ],
+      "imports": [],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/studio-v4.css",
+      "bytes": 11774,
+      "lines": 147,
+      "sha256": "c972e050bbf004b9d9fad30d61e8bb4507614e988967769569b50cec1a6ae0f5",
+      "parse": "ok",
+      "rules": 129,
+      "media": [
+        "(max-width:760px)",
+        "(prefers-reduced-motion:reduce)",
+        "(max-width:640px)",
+        "(prefers-reduced-motion:reduce)"
+      ],
+      "imports": [],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/styles.css",
+      "bytes": 33001,
+      "lines": 51,
+      "sha256": "09a2da6e12a6f9e15751ef647428cf3dd17305eb54549ee05dfe7a3efa0cb758",
+      "parse": "ok",
+      "rules": 452,
+      "media": [
+        "(min-width:1550px)",
+        "(max-width:1150px)",
+        "(max-width:850px)",
+        "(max-width:600px)",
+        "(max-width:370px)",
+        "(prefers-reduced-motion:reduce)",
+        "(hover:hover)",
+        "(min-width:601px) and (max-width:850px)",
+        "(max-width:600px)",
+        "(prefers-reduced-motion:reduce)"
+      ],
+      "imports": [
+        "\"tailwindcss\"",
+        "\"tw-animate-css\""
+      ],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/theme.css",
+      "bytes": 6542,
+      "lines": 82,
+      "sha256": "3a3330a3582a1c557986a4c311f922a1e53e1e7fcc694c3dee50614ba0e0444c",
+      "parse": "ok",
+      "rules": 74,
+      "media": [
+        "(max-width:760px)"
+      ],
+      "imports": [],
+      "remoteUrls": []
+    },
+    {
+      "path": "src/ux-refinements.css",
+      "bytes": 11463,
+      "lines": 141,
+      "sha256": "4b8b9772c68f04eb27eb019dd34f401e5f527f658005edcb23fdebd0c1e51ced",
+      "parse": "ok",
+      "rules": 170,
+      "media": [
+        "(max-width:1150px)",
+        "(max-width:850px)",
+        "(max-width:600px)",
+        "(max-width:370px)",
+        "(max-height:450px) and (max-width:600px)",
+        "(max-width:600px)",
+        "(max-width:600px)",
+        "(max-width:600px)",
+        "(pointer:coarse)"
+      ],
+      "imports": [],
+      "remoteUrls": []
+    }
+  ],
+  "configs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 1204,
+      "lines": 12,
+      "sha256": "46c3966c154d3c07ae09cc56f49ddfc36348d52d5533a1d7b51b755520429343"
+    },
+    {
+      "path": "README.md",
+      "bytes": 22844,
+      "lines": 163,
+      "sha256": "13cd6a997bcca604a897b5c29c83c1032a2f889b3c0c982615c5249333e6f255"
+    },
+    {
+      "path": "design/projeto-consolidado-v1.md",
+      "bytes": 24192,
+      "lines": 336,
+      "sha256": "4ce36e4ec24ea54c715488480ee09baa592379f824eb8be7616f01a6fe0b10ee"
+    },
+    {
+      "path": "design/editor-fluxo-v1.md",
+      "bytes": 6884,
+      "lines": 84,
+      "sha256": "b4ce324e353d055a3c0858640c292e6e6a34e6b4b28bee78980aed7afd28fffb"
+    },
+    {
+      "path": "package.json",
+      "bytes": 2742,
+      "lines": 72,
+      "sha256": "73e7cdd874333bfea5f90cf0301fc2950a07f864210484ac40e775a2868b5c0b"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 107900,
+      "lines": 3153,
+      "sha256": "0f0abda1fe839cb81b1547bb5fbc5c5c9aa43fbe27fd6cf2c6b311b3448054bf"
+    },
+    {
+      "path": "vite.config.ts",
+      "bytes": 678,
+      "lines": 14,
+      "sha256": "ed9bd0ed2a23e4f7b21c021ba6c680f2c18c24185ea041c2a8fce46ca18a4fe8"
+    },
+    {
+      "path": "playwright.config.ts",
+      "bytes": 609,
+      "lines": 12,
+      "sha256": "1d74dd63b4e0bc101379bc2f8917540468f0034bd309ef96c7834108157e8b19"
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 489,
+      "lines": 13,
+      "sha256": "560b44d630cb78e8e1519010358bad317674ee3f3672e3148902d2d66c547bf4"
+    },
+    {
+      "path": "components.json",
+      "bytes": 342,
+      "lines": 9,
+      "sha256": "71def991e6e74dd612e093457d1181dae531f5eb893ccf5796b787a345280748"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 179,
+      "lines": 16,
+      "sha256": "276c0d8045b323009774984be8e72a500e1ad395b626755b93e9e300d1061d4c"
+    },
+    {
+      "path": "index.html",
+      "bytes": 545,
+      "lines": 13,
+      "sha256": "c2810fc5d7cee748e45658a266ade9e46b2f7e728bfe0f34a46f578be0c5ecc1"
+    },
+    {
+      "path": "scripts/dev.mjs",
+      "bytes": 724,
+      "lines": 10,
+      "sha256": "90adfb44bfba6c275b09d2904f6afc02400aa2c783bedfdc125e37faf3b15378"
+    },
+    {
+      "path": "scripts/setup-face-detector.mjs",
+      "bytes": 604,
+      "lines": 7,
+      "sha256": "532b9e9283f376529750b4f3f3ed7d810d112129e709624e184e07ca7084ff3c"
+    },
+    {
+      "path": "scripts/setup-upscale.ps1",
+      "bytes": 1617,
+      "lines": 20,
+      "sha256": "a3968e3c33d365f995ac5ef785b0bff1a167a17bcf1bce0e7e5178a426b00df0"
+    },
+    {
+      "path": "scripts/review-api.mjs",
+      "bytes": 497,
+      "lines": 7,
+      "sha256": "3a327011d10501f11e523112a3f0cb9664fc3585161903f94a80e9ea0276d0c5"
+    }
+  ],
+  "licenses": [
+    {
+      "path": "public/licenses/fonts/anton.txt",
+      "bytes": 4390,
+      "lines": 94,
+      "sha256": "9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a",
+      "font": "anton",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/anton/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/archivo-black.txt",
+      "bytes": 4398,
+      "lines": 94,
+      "sha256": "4cafdbbd100af37a23805af09b7068e4daafb4516dc3d6d52436f4a9d7b4c0d3",
+      "font": "archivo-black",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/archivo-black/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/bangers.txt",
+      "bytes": 4386,
+      "lines": 94,
+      "sha256": "09ef36fcae68a2ba21cc319fd44c09ba40f43163076bcafc14fdfe4cc033e7a2",
+      "font": "bangers",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/bangers/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/barlow-condensed.txt",
+      "bytes": 6167,
+      "lines": 94,
+      "sha256": "046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31",
+      "font": "barlow-condensed",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ThinItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraLight.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraLightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Light.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-LightItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Regular.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Italic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Medium.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-MediumItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-SemiBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-SemiBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Bold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-BoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraBold.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ExtraBoldItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-Black.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-BlackItalic.ttf: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/barlow-condensed/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/bebas-neue.txt",
+      "bytes": 4391,
+      "lines": 94,
+      "sha256": "66c436339f7490c1a99e4f6a7b8aef5c176676edfd071a31638e7d54c1b0aeda",
+      "font": "bebas-neue",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2019 The Bebas Neue Project Authors (https://github.com/dharmatype/Bebas-Neue)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/bebas-neue/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/black-ops-one.txt",
+      "bytes": 4392,
+      "lines": 94,
+      "sha256": "da25c041ade112f78fdfb165a73c1e0b1b15fe2c26580644e4598dc4a9116460",
+      "font": "black-ops-one",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2022 The PinyonScript Project Authors (https://github.com/SorkinType/Black-Ops)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/black-ops-one/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/cormorant-garamond.txt",
+      "bytes": 4504,
+      "lines": 94,
+      "sha256": "732f37009943e7f4378cf37113c9bcc4716af002a8583511aa91ed5d37683e73",
+      "font": "cormorant-garamond",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant) CormorantGaramond-Italic[wght].ttf: Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/cormorant-garamond/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/fredoka.txt",
+      "bytes": 4387,
+      "lines": 94,
+      "sha256": "9bbd4f5f107895d5a213579b73821fadd05105241cf4360e86050199fcfd6034",
+      "font": "fredoka",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/fredoka/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/fugaz-one.txt",
+      "bytes": 4416,
+      "lines": 94,
+      "sha256": "78ff88c286fddcf65371e5a203cfa81f5fb82af9985c2ba7c21b40c29284f4f4",
+      "font": "fugaz-one",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright (c) 2011 by LatinoType Limitada (info@latinotype.com), with Reserved Font Names \"Fugaz\" and \"Fugaz One\"",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/fugaz-one/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/lilita-one.txt",
+      "bytes": 4397,
+      "lines": 94,
+      "sha256": "2db08f46f614cf63e96dc99390112b2a1d2c4171370443f510e2163fd4ad40eb",
+      "font": "lilita-one",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), with Reserved Font Names \"Lilita One\"",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/lilita-one/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/luckiest-guy.txt",
+      "bytes": 11489,
+      "lines": 201,
+      "sha256": "537aa64935057b48bf55502bb5662230aa2914fc8fd1d5955a786a3bb2056894",
+      "font": "luckiest-guy",
+      "kind": "Apache-2.0",
+      "copyrightLines": [
+        "\"Licensor\" shall mean the copyright owner or entity authorized by",
+        "the copyright owner that is granting the License.",
+        "copyright notice that is included in or attached to the work",
+        "submitted to Licensor for inclusion in the Work by the copyright owner",
+        "the copyright owner. For the purposes of this definition, \"submitted\"",
+        "designated in writing by the copyright owner as \"Not a Contribution.\"",
+        "2. Grant of Copyright License. Subject to the terms and conditions of",
+        "copyright license to reproduce, prepare Derivative Works of,",
+        "that You distribute, all copyright, patent, trademark, and",
+        "You may add Your own copyright statement to Your modifications and",
+        "same \"printed page\" as the copyright notice for easier",
+        "Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). All rights reserved. Available under the Apache 2.0 licence. http://www.apache.org/licenses/LICENSE-2.0.html"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/luckiest-guy/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/montserrat.txt",
+      "bytes": 4509,
+      "lines": 94,
+      "sha256": "f429f739351287574c0c3175a9222bb3e49c7cad3f568a04f2c08d74c107724e",
+      "font": "montserrat",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat) Montserrat-Italic[wght].ttf: Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/montserrat/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/oswald.txt",
+      "bytes": 4388,
+      "lines": 94,
+      "sha256": "23916cdee678823c3c517c699cb2e043088de0d46c959eeaa168b54bb84534df",
+      "font": "oswald",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/oswald/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/passion-one.txt",
+      "bytes": 4600,
+      "lines": 94,
+      "sha256": "8ebb25199260065572d8539a834f339398cba525fa679bd8b3d57c9d454f73fd",
+      "font": "passion-one",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright (c) 2011 Fontstage (info@fontstage.com), with Reserved Font Name \"Passion\" PassionOne-Bold.ttf: Copyright (c) 2011 Fontstage (info@fontstage.com), with Reserved Font Name \"Passion\" PassionOne-Black.ttf: Copyright (c) 2011 Fontstage (info@fontstage.com), with Reserved Font Name \"Passion\"",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/passion-one/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/permanent-marker.txt",
+      "bytes": 11373,
+      "lines": 201,
+      "sha256": "044195cfd809d76ea2aaf1c8e3dd80b9fd9447227efc05e51fc906c4a451d451",
+      "font": "permanent-marker",
+      "kind": "Apache-2.0",
+      "copyrightLines": [
+        "\"Licensor\" shall mean the copyright owner or entity authorized by",
+        "the copyright owner that is granting the License.",
+        "copyright notice that is included in or attached to the work",
+        "submitted to Licensor for inclusion in the Work by the copyright owner",
+        "the copyright owner. For the purposes of this definition, \"submitted\"",
+        "designated in writing by the copyright owner as \"Not a Contribution.\"",
+        "2. Grant of Copyright License. Subject to the terms and conditions of",
+        "copyright license to reproduce, prepare Derivative Works of,",
+        "that You distribute, all copyright, patent, trademark, and",
+        "You may add Your own copyright statement to Your modifications and",
+        "same \"printed page\" as the copyright notice for easier",
+        "Copyright (c) 2010 by Font Diner, Inc. All rights reserved."
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/permanent-marker/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/playfair-display.txt",
+      "bytes": 4630,
+      "lines": 94,
+      "sha256": "c052aafd2a71e90bcee6e69f475029d430a10d548c08ffcae350171f0e9668b1",
+      "font": "playfair-display",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\". PlayfairDisplay-Italic[wght].ttf: Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\".",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/playfair-display/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/righteous.txt",
+      "bytes": 4430,
+      "lines": 94,
+      "sha256": "463e9f5e094063efea678dcd70cac0d868a67f52922a71d73706677353d587da",
+      "font": "righteous",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name \"Righteous\"",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/righteous/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/rubik-mono-one.txt",
+      "bytes": 4368,
+      "lines": 94,
+      "sha256": "d6174970d2dcef4a915eecd034fdd027d1744e19a993b85ea9bd60bc047c6c87",
+      "font": "rubik-mono-one",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2015 The Rubik Project Authors (mail@hubertfischer.com)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/rubik-mono-one/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/russo-one.txt",
+      "bytes": 4397,
+      "lines": 94,
+      "sha256": "e01a0e5a1112dec6cc8b84fa2ee80093125f152671bcd7c321058da3856d9909",
+      "font": "russo-one",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright (c) 2011-2012, Jovanny Lemonad (lemonad@jovanny.ru), with Reserved Font Name \"Russo\"",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/russo-one/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/silkscreen.txt",
+      "bytes": 4503,
+      "lines": 94,
+      "sha256": "5e647e94c4b72dc6c92dabfabb3c32225fbeff0f5f9e38db93c118b5bcb85d0c",
+      "font": "silkscreen",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen) Silkscreen-Bold.ttf: Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/silkscreen/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/sora.txt",
+      "bytes": 4382,
+      "lines": 94,
+      "sha256": "1ec9623d38c445eb4dfe5fcc783e0f0ee728cc97ca157ce1f8cb2b3bf9d9b0d9",
+      "font": "sora",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/sora/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/space-grotesk.txt",
+      "bytes": 4401,
+      "lines": 94,
+      "sha256": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
+      "font": "space-grotesk",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/space-grotesk/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/teko.txt",
+      "bytes": 4384,
+      "lines": 94,
+      "sha256": "87373a80b1915a60ddb8386983b57c403c210c3bfa29742eeccf88f9cd27b5ea",
+      "font": "teko",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright 2023 The Teko Project Authors (https://www.github.com/googlefonts/teko)",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/teko/LICENSE"
+    },
+    {
+      "path": "public/licenses/fonts/titan-one.txt",
+      "bytes": 4401,
+      "lines": 94,
+      "sha256": "0f84a55e44575db68f43fe728c8a0661e12678f3e2d9d38fa40aa2a71bb2e165",
+      "font": "titan-one",
+      "kind": "OFL-1.1",
+      "copyrightLines": [
+        "Copyright (c) 2011 Rodrigo Fuenzalida (hello@rfuenzalida.com), with Reserved Font Name \"Titan One\"",
+        "\"Font Software\" refers to the set of files released by the Copyright",
+        "\"Reserved Font Name\" refers to any names specified as such after the",
+        "copyright statement(s).",
+        "distributed by the Copyright Holder(s).",
+        "contains the above copyright notice and this license. These can be",
+        "Copyright Holder. This restriction only applies to the primary font name as",
+        "4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font",
+        "Copyright Holder(s) and the Author(s) or with their explicit written",
+        "OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE",
+        "COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,"
+      ],
+      "installedPackageTextMatch": "node_modules/@fontsource/titan-one/LICENSE"
+    },
+    {
+      "path": "third-party/MediaPipe-LICENSE.txt",
+      "bytes": 12549,
+      "lines": 219,
+      "sha256": "364aafdc6c88e810a89323e46a2c50b7e5e2e67076c89d20eb9732031fa36a3b",
+      "kind": "Apache-2.0",
+      "copyrightLines": [
+        "\"Licensor\" shall mean the copyright owner or entity authorized by",
+        "the copyright owner that is granting the License.",
+        "copyright notice that is included in or attached to the work",
+        "submitted to Licensor for inclusion in the Work by the copyright owner",
+        "the copyright owner. For the purposes of this definition, \"submitted\"",
+        "designated in writing by the copyright owner as \"Not a Contribution.\"",
+        "2. Grant of Copyright License. Subject to the terms and conditions of",
+        "copyright license to reproduce, prepare Derivative Works of,",
+        "that You distribute, all copyright, patent, trademark, and",
+        "You may add Your own copyright statement to Your modifications and",
+        "same \"printed page\" as the copyright notice for easier",
+        "Copyright [yyyy] [name of copyright owner]",
+        "*              Copyright (c) 2002 by Lucent Technologies."
+      ],
+      "installedPackageTextMatch": null
+    },
+    {
+      "path": "third-party/Real-ESRGAN-LICENSE.txt",
+      "bytes": 3924,
+      "lines": 75,
+      "sha256": "250d3b723c3d71da775d13dc6a10cf5140747d4939ba9e06927da227209ebad4",
+      "kind": "MIT + BSD-3-Clause",
+      "copyrightLines": [
+        "Copyright (c) 2021 Xintao Wang",
+        "The above copyright notice and this permission notice shall be included in all",
+        "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER",
+        "Copyright (c) 2019 nihui",
+        "The above copyright notice and this permission notice shall be included in all",
+        "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER",
+        "Copyright (c) 2021, Xintao Wang",
+        "1. Redistributions of source code must retain the above copyright notice, this",
+        "2. Redistributions in binary form must reproduce the above copyright notice,",
+        "3. Neither the name of the copyright holder nor the names of its",
+        "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"",
+        "DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE"
+      ],
+      "installedPackageTextMatch": null
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@fontsource/anton",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/anton/LICENSE",
+          "bytes": 4390,
+          "lines": 94,
+          "sha256": "9267baca92b7a7ce9db6dd9e6cc32c9fe3ddf1ac96e421d5f87c5746b9089d6a"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/archivo-black",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/archivo-black/LICENSE",
+          "bytes": 4398,
+          "lines": 94,
+          "sha256": "4cafdbbd100af37a23805af09b7068e4daafb4516dc3d6d52436f4a9d7b4c0d3"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/bangers",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/bangers/LICENSE",
+          "bytes": 4386,
+          "lines": 94,
+          "sha256": "09ef36fcae68a2ba21cc319fd44c09ba40f43163076bcafc14fdfe4cc033e7a2"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/barlow-condensed",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/barlow-condensed/LICENSE",
+          "bytes": 6167,
+          "lines": 94,
+          "sha256": "046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/bebas-neue",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/bebas-neue/LICENSE",
+          "bytes": 4391,
+          "lines": 94,
+          "sha256": "66c436339f7490c1a99e4f6a7b8aef5c176676edfd071a31638e7d54c1b0aeda"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/black-ops-one",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/black-ops-one/LICENSE",
+          "bytes": 4392,
+          "lines": 94,
+          "sha256": "da25c041ade112f78fdfb165a73c1e0b1b15fe2c26580644e4598dc4a9116460"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/cormorant-garamond",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/cormorant-garamond/LICENSE",
+          "bytes": 4504,
+          "lines": 94,
+          "sha256": "732f37009943e7f4378cf37113c9bcc4716af002a8583511aa91ed5d37683e73"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/fredoka",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/fredoka/LICENSE",
+          "bytes": 4387,
+          "lines": 94,
+          "sha256": "9bbd4f5f107895d5a213579b73821fadd05105241cf4360e86050199fcfd6034"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/fugaz-one",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/fugaz-one/LICENSE",
+          "bytes": 4416,
+          "lines": 94,
+          "sha256": "78ff88c286fddcf65371e5a203cfa81f5fb82af9985c2ba7c21b40c29284f4f4"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/lilita-one",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/lilita-one/LICENSE",
+          "bytes": 4397,
+          "lines": 94,
+          "sha256": "2db08f46f614cf63e96dc99390112b2a1d2c4171370443f510e2163fd4ad40eb"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/luckiest-guy",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "Apache-2.0",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/luckiest-guy/LICENSE",
+          "bytes": 11489,
+          "lines": 201,
+          "sha256": "537aa64935057b48bf55502bb5662230aa2914fc8fd1d5955a786a3bb2056894"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/montserrat",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/montserrat/LICENSE",
+          "bytes": 4509,
+          "lines": 94,
+          "sha256": "f429f739351287574c0c3175a9222bb3e49c7cad3f568a04f2c08d74c107724e"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/oswald",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/oswald/LICENSE",
+          "bytes": 4388,
+          "lines": 94,
+          "sha256": "23916cdee678823c3c517c699cb2e043088de0d46c959eeaa168b54bb84534df"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/passion-one",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/passion-one/LICENSE",
+          "bytes": 4600,
+          "lines": 94,
+          "sha256": "8ebb25199260065572d8539a834f339398cba525fa679bd8b3d57c9d454f73fd"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/permanent-marker",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "Apache-2.0",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/permanent-marker/LICENSE",
+          "bytes": 11373,
+          "lines": 201,
+          "sha256": "044195cfd809d76ea2aaf1c8e3dd80b9fd9447227efc05e51fc906c4a451d451"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/playfair-display",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/playfair-display/LICENSE",
+          "bytes": 4630,
+          "lines": 94,
+          "sha256": "c052aafd2a71e90bcee6e69f475029d430a10d548c08ffcae350171f0e9668b1"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/righteous",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/righteous/LICENSE",
+          "bytes": 4430,
+          "lines": 94,
+          "sha256": "463e9f5e094063efea678dcd70cac0d868a67f52922a71d73706677353d587da"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/rubik-mono-one",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/rubik-mono-one/LICENSE",
+          "bytes": 4368,
+          "lines": 94,
+          "sha256": "d6174970d2dcef4a915eecd034fdd027d1744e19a993b85ea9bd60bc047c6c87"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/russo-one",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/russo-one/LICENSE",
+          "bytes": 4397,
+          "lines": 94,
+          "sha256": "e01a0e5a1112dec6cc8b84fa2ee80093125f152671bcd7c321058da3856d9909"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/silkscreen",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/silkscreen/LICENSE",
+          "bytes": 4503,
+          "lines": 94,
+          "sha256": "5e647e94c4b72dc6c92dabfabb3c32225fbeff0f5f9e38db93c118b5bcb85d0c"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/sora",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/sora/LICENSE",
+          "bytes": 4382,
+          "lines": 94,
+          "sha256": "1ec9623d38c445eb4dfe5fcc783e0f0ee728cc97ca157ce1f8cb2b3bf9d9b0d9"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/space-grotesk",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/space-grotesk/LICENSE",
+          "bytes": 4401,
+          "lines": 94,
+          "sha256": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/teko",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/teko/LICENSE",
+          "bytes": 4384,
+          "lines": 94,
+          "sha256": "87373a80b1915a60ddb8386983b57c403c210c3bfa29742eeccf88f9cd27b5ea"
+        }
+      ]
+    },
+    {
+      "name": "@fontsource/titan-one",
+      "declared": "^5.3.0",
+      "installed": "5.3.0",
+      "license": "OFL-1.1",
+      "locked": "5.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@fontsource/titan-one/LICENSE",
+          "bytes": 4401,
+          "lines": 94,
+          "sha256": "0f84a55e44575db68f43fe728c8a0661e12678f3e2d9d38fa40aa2a71bb2e165"
+        }
+      ]
+    },
+    {
+      "name": "@mediapipe/tasks-vision",
+      "declared": "^1.0.1",
+      "installed": "1.0.1",
+      "license": "Apache-2.0",
+      "locked": "1.0.1",
+      "notices": []
+    },
+    {
+      "name": "@supabase/supabase-js",
+      "declared": "^2.117.3",
+      "installed": "2.117.3",
+      "license": "MIT",
+      "locked": "2.117.3",
+      "notices": [
+        {
+          "path": "node_modules/@supabase/supabase-js/LICENSE",
+          "bytes": 1065,
+          "lines": 22,
+          "sha256": "334dd6820e2eaeab2064e7c59001b810566728a28a41a7c1dbf69bbee17d0936"
+        }
+      ]
+    },
+    {
+      "name": "@tabler/icons-react",
+      "declared": "^3.49.0",
+      "installed": "3.49.0",
+      "license": "MIT",
+      "locked": "3.49.0",
+      "notices": [
+        {
+          "path": "node_modules/@tabler/icons-react/LICENSE",
+          "bytes": 1073,
+          "lines": 22,
+          "sha256": "b740a1d46122672da62833e97f7e7c8a13fa85cbc7445b584b297cc00dde93db"
+        }
+      ]
+    },
+    {
+      "name": "border-beam",
+      "declared": "^1.4.1",
+      "installed": "1.4.1",
+      "license": "MIT",
+      "locked": "1.4.1",
+      "notices": [
+        {
+          "path": "node_modules/border-beam/LICENSE",
+          "bytes": 1070,
+          "lines": 22,
+          "sha256": "915a283980628a0ca9e7b423ebafc6f3a0fa1e630ff17d34e59034808d92011c"
+        }
+      ]
+    },
+    {
+      "name": "clsx",
+      "declared": "^2.1.1",
+      "installed": "2.1.1",
+      "license": "MIT",
+      "locked": "2.1.1",
+      "notices": [
+        {
+          "path": "node_modules/clsx/license",
+          "bytes": 1104,
+          "lines": 10,
+          "sha256": "9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97"
+        }
+      ]
+    },
+    {
+      "name": "gsap",
+      "declared": "^3.15.0",
+      "installed": "3.15.0",
+      "license": "Standard 'no charge' license: https://gsap.com/standard-license.",
+      "locked": "3.15.0",
+      "notices": []
+    },
+    {
+      "name": "lucide-react",
+      "declared": "^1.46.0",
+      "installed": "1.46.0",
+      "license": "ISC",
+      "locked": "1.46.0",
+      "notices": [
+        {
+          "path": "node_modules/lucide-react/LICENSE",
+          "bytes": 3208,
+          "lines": 44,
+          "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+        }
+      ]
+    },
+    {
+      "name": "motion",
+      "declared": "^14.1.0",
+      "installed": "14.1.0",
+      "license": "MIT",
+      "locked": "14.1.0",
+      "notices": [
+        {
+          "path": "node_modules/motion/LICENSE.md",
+          "bytes": 1100,
+          "lines": 22,
+          "sha256": "1bf0dc3f7727723e5a032ed12164a47cf92c05204cb1a3485f123c24e2833ed1"
+        }
+      ]
+    },
+    {
+      "name": "react",
+      "declared": "^19.3.0",
+      "installed": "19.3.0",
+      "license": "MIT",
+      "locked": "19.3.0",
+      "notices": [
+        {
+          "path": "node_modules/react/LICENSE",
+          "bytes": 1088,
+          "lines": 22,
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+        }
+      ]
+    },
+    {
+      "name": "react-dom",
+      "declared": "^19.3.0",
+      "installed": "19.3.0",
+      "license": "MIT",
+      "locked": "19.3.0",
+      "notices": [
+        {
+          "path": "node_modules/react-dom/LICENSE",
+          "bytes": 1088,
+          "lines": 22,
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+        }
+      ]
+    },
+    {
+      "name": "sharp",
+      "declared": "^0.35.4",
+      "installed": "0.35.5",
+      "license": "Apache-2.0",
+      "locked": "0.35.5",
+      "notices": [
+        {
+          "path": "node_modules/sharp/LICENSE",
+          "bytes": 10273,
+          "lines": 192,
+          "sha256": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+        }
+      ]
+    },
+    {
+      "name": "tailwind-merge",
+      "declared": "^3.7.0",
+      "installed": "3.7.0",
+      "license": "MIT",
+      "locked": "3.7.0",
+      "notices": [
+        {
+          "path": "node_modules/tailwind-merge/LICENSE.md",
+          "bytes": 1070,
+          "lines": 22,
+          "sha256": "d4c70c7ce38cea8778f0aed3fc0bef0a9dbd27f13bd8b6773cbd6d37941971e5"
+        }
+      ]
+    },
+    {
+      "name": "tw-animate-css",
+      "declared": "^1.4.0",
+      "installed": "1.4.0",
+      "license": "MIT",
+      "locked": "1.4.0",
+      "notices": [
+        {
+          "path": "node_modules/tw-animate-css/LICENSE",
+          "bytes": 1068,
+          "lines": 22,
+          "sha256": "039184dfa0a822397b3f45a435b5b1e538721587fbade96b9fa80f86cb354109"
+        }
+      ]
+    },
+    {
+      "name": "@playwright/test",
+      "declared": "^1.63.0",
+      "installed": "1.63.0",
+      "license": "Apache-2.0",
+      "locked": "1.63.0",
+      "notices": [
+        {
+          "path": "node_modules/@playwright/test/LICENSE",
+          "bytes": 11601,
+          "lines": 203,
+          "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb"
+        },
+        {
+          "path": "node_modules/@playwright/test/NOTICE",
+          "bytes": 254,
+          "lines": 6,
+          "sha256": "6d602191187b35b9b01d2cffa01c8469c2c8d9de8a96f1bf868e0f264f51c81d"
+        }
+      ]
+    },
+    {
+      "name": "@tailwindcss/vite",
+      "declared": "^4.3.3",
+      "installed": "4.3.3",
+      "license": "MIT",
+      "locked": "4.3.3",
+      "notices": [
+        {
+          "path": "node_modules/@tailwindcss/vite/LICENSE",
+          "bytes": 1071,
+          "lines": 22,
+          "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+        }
+      ]
+    },
+    {
+      "name": "@types/node",
+      "declared": "^22.20.3",
+      "installed": "22.20.3",
+      "license": "MIT",
+      "locked": "22.20.3",
+      "notices": [
+        {
+          "path": "node_modules/@types/node/LICENSE",
+          "bytes": 1141,
+          "lines": 22,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ]
+    },
+    {
+      "name": "@types/react",
+      "declared": "^19.3.0",
+      "installed": "19.3.0",
+      "license": "MIT",
+      "locked": "19.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@types/react/LICENSE",
+          "bytes": 1141,
+          "lines": 22,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ]
+    },
+    {
+      "name": "@types/react-dom",
+      "declared": "^19.3.0",
+      "installed": "19.3.0",
+      "license": "MIT",
+      "locked": "19.3.0",
+      "notices": [
+        {
+          "path": "node_modules/@types/react-dom/LICENSE",
+          "bytes": 1141,
+          "lines": 22,
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ]
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "declared": "^6.1.1",
+      "installed": "6.1.1",
+      "license": "MIT",
+      "locked": "6.1.1",
+      "notices": [
+        {
+          "path": "node_modules/@vitejs/plugin-react/LICENSE",
+          "bytes": 1103,
+          "lines": 22,
+          "sha256": "29b68325fe026047d13e187b44c33b2acacf7dc647dec4583702e59f235e13b5"
+        }
+      ]
+    },
+    {
+      "name": "tailwindcss",
+      "declared": "^4.3.3",
+      "installed": "4.3.3",
+      "license": "MIT",
+      "locked": "4.3.3",
+      "notices": [
+        {
+          "path": "node_modules/tailwindcss/LICENSE",
+          "bytes": 1071,
+          "lines": 22,
+          "sha256": "60e0b68c0f35c078eef3a5d29419d0b03ff84ec1df9c3f9d6e39a519a5ae7985"
+        }
+      ]
+    },
+    {
+      "name": "typescript",
+      "declared": "^7.0.2",
+      "installed": "7.0.2",
+      "license": "Apache-2.0",
+      "locked": "7.0.2",
+      "notices": [
+        {
+          "path": "node_modules/typescript/LICENSE",
+          "bytes": 9197,
+          "lines": 56,
+          "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+        },
+        {
+          "path": "node_modules/typescript/NOTICE.txt",
+          "bytes": 48860,
+          "lines": 437,
+          "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+        }
+      ]
+    },
+    {
+      "name": "vite",
+      "declared": "^8.3.0",
+      "installed": "8.3.0",
+      "license": "MIT",
+      "locked": "8.3.0",
+      "notices": [
+        {
+          "path": "node_modules/vite/LICENSE.md",
+          "bytes": 112425,
+          "lines": 2323,
+          "sha256": "387dd7baa307083401a27c58c362c30832f5ba1dba84f10cc22c33401523f45c"
+        }
+      ]
+    }
+  ],
+  "vendor": [
+    {
+      "path": "public/vendor/mediapipe/blaze_face_short_range.tflite",
+      "bytes": 229746,
+      "lines": 509,
+      "sha256": "b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f",
+      "installedMatch": null
+    },
+    {
+      "path": "public/vendor/mediapipe/wasm/vision_wasm_internal.js",
+      "bytes": 323377,
+      "lines": 8842,
+      "sha256": "e170ee67dd4e16c1a6fcd8840a206687e5a59b22c20e4a902bc445b095454d73",
+      "installedMatch": true
+    },
+    {
+      "path": "public/vendor/mediapipe/wasm/vision_wasm_internal.wasm",
+      "bytes": 11756954,
+      "lines": 69123,
+      "sha256": "8da277a733926eacd0474b8704b36742d6ec3231c57a860c5b889dff8f1df886",
+      "installedMatch": true
+    },
+    {
+      "path": "public/vendor/mediapipe/wasm/vision_wasm_nosimd_internal.js",
+      "bytes": 323180,
+      "lines": 8833,
+      "sha256": "e81d715a3d42cc3373602eb2f7aff795d164934db680e32496b65dab537f9658",
+      "installedMatch": true
+    },
+    {
+      "path": "public/vendor/mediapipe/wasm/vision_wasm_nosimd_internal.wasm",
+      "bytes": 10960242,
+      "lines": 62138,
+      "sha256": "a28483cd42e74e855bf5ebdb6b40d9b66a5b49e35e95020bc97669e6822a3192",
+      "installedMatch": true
+    }
+  ],
+  "lockLicenseMetadataCounts": {
+    "UNDECLARED": 1,
+    "MIT": 79,
+    "OFL-1.1": 22,
+    "Apache-2.0": 41,
+    "LGPL-3.0-or-later": 10,
+    "Apache-2.0 AND LGPL-3.0-or-later AND MIT": 1,
+    "Apache-2.0 AND LGPL-3.0-or-later": 3,
+    "ISC": 4,
+    "Standard 'no charge' license: https://gsap.com/standard-license.": 1,
+    "MPL-2.0": 24,
+    "BSD-3-Clause": 1,
+    "0BSD": 1
+  }
+}

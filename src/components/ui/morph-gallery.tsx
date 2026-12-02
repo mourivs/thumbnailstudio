@@ -310,7 +310,7 @@ export default function MorphGallery({
   const [uncontrolled, setUncontrolled] = React.useState(() =>
     wrapIndex(defaultIndex, items.length, loop),
   )
-  const active = index === undefined ? uncontrolled : wrapIndex(index, items.length, loop)
+  const active = wrapIndex(index === undefined ? uncontrolled : index, items.length, loop)
 
   const [failed, setFailed] = React.useState(false)
   const [ready, setReady] = React.useState(false)
@@ -681,7 +681,7 @@ export default function MorphGallery({
             // Nothing is on the canvas until the textures land; fading it in
             // avoids a black flash on a slow connection.
             opacity: ready ? 1 : 0,
-            transition: "opacity 400ms ease",
+            transition: reduced ? "none" : "opacity 400ms ease",
           }}
           aria-hidden="true"
         />

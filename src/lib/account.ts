@@ -15,6 +15,7 @@ interface State{status:Status;user:User|null;plan:PlanInfo|null;plans:PlanInfo[]
 
 // Um único estado para o cabeçalho, o painel e as configurações: uma só concessão diária por carregamento.
 let state:State={status:supabase?'loading':'disabled',user:null,plan:null,plans:[],credits:[],error:''};
+let refreshVersion=0;
 const listeners=new Set<()=>void>();
 const set=(patch:Partial<State>)=>{state={...state,...patch};listeners.forEach(l=>l())};
 
@@ -26,18 +27,29 @@ async function googleEnabled(){
 
 export async function refreshAccount(){
  if(!supabase)return;
- const plans=await supabase.from('plans').select('id,name,rank,daily_bonus,features').order('rank');
- if(plans.data)set({plans:plans.data as PlanInfo[]});
- const {data:{session}}=await supabase.auth.getSession();
- if(!session){set({user:null,plan:null,credits:[],status:'signed-out'});return}
- set({user:session.user,status:'signed-in'});
- // Concessão diária é idempotente: chamar de novo no mesmo dia não duplica.
- const claimed=await supabase.rpc('claim_daily_credits');
- if(claimed.error)set({error:claimed.error.message==='email_not_verified'?'Confirme seu e-mail para receber os créditos do dia.':'Não foi possível atualizar seus créditos agora.'});
- else set({error:'',credits:claimed.data as TierBalance[]});
- const profile=await supabase.from('profiles').select('plans(id,name,rank,daily_bonus,features)').eq('id',session.user.id).maybeSingle();
- const p=profile.data?.plans as unknown as PlanInfo|undefined;
- if(p)set({plan:p});
+ const version=++refreshVersion;
+ const current=()=>version===refreshVersion;
+ try{
+  const {data:{session},error}=await supabase.auth.getSession();
+  if(!current())return;
+  if(error)throw error;
+  if(!session){set({user:null,plan:null,credits:[],status:'signed-out',error:''});return}
+  const changed=state.user?.id!==session.user.id;
+  set({user:session.user,status:'signed-in',...(changed?{plan:null,credits:[],error:''}:{})});
+  const plans=await supabase.from('plans').select('id,name,rank,daily_bonus,features').order('rank');
+  if(!current())return;
+  if(plans.data)set({plans:plans.data as PlanInfo[]});
+  // A concessão é idempotente no servidor; resultados de sessões antigas são descartados.
+  const claimed=await supabase.rpc('claim_daily_credits');
+  if(!current())return;
+  if(claimed.error)set({credits:[],error:claimed.error.message==='email_not_verified'?'Confirme seu e-mail para receber os créditos do dia.':'Não foi possível atualizar seus créditos agora.'});
+  else set({error:'',credits:Array.isArray(claimed.data)?claimed.data as TierBalance[]:[]});
+  const profile=await supabase.from('profiles').select('plans(id,name,rank,daily_bonus,features)').eq('id',session.user.id).maybeSingle();
+  if(!current())return;
+  set({plan:(profile.data?.plans as unknown as PlanInfo|undefined)??null});
+ }catch{
+  if(current())set({plan:null,credits:[],error:'Não foi possível atualizar sua conta. Tente novamente.',...(state.status==='loading'?{status:'signed-out' as const,user:null}:{})});
+ }
 }
 
 export async function signInWithGoogle(){
@@ -49,13 +61,28 @@ export async function signInWithGoogle(){
 }
 export async function signOut(){
  if(!supabase)return;
- await supabase.auth.signOut();
- set({user:null,plan:null,credits:[],status:'signed-out',error:''});
+ ++refreshVersion;
+ try{
+  const {error}=await supabase.auth.signOut();
+  if(error)throw error;
+  ++refreshVersion;
+  set({user:null,plan:null,credits:[],status:'signed-out',error:''});
+ }catch{
+  set({error:'Não foi possível sair da conta. Tente novamente.'});
+ }
 }
 
 if(supabase){
  void refreshAccount();
- supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='TOKEN_REFRESHED')void refreshAccount()});
+ supabase.auth.onAuthStateChange((event,session)=>{
+  if(event!=='SIGNED_IN'&&event!=='SIGNED_OUT'&&event!=='TOKEN_REFRESHED'&&event!=='INITIAL_SESSION')return;
+  ++refreshVersion;
+  if(!session){set({user:null,plan:null,credits:[],status:'signed-out',error:''});return}
+  if(state.user?.id!==session.user.id)set({user:session.user,plan:null,credits:[],status:'signed-in',error:''});
+  // Não reentrar nas APIs de auth enquanto o callback mantém o lock da sessão.
+  const version=refreshVersion;
+  setTimeout(()=>{if(version===refreshVersion)void refreshAccount()},0);
+ });
 }
 
 const subscribe=(l:()=>void)=>{listeners.add(l);return()=>{listeners.delete(l)}};

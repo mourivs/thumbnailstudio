@@ -30,7 +30,7 @@ body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 .app-header nav :is(button,a).active .app-tile{box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 4px #00000026,0 0 0 2px #ffffff22,0 8px 22px -4px color-mix(in srgb,var(--b) 80%,transparent)}
 .app-header nav :is(button,a):active .app-tile{transform:scale(.9)}
 @media(hover:hover){.app-header nav :is(button,a):hover .app-tile{transform:translateY(-3px) scale(1.06)}}
-.nav-icon{width:38px!important;height:38px!important}
+.nav-icon{width:17px!important;height:17px!important}
 .avatar{background:linear-gradient(160deg,#c3a0ff,#7a4cf0);border:0;color:#fff;font-weight:600;box-shadow:inset 0 1px 0 #fff6,0 4px 12px #7a4cf055}
 .demo-badge{padding:6px 12px;border-radius:99px;background:#ffffff0d;border:1px solid var(--glass-border)}
 
@@ -41,10 +41,7 @@ body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 .how-strip li div{display:grid;gap:2px;min-width:0}.how-strip strong{font-size:14px;font-weight:600}.how-strip span{font-size:12px;color:var(--muted);line-height:1.35}
 @media(hover:hover){.how-strip li:hover{transform:translateY(-3px);border-color:#ed988855}}
 @media(max-width:760px){.how-strip{grid-template-columns:1fr;gap:10px}.how-strip li{padding:12px 14px}}
-.fan-card{transition:transform 520ms var(--ease-out),box-shadow 320ms,filter 320ms}
-.fan-card img{transition:transform 600ms var(--ease-out)}
-.fan-card.in-focus{box-shadow:0 30px 70px -18px #000c,0 0 0 1px #ffffff2e,0 0 80px -20px #ed988866}
-@media(hover:hover){.fan-card.in-focus:hover img{transform:scale(1.035)}}
+@media(hover:hover){}
 .brief-panel{background:#1a1e25ee;border-color:var(--glass-border);border-radius:24px}
 .brief-panel textarea{border-radius:14px}
 .upload-button{border-radius:14px;transition:transform 200ms var(--ease-out),border-color 200ms,background 200ms}
@@ -84,14 +81,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .project-grid article{animation:rise 560ms var(--ease-out) both}.project-grid article:nth-child(2){animation-delay:70ms}.project-grid article:nth-child(3){animation-delay:140ms}
 }
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
-@media(prefers-reduced-motion:reduce){body::before{animation:none}.app-tile,.fan-card,.fan-card img,.how-strip li{transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none}.toast,.modal[open]{animation:none}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}.app-tile,.how-strip li{transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none}.toast,.modal[open]{animation:none}}
 
 /* Celular: cabeçalho em duas linhas, sem fixar no topo. */
 @media(max-width:600px){
  .app-header{position:static;height:auto;min-height:0;padding:14px 16px 8px}
  .app-header nav{height:auto;order:3;width:100%}
  .app-header nav :is(button,a){min-height:64px;min-width:0;flex:1}
- .nav-icon{width:36px!important;height:36px!important}
+ .nav-icon{width:17px!important;height:17px!important}
 }
 @media(max-width:600px){
  .how-strip{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
@@ -111,9 +108,9 @@ body:has(dialog[open])::before{animation:none}
 .composer-seg{display:flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05)}
 .composer-seg button{flex:1 1 auto;min-height:34px;padding:0 10px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer;transition:background .15s,color .15s}
 .composer-seg button:hover:not(:disabled){background:rgba(255,255,255,.08)}
-.composer-seg button.active{background:var(--accent,#ff5a36);color:#fff}
+.composer-seg button.active{background:var(--coral);color:#2a1410;font-weight:600}
 .composer-seg button:disabled:not(.active){opacity:.4;cursor:not-allowed}
-.composer-seg button:focus-visible,.composer-field select:focus-visible,.composer-text input:focus-visible{outline:2px solid var(--accent,#ff5a36);outline-offset:2px}
+.composer-seg button:focus-visible,.composer-field select:focus-visible,.composer-text input:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
 .composer-text{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;font-size:12px}
 .composer-text input{min-height:40px;border-radius:12px;font-size:16px}
 .composer-note{grid-column:1/-1;margin:0;font-size:12px;opacity:.6}

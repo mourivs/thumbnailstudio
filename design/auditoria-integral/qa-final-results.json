@@ -1,0 +1,1924 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "design/auditoria-integral/qa-final-playwright.config.ts",
+      "--list"
+    ],
+    "configFile": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\design\\auditoria-integral\\qa-final-playwright.config.ts",
+    "rootDir": "C:/Users/gabri/Desktop/thumbnail-studio",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/gabri/Desktop/thumbnail-studio/design/auditoria-integral/qa-final-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "C:/Users/gabri/Desktop/thumbnail-studio",
+        "testIgnore": [
+          "**/tests/editor-regressions.spec.ts",
+          "**/tests/home-curation.spec.ts",
+          "**/tests/generation-consent.spec.ts"
+        ],
+        "testMatch": [
+          "tests/*.spec.ts",
+          "design/auditoria-integral/qa-final-*.spec.ts"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "C:/Users/gabri/Desktop/thumbnail-studio/design/auditoria-integral/qa-final-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "C:/Users/gabri/Desktop/thumbnail-studio",
+        "testIgnore": [
+          "**/tests/editor-regressions.spec.ts",
+          "**/tests/home-curation.spec.ts",
+          "**/tests/generation-consent.spec.ts"
+        ],
+        "testMatch": [
+          "tests/*.spec.ts",
+          "design/auditoria-integral/qa-final-*.spec.ts"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\design\\auditoria-integral\\qa-final-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "cwd": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\",
+      "command": "node node_modules/vite/bin/vite.js --config design/auditoria-integral/qa-final-vite.config.ts --configLoader runner",
+      "url": "http://127.0.0.1:5186",
+      "reuseExistingServer": false,
+      "timeout": 30000
+    }
+  },
+  "suites": [
+    {
+      "title": "design\\auditoria-integral\\qa-final-editor-regressions.spec.ts",
+      "file": "design/auditoria-integral/qa-final-editor-regressions.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "projeto sem versões e referência removida continua editável e exportável",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-c62f38d65109ec79d982",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 19,
+          "column": 1
+        },
+        {
+          "title": "editar imediatamente após desfazer cria novo passo recuperável",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-d88c78e1f7212c5c4392",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 33,
+          "column": 1
+        },
+        {
+          "title": "logo decodificado depois de outra edição conserva o texto mais recente",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-9be4b616c8f84936f6b3",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 45,
+          "column": 1
+        },
+        {
+          "title": "área totalmente protegida continua máscara preta em vez de virar área oposta",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-e3eca0e26d9d41fc5098",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 62,
+          "column": 1
+        },
+        {
+          "title": "proteção restaurada é visível e responde a substituição e remoção externas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-8979706346d29142ebb5",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "title": "cancelar pinça não confirma uma transformação",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-bb3618442ab315107cba",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "transição de arrasto para pinça preserva o deslocamento e confirma uma vez",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-9bc3be51acb82ea4eaac",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 100,
+          "column": 1
+        },
+        {
+          "title": "exclusão abortada rejeita sem ficar pendente e conserva o projeto",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-d4180691d284e00b5431",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "title": "persistência recupera após falha sem perder o estado atual",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-4b3b1a6fdb67ca03ad92",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 127,
+          "column": 1
+        },
+        {
+          "title": "fallback de ajustes de pixels corresponde ao filtro nativo",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-f68def1372b62e7c3ed4",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "trocar a cena invalida resultado preparado",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-7ee9d2c6127c13f71a07",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 157,
+          "column": 1
+        },
+        {
+          "title": "limites de escala respeitam altura de logos estreitos e dimensão máxima de formas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-8a77056c41de4f771495",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 173,
+          "column": 1
+        },
+        {
+          "title": "flush grava a atualização recebida enquanto a escrita anterior está pendente",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-5e4213c6fc3114a9e700",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 184,
+          "column": 1
+        },
+        {
+          "title": "resultado tardio da detecção não desfaz uma proteção manual removida",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-ef13162b7f4340905e4b",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 206,
+          "column": 1
+        },
+        {
+          "title": "exportação png contém as camadas atuais e dimensões reais",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-f6d25cfd381d00d30d58",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 218,
+          "column": 45
+        },
+        {
+          "title": "exportação jpeg contém as camadas atuais e dimensões reais",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-495a935a3aeb3bc2d0bb",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 218,
+          "column": 45
+        },
+        {
+          "title": "fechar durante codificação impede download tardio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-d2449e3b0794e27b533c",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 233,
+          "column": 1
+        },
+        {
+          "title": "loadBrief completa cena e opções antigas sem regravar o original",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-95c1c6ee9518488b2b05",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 247,
+          "column": 1
+        },
+        {
+          "title": "loadBrief rejeita corrupção grave e preserva cada registro original",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4b00a2c3e3ced89ef87f-a2a6e28e022a9a88ac3f",
+          "file": "tests/editor-regressions.spec.ts",
+          "line": 265,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "design\\auditoria-integral\\qa-final-generation-consent.spec.ts",
+      "file": "design/auditoria-integral/qa-final-generation-consent.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "preferência antiga não dispensa confirmação de um novo pedido pago",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "bd1228b427704207c081-2604813439e700042a9e",
+          "file": "tests/generation-consent.spec.ts",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "design\\auditoria-integral\\qa-final-home-curation.spec.ts",
+      "file": "design/auditoria-integral/qa-final-home-curation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "home inclui acervo no leque, exclui conteúdo rejeitado e selecionar não gera",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "8c79e8d4a6f9246a788a-671f9065eb3b1eb10b02",
+          "file": "tests/home-curation.spec.ts",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "title": "curadoria permite comida somente com aprovação individual; Japão/China continuam excluídos",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "8c79e8d4a6f9246a788a-06da9bb88c1c064c1ca0",
+          "file": "tests/home-curation.spec.ts",
+          "line": 34,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\account.spec.ts",
+      "file": "tests/account.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "conta: entrar com Google é oferecido e avisa se o provedor não está ativo",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "07475edab049b671a35f-ff6dfa6e6a441c144612",
+          "file": "tests/account.spec.ts",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\area-edit.spec.ts",
+      "file": "tests/area-edit.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "correção por IA em área: seleção, revisão, máscara enviada e versão registrada",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "0685b482cfc0b8d9fb0f-d9ca0ec0d9202c969251",
+          "file": "tests/area-edit.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\collection.spec.ts",
+      "file": "tests/collection.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "coleção: pastas, favoritos e remoção preservam a integridade",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "211ee461040b3eaa90d1-8e6188e54b7abd321a1a",
+          "file": "tests/collection.spec.ts",
+          "line": 6,
+          "column": 1
+        },
+        {
+          "title": "coleção: dados corrompidos ou excessivos são saneados",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "211ee461040b3eaa90d1-6259fc89b5ef96b53d2a",
+          "file": "tests/collection.spec.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "coleção: criar pasta, salvar, filtrar por pasta e persistir após recarregar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "211ee461040b3eaa90d1-a424c0c6263d3d6543e6",
+          "file": "tests/collection.spec.ts",
+          "line": 45,
+          "column": 1
+        },
+        {
+          "title": "coleção: renomear e excluir pasta mantém as referências salvas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "211ee461040b3eaa90d1-aeb5da8527a669326f98",
+          "file": "tests/collection.spec.ts",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "title": "coleção: arrastar um cartão para a pasta salva a referência",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "211ee461040b3eaa90d1-fe6e5dcad89a435152dd",
+          "file": "tests/collection.spec.ts",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "coleção: favoritos antigos do localStorage são migrados sem perda",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "211ee461040b3eaa90d1-54e381ff041a528a8c37",
+          "file": "tests/collection.spec.ts",
+          "line": 122,
+          "column": 1
+        },
+        {
+          "title": "coleção: salvar e navegar não faz nenhuma chamada de geração",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "211ee461040b3eaa90d1-6bb3a3c3baac1067d471",
+          "file": "tests/collection.spec.ts",
+          "line": 131,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\faces.spec.ts",
+      "file": "tests/faces.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "detecção local encontra os rostos das imagens de demonstração, em coordenadas da cena",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "ce28eede42f04bf14fc6-af6bfae2e2e6307adadf",
+          "file": "tests/faces.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\fonts.spec.ts",
+      "file": "tests/fonts.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "banco: fontes locais, busca, favoritos, aplicação e exportação",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5ee72d6c14834e87c51c-8e676397b163336f8793",
+          "file": "tests/fonts.spec.ts",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\generation.spec.ts",
+      "file": "tests/generation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "geração real bloqueada sem credenciais e limites; demo continua acessível",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a9388bbaeeb76945394a-bbc6e8340fa3f1d14ba0",
+          "file": "tests/generation.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "contrato de interface: without-text é retomado após reload sem segundo POST",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a9388bbaeeb76945394a-650d9c5f40edb4f7ce5f",
+          "file": "tests/generation.spec.ts",
+          "line": 17,
+          "column": 53
+        },
+        {
+          "title": "contrato de interface: with-text é retomado após reload sem segundo POST",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a9388bbaeeb76945394a-c59cbe61da35e37e509d",
+          "file": "tests/generation.spec.ts",
+          "line": 17,
+          "column": 53
+        },
+        {
+          "title": "estilos, carrossel circular, gesto no canvas e caracteres acentuados",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "a9388bbaeeb76945394a-c2b2ca7e3f3da1261d09",
+          "file": "tests/generation.spec.ts",
+          "line": 57,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\library.spec.ts",
+      "file": "tests/library.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "canal: só o @ basta; links continuam aceitos",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "d6b38aefcebcb394bc5f-7ae017e33a3d8ae7f00a",
+          "file": "tests/library.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "biblioteca importa, busca e remove sem chamadas de geração",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "d6b38aefcebcb394bc5f-ccbd7669189c9c941725",
+          "file": "tests/library.spec.ts",
+          "line": 11,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\reference-studies.spec.ts",
+      "file": "tests/reference-studies.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "referências dos canais permitem estudar e selecionar sem gerar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "5c4488600dcb57d60e72-feecb06710761207680d",
+          "file": "tests/reference-studies.spec.ts",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\scene.spec.ts",
+      "file": "tests/scene.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "cena: opções guiadas aparecem na prévia, persistem e podem ser limpas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "96b2bd930f04aaa3dbf1-f1ba7b839eb317e28a96",
+          "file": "tests/scene.spec.ts",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\studio.spec.ts",
+      "file": "tests/studio.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "início: biblioteca com filtros, favoritos, seleção e grade",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "43adce6d17a4adcba440-14889305693d66e902dd",
+          "file": "tests/studio.spec.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "edição: estilos, fontes, logo, histórico e exportação PNG fiel ao canvas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "43adce6d17a4adcba440-3a49abb652d3cfdb8eea",
+          "file": "tests/studio.spec.ts",
+          "line": 40,
+          "column": 1
+        },
+        {
+          "title": "uploads: anexos locais e validação de formato",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "43adce6d17a4adcba440-3216db4643d4ace7f6bb",
+          "file": "tests/studio.spec.ts",
+          "line": 85,
+          "column": 1
+        },
+        {
+          "title": "chat demonstrativo, restauração de versão e download JPG",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "43adce6d17a4adcba440-4cda49ea9ebe1df8ecb3",
+          "file": "tests/studio.spec.ts",
+          "line": 97,
+          "column": 1
+        },
+        {
+          "title": "movimento reduzido e teclado preservam a jornada",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "43adce6d17a4adcba440-e8e3138651e4c0370932",
+          "file": "tests/studio.spec.ts",
+          "line": 112,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\transform.spec.ts",
+      "file": "tests/transform.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "alça de canto escala o texto e desfazer restaura em um passo",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "fb39c9a320ef420d3909-e47328c531ba6b092eab",
+          "file": "tests/transform.spec.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "alça de rotação gira a camada e o painel reflete o ângulo",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "fb39c9a320ef420d3909-437a0ea72b7fe464cd0f",
+          "file": "tests/transform.spec.ts",
+          "line": 27,
+          "column": 1
+        },
+        {
+          "title": "formas: adicionar seta, mover por teclado, duplicar e excluir",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "fb39c9a320ef420d3909-59595ac8e3591d927189",
+          "file": "tests/transform.spec.ts",
+          "line": 37,
+          "column": 1
+        },
+        {
+          "title": "ajustes de imagem aparecem sem camada selecionada e podem ser redefinidos",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "fb39c9a320ef420d3909-111b43544556c1f7b4b7",
+          "file": "tests/transform.spec.ts",
+          "line": 54,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\upscale.spec.ts",
+      "file": "tests/upscale.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "upscale 4K preserva camadas, permite comparar e exporta dimensões reais sem geração",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f47d49ded0da056a8f28-3a952644bfe0f25ed517",
+          "file": "tests/upscale.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "fechar durante upscale cancela tarefa e permite voltar a exportar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f47d49ded0da056a8f28-e448046508b82ad515eb",
+          "file": "tests/upscale.spec.ts",
+          "line": 27,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\ux-review.spec.ts",
+      "file": "tests/ux-review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "briefing e anexos persistem; novo rascunho exige ação explícita",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "899c996a8706436de0d5-e47513564da94cef2cae",
+          "file": "tests/ux-review.spec.ts",
+          "line": 13,
+          "column": 1
+        },
+        {
+          "title": "acervo seleciona inspiração, distingue busca e protege remoção com falha",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "899c996a8706436de0d5-e39bae8b865e1d07cd6a",
+          "file": "tests/ux-review.spec.ts",
+          "line": 42,
+          "column": 1
+        },
+        {
+          "title": "projeto reabre pela URL; comparar não restaura até confirmar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "899c996a8706436de0d5-a87f473fa577083a0d96",
+          "file": "tests/ux-review.spec.ts",
+          "line": 72,
+          "column": 1
+        },
+        {
+          "title": "falha de armazenamento continua visível e impede saída até recuperar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "899c996a8706436de0d5-8975e3f60dd9e900224b",
+          "file": "tests/ux-review.spec.ts",
+          "line": 95,
+          "column": 1
+        },
+        {
+          "title": "abas por teclado, prévia móvel e frase completa no banco de fontes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "899c996a8706436de0d5-7cc1744e64b500322c54",
+          "file": "tests/ux-review.spec.ts",
+          "line": 111,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\workflow.spec.ts",
+      "file": "tests/workflow.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "referência → geração → correção retomada → camadas e versões preservadas",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "6aad00bd9b554a443930-4545c8546e15777d6ec2",
+          "file": "tests/workflow.spec.ts",
+          "line": 3,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-28T22:48:14.536Z",
+    "duration": 4348.676,
+    "expected": 0,
+    "skipped": 116,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

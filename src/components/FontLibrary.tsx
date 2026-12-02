@@ -1,14 +1,16 @@
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Heart,Search,Check} from 'lucide-react';
 import {fontCatalog} from '../lib/fonts';
 import type {TextLayer} from '../lib/model';
 import {readPreference,writePreference} from '../lib/storage';
 import {Modal} from './ui/Modal';
 export function FontLibrary({layer,onChoose,onClose}:{layer:TextLayer;onChoose:(name:string)=>void;onClose:()=>void}){
+ const alive=useRef(true);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
  const [query,setQuery]=useState(''),[category,setCategory]=useState('Todas'),[favorites,setFavorites]=useState(()=>readPreference('ts-font-favorites')),[onlyFavorites,setOnlyFavorites]=useState(false),[error,setError]=useState(''),[loading,setLoading]=useState('');
  const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const shown=fontCatalog.filter(f=>(category==='Todas'||f.category===category)&&(!onlyFavorites||favorites.includes(f.name))&&normalize(f.name+' '+f.hint+' '+f.category).includes(normalize(query)));
- async function choose(name:string,weight:number){setLoading(name);setError('');try{const faces=await document.fonts.load(`${weight} 48px "${name}"`,layer.text||'AÇÃO');if(!faces.length)throw Error();onChoose(name)}catch{setError('Não foi possível carregar esta fonte. Tente novamente.')}finally{setLoading('')}}
+ async function choose(name:string,weight:number){setLoading(name);setError('');try{const faces=await document.fonts.load(`${weight} 48px "${name}"`,layer.text||'AÇÃO');if(!faces.length)throw Error();if(alive.current)onChoose(name)}catch{if(alive.current)setError('Não foi possível carregar esta fonte. Tente novamente.')}finally{if(alive.current)setLoading('')}}
  return <Modal title="Banco de fontes" onClose={onClose} wide>
   <p className="font-library-intro">24 famílias para dar voz à sua thumbnail. Compare sua frase e mantenha as cores e os efeitos que já escolheu.</p>
   <div className="font-library-tools"><label className="style-search"><Search size={16}/><input aria-label="Buscar fontes" placeholder="Nome ou estilo, como quadrinhos" value={query} onChange={e=>setQuery(e.target.value)}/></label><button className="outline-button" aria-label="Mostrar fontes favoritas" aria-pressed={onlyFavorites} onClick={()=>setOnlyFavorites(!onlyFavorites)}><Heart size={16} fill={onlyFavorites?'currentColor':'none'}/>Favoritas</button></div>

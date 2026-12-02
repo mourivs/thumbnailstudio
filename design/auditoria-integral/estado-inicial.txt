@@ -1,0 +1,48 @@
+﻿ M design/mvp-contas-planos-v1.md
+ M scripts/import-top-channels.mjs
+ M server/app.mjs
+ M server/credits.test.mjs
+ M server/library.mjs
+ M server/providers.mjs
+ M src/App.tsx
+ M src/components/AccountMenu.tsx
+ M src/components/Dashboard.tsx
+ M src/components/Editor.tsx
+ M src/components/GenerationDialog.tsx
+ M src/components/Home.tsx
+ M src/components/NavIcon.tsx
+ M src/components/ReferenceLibrary.tsx
+ M src/components/ReferenceOptions.tsx
+ M src/components/SceneCanvas.tsx
+ M src/components/Settings.tsx
+ M src/components/home/Composer.tsx
+ M src/components/home/FeedPreferences.tsx
+ M src/components/home/ReferenceExplorer.tsx
+ M src/components/home/SceneBuilder.tsx
+ M src/components/ui/ai-chat-input.tsx
+ M src/experience.css
+ M src/font-library.css
+ M src/lib/feed.ts
+ M src/lib/generation.ts
+ M src/lib/upscale.ts
+ M src/main.tsx
+ M src/styles.css
+ M src/ux-refinements.css
+ M tests/scene.spec.ts
+ M tests/upscale.spec.ts
+?? .claude/
+?? design/auditoria-integral/
+?? design/plano-30-dias-v1.md
+?? design/prompt-auditoria-integral-5h.md
+?? design/prompt-mestre-revisao-ui.md
+?? scripts/backfill-library.mjs
+?? src/components/ProjectsView.tsx
+?? src/components/YouTubePreview.tsx
+?? src/components/home/FanCarousel.tsx
+?? src/components/home/Signup.tsx
+?? src/fan.css
+?? src/lib/genConfirm.ts
+?? src/lib/profile.ts
+?? src/lib/projectFolders.ts
+?? src/studio-v4.css
+?? supabase/

@@ -1,10 +1,10 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from '../design/auditoria-integral/qa-final-network';
 
 // Detecção local (modelo no navegador, sem chamadas externas nem pagas). As imagens de demonstração têm rostos conhecidos.
 const expected:[string,number][]=[['/assets/burger-demo.png',1],['/assets/card.png',1],['/assets/adventure.png',1],['/assets/gameplay.png',2],['/assets/podcast.png',2]];
 
 test('detecção local encontra os rostos das imagens de demonstração, em coordenadas da cena',async({page})=>{
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
  const result=await page.evaluate(async(list:string[])=>{
   const mod=await import('/src/lib/faces.ts');const out:Record<string,{boxes:{x:number;y:number;width:number;height:number}[];ellipses:{cx:number;cy:number;rx:number;ry:number}[]}>={};
   for(const src of list){const boxes=await mod.detectFaces(src);out[src]={boxes,ellipses:boxes.map(mod.faceProtection)}}

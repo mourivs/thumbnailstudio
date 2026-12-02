@@ -1,15 +1,17 @@
 ﻿import {useEffect,useMemo,useState,type Dispatch,type SetStateAction} from 'react';
 import {Aperture,ChevronDown,ArrowRight,ImagePlus,Clapperboard,FileText,Lock,X,Sparkles} from 'lucide-react';
-import {references,createProject,type Project,type Attachment} from '../lib/model';
+import {createProject,type Project,type Attachment} from '../lib/model';
 import {readAttachments,listProjects,type BriefDraft} from '../lib/storage';
 import {loadImage} from '../lib/renderer';
 import {BRIEF_MAX,emptyScene,sceneBlock,sceneParts,type SceneOptions} from '../lib/scene';
 import {LivePreview} from './home/LivePreview';
 import {SceneBuilder} from './home/SceneBuilder';
-import {Composer} from './home/Composer';
+import {Composer,ResolutionPick} from './home/Composer';
 import {PromptInput} from './ui/ai-chat-input';
 import {FeedPreferences} from './home/FeedPreferences';
 import {useFeedPrefs} from '../lib/feed';
+import {useProfile} from '../lib/profile';
+import {Signup} from './home/Signup';
 import {config,type ModelOption} from '../lib/generation';
 import type {GenerationQuality} from '../lib/model';
 import {defaultComposer} from '../lib/storage';
@@ -19,6 +21,11 @@ import {SceneCanvas} from './SceneCanvas';
 import {GenerationDialog} from './GenerationDialog';
 import {ReferencePreview} from './ReferencePreview';
 import {ReferenceExplorer} from './home/ReferenceExplorer';
+import {FanCarousel} from './home/FanCarousel';
+import {buildEntries,type Entry} from './home/entries';
+import {emptyCollection} from '../lib/collection';
+import {diverseReferences,eligibleHomeReference,homeStyles} from '../lib/homeReferences';
+import {matchesFeed} from '../lib/feed';
 import {pendingGeneration} from '../lib/generation';
 
 // Pontos de partida para o briefing. São só texto: o usuário edita antes de usar.
@@ -42,14 +49,28 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
  const [modal,setModal]=useState<'generate'|'real'|null>(null);
  const [recent,setRecent]=useState<Project[]>([]);
  const [modelOpts,setModelOpts]=useState<ModelOption[]>([]);
- const library=useLibrary();
+ const rawLibrary=useLibrary();
+ const homeItems=useMemo(()=>diverseReferences(rawLibrary.items.filter(eligibleHomeReference)),[rawLibrary.items]);
+ const library={...rawLibrary,items:homeItems};
  const {prefs:feed,save:saveFeed}=useFeedPrefs();
- const [feedOpen,setFeedOpen]=useState(false);
+ const [feedOpen,setFeedOpen]=useState(false),[signupOpen,setSignupOpen]=useState(false);
+ const {profile,save:saveProfile}=useProfile();
  const feedCount=feed.countries.length+feed.niches.length+feed.channels.length;
  const scene=draft.scene??emptyScene(),sceneExtra=sceneBlock(scene),fullDescription=description.trimEnd()+sceneExtra,limit=BRIEF_MAX-sceneExtra.length,photos=attachments.filter(a=>a.kind==='photo').length;
  const setScene=(value:SceneOptions)=>onDraft(d=>({...d,scene:value}));
- const chosen=references.find(r=>r.id===draft.referenceId)??references[0];
+ const chosen=homeStyles.find(r=>r.id===draft.referenceId)??homeStyles[0];
  const inspiration=library.items.find(i=>i.id===draft.libraryReferenceId);
+ const generationReferenceId=rawLibrary.status==='ready'&&!inspiration?'':draft.libraryReferenceId;
+ const fanEntries=useMemo(()=>{
+  const entries=buildEntries(homeItems,emptyCollection(),false);
+  const styles=entries.filter(e=>e.kind==='style');
+  const channels=entries.filter(e=>e.kind==='library'&&matchesFeed({kind:e.kind,country:e.country,niche:e.niche,subtitle:e.subtitle},feed)).reverse();
+  const mixed:Entry[]=[...channels.slice(0,2)];
+  const rest=channels.slice(2);
+  for(let i=0;i<Math.max(styles.length,rest.length);i++){if(styles[i])mixed.push(styles[i]);if(rest[i])mixed.push(rest[i])}
+  return mixed;
+ },[homeItems,feed]);
+ const chooseEntry=(entry:Entry)=>onDraft(d=>entry.kind==='style'?{...d,referenceId:entry.id,libraryReferenceId:''}:{...d,libraryReferenceId:entry.id});
  const generated=useMemo(()=>recent.filter(p=>p.origin!=='pending').slice(0,4),[recent]);
  useEffect(()=>{let alive=true;void config().then(c=>{if(alive)setModelOpts([...c.models].sort((a,b)=>Number(/openai/i.test(b.id+b.label))-Number(/openai/i.test(a.id+a.label))))}).catch(()=>{});return()=>{alive=false}},[]);
  function onSettings(s:{model:string;effort:string}){
@@ -93,6 +114,7 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
      models={modelOpts.map(modelLabel)} defaultModel={(()=>{const m=modelOpts.find(m=>m.id===draft.composer?.model);return m?modelLabel(m):undefined})()}
      efforts={effortLabels} defaultEffort={effortLabels[effortIds.indexOf(draft.composer?.quality??'high')]}
      onSettingsChange={onSettings}
+     toolbarExtra={<ResolutionPick value={draft.composer?.exportWidth??defaultComposer().exportWidth} onChange={w=>onDraft(d=>({...d,composer:{...(d.composer??defaultComposer()),exportWidth:w}}))}/>}
      panel={<div className="prompt-panel">
       {showTitle?<label className="title-field">Título do projeto<input value={title} onChange={e=>setTitle(e.target.value)} maxLength={100} placeholder="Dê um nome ao projeto"/></label>:<button type="button" className="text-button add-title" onClick={()=>setShowTitle(true)}>＋ Adicionar título</button>}
       <div className="brief-materials"><h3>Suas fotos e arquivos <span>Opcional</span></h3>
@@ -103,7 +125,18 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
       <SceneBuilder scene={scene} onChange={setScene} photos={photos}/>
       <Composer value={draft.composer} onChange={composer=>onDraft(d=>({...d,composer}))}/>
      </div>} panelLabel="Cena, tamanho e arquivos"
-     onSubmit={(_,meta)=>{if(meta.attachments.length)void readAttachments(meta.attachments,'photo').then(r=>setAttachments(a=>[...a,...r].slice(0,6))).catch(e=>setError((e as Error).message));setModal('real')}}/>
+     onSubmit={(_,meta)=>{void(async()=>{
+      if(uploading)return;
+      setError('');
+      if(meta.attachments.length){
+       setUploading(true);
+       try{
+        if(attachments.length+meta.attachments.length>6)throw new Error('Use no máximo 6 materiais neste projeto.');
+        const ready=await readAttachments(meta.attachments,'photo');setAttachments(a=>[...a,...ready]);
+       }catch(e){setError((e as Error).message);return}finally{setUploading(false)}
+      }
+      setModal('real');
+     })()}}/>
    </div>
    {!description.trim()&&<div className="starter-row" aria-label="Ideias para começar">{starters.map(s=><button key={s.label} type="button" className="chip" onClick={()=>useStarter(s.text)}>{s.label}</button>)}</div>}
    {description.trim()&&<div className="min-actions"><span className="char-count" aria-live="off">{description.length}/{limit}</span><button className="text-button" disabled={!canSend} onClick={()=>setModal('generate')}>Criar thumbnail demo <ArrowRight size={15}/></button></div>}
@@ -112,10 +145,13 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
   {attachments.length>0&&<div className="attachments min-attachments">{attachments.map(a=><div key={a.id}>{a.src?<img src={a.src} alt=""/>:<FileText size={18}/>}<span>{a.name}</span><button className="icon-button" aria-label={'Remover '+a.name} onClick={()=>setAttachments(v=>v.filter(i=>i.id!==a.id))}><X size={14}/></button></div>)}</div>}
   {error&&<p className="error" role="alert">{error}</p>}
 
+  <FanCarousel items={fanEntries} token={library.token} chosenKey={inspiration?'library:'+inspiration.id:'style:'+chosen.id} onUse={chooseEntry}/>
+  {library.status==='error'&&<p className="subtle" role="status">O acervo local está indisponível. Os estilos do estúdio continuam disponíveis. <button type="button" className="text-button" onClick={library.retry}>Tentar carregar mais referências</button></p>}
+
   <details className="min-fold" open={styleOpen||openLibrary} onToggle={e=>setStyleOpen(e.currentTarget.open)}>
-   <summary><span className="chosen-reference"><img src={chosen.image} alt=""/><span><small>Estilo</small><strong>{chosen.title}</strong></span></span>{inspiration&&library.token&&<span className="inspiration-thumb" title={'Inspiração: '+inspiration.title}><ReferencePreview id={inspiration.id} token={library.token}/></span>}<ChevronDown size={16} aria-hidden="true" className="fold-chevron"/></summary>
+   <summary><span className="chosen-reference">{inspiration&&library.token?<span className="inspiration-thumb"><ReferencePreview id={inspiration.id} token={library.token}/></span>:<img src={chosen.image} alt=""/>}<span><small>{inspiration?'Inspiração escolhida':'Estilo escolhido'}</small><strong>{inspiration?inspiration.title:chosen.title}</strong>{inspiration&&<small>Estilo base: {chosen.title}</small>}</span></span><ChevronDown size={16} aria-hidden="true" className="fold-chevron"/></summary>
    <div className="min-fold-body">
-    <ReferenceExplorer styleId={draft.referenceId} libraryId={draft.libraryReferenceId} library={library}
+    <ReferenceExplorer styleId={chosen.id} libraryId={draft.libraryReferenceId} library={library}
      onUseStyle={referenceId=>onDraft(d=>({...d,referenceId}))} onUseLibrary={libraryReferenceId=>onDraft(d=>({...d,libraryReferenceId:d.libraryReferenceId===libraryReferenceId?'':libraryReferenceId}))}/>
    </div>
   </details>
@@ -123,8 +159,9 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
 
 
   <div className="feed-line">
-   <button type="button" className="text-button" onClick={()=>setFeedOpen(true)}>{feed.done&&feedCount>0?'Meu acervo: '+[...feed.countries,...feed.niches].slice(0,3).join(', ')+(feedCount>3?' +'+(feedCount-3):'')+' · editar':'Personalizar o acervo: país, nichos e canais'}</button>
+   {profile?<span className="profile-chip">Olá, {profile.name.split(' ')[0]} · <button type="button" className="text-button" onClick={()=>setSignupOpen(true)}>idiomas</button> · </span>:<button type="button" className="text-button" onClick={()=>setSignupOpen(true)}>Criar cadastro de teste e escolher os idiomas dos canais</button>}<button type="button" className="text-button" onClick={()=>setFeedOpen(true)}>{feed.done&&feedCount>0?'Meu acervo: '+[...feed.countries,...feed.niches].slice(0,3).join(', ')+(feedCount>3?' +'+(feedCount-3):'')+' · editar':'Personalizar: país, nichos e canais'}</button>
   </div>
+  {signupOpen&&<Signup initial={profile} feed={feed} onSave={(p,f)=>{saveProfile(p);saveFeed(f);setSignupOpen(false)}} onClose={()=>setSignupOpen(false)}/>}
   {feedOpen&&<FeedPreferences items={library.items} initial={feed} onSave={saveFeed} onClose={()=>setFeedOpen(false)}/>}
 
   {description.trim()&&<aside className="min-preview" aria-label="Prévia da composição"><LivePreview reference={chosen} title={title} parts={sceneParts(scene)}/></aside>}
@@ -135,7 +172,7 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
   </section>}
 
   {pendingGeneration()&&<button className="outline-button resume-generation" onClick={()=>setModal('real')}>Retomar geração em andamento</button>}
-  {modal==='real'&&<GenerationDialog composer={draft.composer??defaultComposer()} libraryReferenceId={draft.libraryReferenceId} onReferenceChange={libraryReferenceId=>onDraft(d=>({...d,libraryReferenceId}))} description={fullDescription} title={title} reference={chosen} attachments={attachments} onClose={()=>setModal(null)} onCreate={onCreate}/>}
+  {modal==='real'&&<GenerationDialog composer={draft.composer??defaultComposer()} libraryReferenceId={generationReferenceId} onReferenceChange={libraryReferenceId=>onDraft(d=>({...d,libraryReferenceId}))} description={fullDescription} title={title} reference={chosen} attachments={attachments} onClose={()=>setModal(null)} onCreate={onCreate}/>}
   {modal==='generate'&&<Modal title="Vamos experimentar o editor?" onClose={()=>{if(!creating)setModal(null)}}><div className="demo-explanation"><Sparkles size={28}/><p>Você vai abrir uma <strong>imagem demonstrativa pronta</strong>, com a composição escolhida. O texto e o logo poderão ser editados e exportados de verdade.</p><p>Seu briefing e seus anexos ficam no projeto, mas <strong>não são usados por IA</strong> nesta versão. Nenhum crédito será cobrado.</p></div><div className="modal-actions"><button className="outline-button" disabled={creating} onClick={()=>setModal(null)}>Voltar</button><button className="primary-button" disabled={creating} onClick={()=>void generate()}>{creating?'Carregando exemplo…':'Abrir editor demonstrativo'}<ArrowRight size={17}/></button></div>{error&&<p role="alert" className="error">{error}</p>}</Modal>}
  </main>;
 }

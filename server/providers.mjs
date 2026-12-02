@@ -6,9 +6,12 @@ export const models = [
  {id:'openai-flare',provider:'openai',model:'gpt-image-2.5-flare-2026-09-08',label:'OpenAI · Flare',key:'OPENAI_API_KEY',reserveUsd:2},
  {id:'gemini-pro',provider:'google',model:'gemini-3-pro-image',label:'Google · Gemini Pro Image',key:'GEMINI_API_KEY',reserveUsd:1},
  {id:'gemini-flash',provider:'google',model:'gemini-3.1-flash-image',label:'Google · Gemini Flash Image',key:'GEMINI_API_KEY',reserveUsd:1},
+ {id:'gemini-flash-lite',provider:'google',model:'gemini-3.1-flash-lite-image',label:'Google · Gemini Flash Lite',key:'GEMINI_API_KEY',reserveUsd:1},
+ {id:'gemini-25-flash',provider:'google',model:'gemini-2.5-flash-image',label:'Google · Gemini 2.5 Flash Image',key:'GEMINI_API_KEY',reserveUsd:1},
+ {id:'openai-image-2',provider:'openai',model:'gpt-image-2',label:'OpenAI · GPT Image 2',key:'OPENAI_API_KEY',reserveUsd:2},
 ];
 export class ApiError extends Error {
- constructor(status,message){super(message);this.status=status;}
+ constructor(status,message,{definitive=false}={}){super(message);this.status=status;this.definitive=definitive;}
 }
 export const recipes={
  discovery:'One extraordinary object in the foreground, person on the right if supplied, clean blue and warm-gold palette, forced perspective. Keep bottom-left calmer for a separate headline.',
@@ -36,7 +39,10 @@ export async function decodeMask(src,{width,height}){
  const match=typeof src==='string'&&src.length<=4_000_000?maskPattern.exec(src):null;
  if(!match)throw new ApiError(400,'Máscara de área inválida.');
  try{
-  const {data}=await sharp(Buffer.from(match[1],'base64'),{limitInputPixels:20_000_000,failOn:'warning'}).flatten({background:'#000'}).greyscale().resize(width,height,{fit:'fill'}).threshold(128).raw().toBuffer({resolveWithObject:true});
+  const source=sharp(Buffer.from(match[1],'base64'),{limitInputPixels:20_000_000,failOn:'warning'});
+  const meta=await source.metadata();
+  if(meta.format!=='png'||(meta.pages??1)!==1)throw new Error('format');
+  const {data}=await source.flatten({background:'#000'}).greyscale().resize(width,height,{fit:'fill'}).threshold(128).raw().toBuffer({resolveWithObject:true});
   return data;
  }catch{throw new ApiError(400,'Máscara de área inválida.');}
 }
@@ -52,9 +58,9 @@ export async function describeMask(src){
 }
 // Recomposes the provider result over the original so everything outside the painted area stays identical.
 export async function compositeMasked(baseBytes,resultBytes,maskSrc){
- const {width,height}=await sharp(resultBytes).metadata();
- const base=await sharp(baseBytes).rotate().resize(width,height,{fit:'fill'}).removeAlpha().raw().toBuffer();
- const result=await sharp(resultBytes).removeAlpha().raw().toBuffer();
+ const {width,height}=await sharp(resultBytes,{limitInputPixels:25_000_000}).metadata();
+ const base=await sharp(baseBytes,{limitInputPixels:40_000_000}).rotate().resize(width,height,{fit:'fill'}).toColourspace('srgb').removeAlpha().raw().toBuffer();
+ const result=await sharp(resultBytes,{limitInputPixels:25_000_000}).toColourspace('srgb').removeAlpha().raw().toBuffer();
  const hard=await decodeMask(maskSrc,{width,height});
  const sigma=Math.max(0.5,width/256),pad=Math.ceil(sigma*4);
  // Pad with copies of the border so the feather never fades the region at the image edges.
@@ -127,8 +133,8 @@ Finish as a polished thumbnail. Controlled saturation, crisp subject separation,
 async function limitedJson(response){
  if(!response.ok){
   await response.body?.cancel();
-  const messages={401:'Credencial recusada pelo fornecedor.',403:'Sua conta não tem acesso a este modelo.',429:'O fornecedor recusou por cota ou limite de uso.'};
-  throw new ApiError(502,messages[response.status]??`O fornecedor recusou o pedido (HTTP ${response.status}). Consulte o painel do fornecedor antes de reenviar.`);
+  const messages={401:'Credencial recusada pelo fornecedor.',403:'Sua conta não tem acesso a este modelo.',429:'O fornecedor recusou por cota ou limite de uso (cota da conta no fornecedor, não do estúdio). Tente outro modelo ou confira o plano e a cobrança no painel do fornecedor.'};
+  throw new ApiError(502,messages[response.status]??`O fornecedor recusou o pedido (HTTP ${response.status}). Consulte o painel do fornecedor antes de reenviar.`,{definitive:[400,401,403,404,422,429].includes(response.status)});
  }
  const reader=response.body.getReader();let size=0;const chunks=[];
  for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>35_000_000){await reader.cancel();throw new ApiError(502,'Resposta do fornecedor acima do limite.');}chunks.push(value);}

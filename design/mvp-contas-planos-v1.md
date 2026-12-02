@@ -64,3 +64,12 @@ create policy own_entries on credit_entries for select using (owner_id = auth.ui
 2. Login Google no app + sessão; projetos e rascunho migram de IndexedDB para a conta com cópia local preservada.
 3. Saldo e concessão diária no servidor; interface mostra saldo antes de gerar.
 4. Planos e limites; Stripe em modo de teste por último.
+
+
+## Política de reconciliação de créditos (2026-10-14)
+
+- **Falha definitiva do fornecedor** (nada entregue): o crédito é estornado no servidor. Se o estorno falhar (rede ou 5xx), o pedido fica com `refundPending` e o estorno é refeito ao reiniciar o servidor e ao consultar o pedido.
+- **Timeout ou interrupção** (`unknown`): o crédito **não** é estornado automaticamente, porque o fornecedor pode ter cobrado e entregue. A pessoa vê a mensagem de que o resultado e a cobrança precisam ser conferidos. Estorno manual exige conferir o fornecedor e chamar `refund_credit` com a chave de serviço; ainda não há tela para isso.
+- **Dono do pedido**: com créditos ativos, consultar, baixar ou excluir um pedido exige a sessão da conta que o criou.
+- **Nível do crédito** (Avançado, Intermediário, Grátis) e **benefícios por plano** ainda não alteram modelo, qualidade, fila nem limite de projetos. A interface diz isso. Decidir esta regra é pré-requisito para cobrar.
+- **Ligar cobrança**: com `GENERATION_ENABLED=true`, defina `ACCOUNT_CREDITS_ENFORCED` explicitamente. Em `NODE_ENV=production` o servidor não sobe sem a variável.

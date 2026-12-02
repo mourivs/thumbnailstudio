@@ -16,5 +16,5 @@ export function BlurWords({words,as='span',className,delay=0,stagger=0.06}:{word
    {i<words.length-1?' ':''}
   </span>;
  });
- return createElement(as,{className,'aria-label':label},children);
+ return createElement(as,{className},<span className="sr-only">{label}</span>,children);
 }

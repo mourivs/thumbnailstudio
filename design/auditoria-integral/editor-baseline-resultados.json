@@ -1,0 +1,457 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "tests/editor-regressions.config.ts",
+      "--project",
+      "desktop",
+      "--grep",
+      "projeto sem versões|exclusão abortada|loadBrief|resultado tardio"
+    ],
+    "configFile": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.config.ts",
+    "rootDir": "C:/Users/gabri/Desktop/thumbnail-studio/tests",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/gabri/Desktop/thumbnail-studio/test-results-editor-audit",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "C:/Users/gabri/Desktop/thumbnail-studio/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "editor-regressions.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "C:/Users/gabri/Desktop/thumbnail-studio/test-results-editor-audit",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "C:/Users/gabri/Desktop/thumbnail-studio/tests",
+        "testIgnore": [],
+        "testMatch": [
+          "editor-regressions.spec.ts"
+        ],
+        "timeout": 60000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../design/auditoria-integral/editor-baseline-resultados.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "cwd": "..",
+      "command": "node node_modules/vite/bin/vite.js --config tests/editor-regressions.vite.ts --host 127.0.0.1 --port 5184 --strictPort",
+      "url": "http://127.0.0.1:5184",
+      "reuseExistingServer": false,
+      "timeout": 30000
+    }
+  },
+  "suites": [
+    {
+      "title": "editor-regressions.spec.ts",
+      "file": "editor-regressions.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "projeto sem versões e referência removida continua editável e exportável",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 11690,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Texto da thumbnail')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Texto da thumbnail') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Texto da thumbnail')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Texto da thumbnail')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Texto da thumbnail') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Texto da thumbnail')\u001b[22m\n\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:21:54",
+                    "location": {
+                      "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                      "column": 54,
+                      "line": 21
+                    },
+                    "snippet": "  19 | test('projeto sem versões e referência removida continua editável e exportável',async({page})=>{\n  20 |  await open(page,'?empty');\n> 21 |  await expect(page.getByLabel('Texto da thumbnail')).toBeVisible();\n     |                                                      ^\n  22 |  if(await page.getByRole('button',{name:'Comparar',exact:true}).isVisible()){\n  23 |   await page.getByRole('button',{name:'Comparar',exact:true}).click();\n  24 |   await expect(page.getByRole('dialog')).toContainText('Nenhuma versão salva');"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                        "column": 54,
+                        "line": 21
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Texto da thumbnail')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Texto da thumbnail') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Texto da thumbnail')\u001b[22m\n\n\n  19 | test('projeto sem versões e referência removida continua editável e exportável',async({page})=>{\n  20 |  await open(page,'?empty');\n> 21 |  await expect(page.getByLabel('Texto da thumbnail')).toBeVisible();\n     |                                                      ^\n  22 |  if(await page.getByRole('button',{name:'Comparar',exact:true}).isVisible()){\n  23 |   await page.getByRole('button',{name:'Comparar',exact:true}).click();\n  24 |   await expect(page.getByRole('dialog')).toContainText('Nenhuma versão salva');\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:21:54"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T22:47:33.634Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-projeto-4d7e2-tinua-editável-e-exportável-desktop\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-projeto-4d7e2-tinua-editável-e-exportável-desktop\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                    "column": 54,
+                    "line": 21
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "1e8f94a575be567f7ddd-6e385ed19a760cde4e35",
+          "file": "editor-regressions.spec.ts",
+          "line": 19,
+          "column": 1
+        },
+        {
+          "title": "exclusão abortada rejeita sem ficar pendente e conserva o projeto",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3488,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Object {\u001b[22m\n\u001b[2m    \"count\": 1,\u001b[22m\n\u001b[32m-   \"outcome\": \"rejected\",\u001b[39m\n\u001b[31m+   \"outcome\": \"pending\",\u001b[39m\n\u001b[2m  }\u001b[22m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Object {\u001b[22m\n\u001b[2m    \"count\": 1,\u001b[22m\n\u001b[32m-   \"outcome\": \"rejected\",\u001b[39m\n\u001b[31m+   \"outcome\": \"pending\",\u001b[39m\n\u001b[2m  }\u001b[22m\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:124:17",
+                    "location": {
+                      "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                      "column": 17,
+                      "line": 124
+                    },
+                    "snippet": "  122 |   return {outcome,count:(await s.listProjects()).length};\n  123 |  });\n> 124 |  expect(result).toEqual({outcome:'rejected',count:1});\n      |                 ^\n  125 | });\n  126 |\n  127 | test('persistência recupera após falha sem perder o estado atual',async({page})=>{"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                        "column": 17,
+                        "line": 124
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 1\u001b[39m\n\n\u001b[2m  Object {\u001b[22m\n\u001b[2m    \"count\": 1,\u001b[22m\n\u001b[32m-   \"outcome\": \"rejected\",\u001b[39m\n\u001b[31m+   \"outcome\": \"pending\",\u001b[39m\n\u001b[2m  }\u001b[22m\n\n  122 |   return {outcome,count:(await s.listProjects()).length};\n  123 |  });\n> 124 |  expect(result).toEqual({outcome:'rejected',count:1});\n      |                 ^\n  125 | });\n  126 |\n  127 | test('persistência recupera após falha sem perder o estado atual',async({page})=>{\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:124:17"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T22:47:49.540Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-exclusã-22e50-ndente-e-conserva-o-projeto-desktop\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-exclusã-22e50-ndente-e-conserva-o-projeto-desktop\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                    "column": 17,
+                    "line": 124
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "1e8f94a575be567f7ddd-a550bf0460ccd549584e",
+          "file": "editor-regressions.spec.ts",
+          "line": 113,
+          "column": 1
+        },
+        {
+          "title": "resultado tardio da detecção não desfaz uma proteção manual removida",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 7866,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeDisabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Limpar proteção', exact: true })\nExpected: disabled\nReceived: enabled\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeDisabled\" getByRole('button', { name: 'Limpar proteção', exact: true }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Limpar proteção', exact: true })\u001b[22m\n\u001b[2m    14 × locator resolved to <button type=\"button\" class=\"text-button\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"enabled\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeDisabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Limpar proteção', exact: true })\nExpected: disabled\nReceived: enabled\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeDisabled\" getByRole('button', { name: 'Limpar proteção', exact: true }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Limpar proteção', exact: true })\u001b[22m\n\u001b[2m    14 × locator resolved to <button type=\"button\" class=\"text-button\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"enabled\"\u001b[22m\n\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:214:77",
+                    "location": {
+                      "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                      "column": 77,
+                      "line": 214
+                    },
+                    "snippet": "  212 |  await page.getByRole('button',{name:'Limpar proteção',exact:true}).click();\n  213 |  await page.evaluate(()=>(window as any).finishFaces());\n> 214 |  await expect(page.getByRole('button',{name:'Limpar proteção',exact:true})).toBeDisabled();\n      |                                                                             ^\n  215 |  expect(await page.evaluate(()=>(window as any).maskResult.info.protectedShare)).toBe(0);\n  216 | });\n  217 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                        "column": 77,
+                        "line": 214
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeDisabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Limpar proteção', exact: true })\nExpected: disabled\nReceived: enabled\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeDisabled\" getByRole('button', { name: 'Limpar proteção', exact: true }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Limpar proteção', exact: true })\u001b[22m\n\u001b[2m    14 × locator resolved to <button type=\"button\" class=\"text-button\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"enabled\"\u001b[22m\n\n\n  212 |  await page.getByRole('button',{name:'Limpar proteção',exact:true}).click();\n  213 |  await page.evaluate(()=>(window as any).finishFaces());\n> 214 |  await expect(page.getByRole('button',{name:'Limpar proteção',exact:true})).toBeDisabled();\n      |                                                                             ^\n  215 |  expect(await page.evaluate(()=>(window as any).maskResult.info.protectedShare)).toBe(0);\n  216 | });\n  217 |\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:214:77"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T22:47:56.840Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-resulta-6c108-ma-proteção-manual-removida-desktop\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-resulta-6c108-ma-proteção-manual-removida-desktop\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                    "column": 77,
+                    "line": 214
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "1e8f94a575be567f7ddd-7fe963fd7546eae0c26a",
+          "file": "editor-regressions.spec.ts",
+          "line": 206,
+          "column": 1
+        },
+        {
+          "title": "loadBrief completa cena e opções antigas sem regravar o original",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 2967,
+                  "error": {
+                    "message": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'replace')\n    at clean (http://127.0.0.1:5184/src/lib/scene.ts:73:24)\n    at sceneParts (http://127.0.0.1:5184/src/lib/scene.ts:80:11)\n    at eval (eval at evaluate (:311:30), <anonymous>:38:19)\n    at async <anonymous>:337:30",
+                    "stack": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'replace')\n    at clean (http://127.0.0.1:5184/src/lib/scene.ts:73:24)\n    at sceneParts (http://127.0.0.1:5184/src/lib/scene.ts:80:11)\n    at eval (eval at evaluate (:311:30), <anonymous>:38:19)\n    at async <anonymous>:337:30\n    at clean (http://127.0.0.1:5184/src/lib/scene.ts:73:24)\n    at sceneParts (http://127.0.0.1:5184/src/lib/scene.ts:80:11)\n    at eval (eval at evaluate (:311:30), <anonymous>:38:19)\n    at async <anonymous>:337:30\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:249:26",
+                    "location": {
+                      "file": "http://127.0.0.1:5184/src/lib/scene.ts",
+                      "column": 24,
+                      "line": 73
+                    }
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "http://127.0.0.1:5184/src/lib/scene.ts",
+                        "column": 24,
+                        "line": 73
+                      },
+                      "message": "Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'replace')\n    at clean (http://127.0.0.1:5184/src/lib/scene.ts:73:24)\n    at sceneParts (http://127.0.0.1:5184/src/lib/scene.ts:80:11)\n    at eval (eval at evaluate (:311:30), <anonymous>:38:19)\n    at async <anonymous>:337:30\n    at clean (http://127.0.0.1:5184/src/lib/scene.ts:73:24)\n    at sceneParts (http://127.0.0.1:5184/src/lib/scene.ts:80:11)\n    at eval (eval at evaluate (:311:30), <anonymous>:38:19)\n    at async <anonymous>:337:30\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:249:26"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T22:48:10.242Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-loadBri-75a35-gas-sem-regravar-o-original-desktop\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-loadBri-75a35-gas-sem-regravar-o-original-desktop\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "http://127.0.0.1:5184/src/lib/scene.ts",
+                    "column": 24,
+                    "line": 73
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "1e8f94a575be567f7ddd-b6c4afcd2e4dc5d04ca2",
+          "file": "editor-regressions.spec.ts",
+          "line": 247,
+          "column": 1
+        },
+        {
+          "title": "loadBrief rejeita corrupção grave e preserva cada registro original",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3064,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"dados inválidos\"\u001b[39m\nReceived string:    \u001b[31m\"\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"dados inválidos\"\u001b[39m\nReceived string:    \u001b[31m\"\"\u001b[39m\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:280:84",
+                    "location": {
+                      "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                      "column": 84,
+                      "line": 280
+                    },
+                    "snippet": "  278 |   db.close();return results;\n  279 |  });\n> 280 |  expect(results).toHaveLength(8);for(const result of results){expect(result.error).toContain('dados inválidos');expect(result.error).toContain('original foi preservado');expect(result.unchanged).toBe(true);}\n      |                                                                                    ^\n  281 | });\n  282 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                        "column": 84,
+                        "line": 280
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"dados inválidos\"\u001b[39m\nReceived string:    \u001b[31m\"\"\u001b[39m\n\n  278 |   db.close();return results;\n  279 |  });\n> 280 |  expect(results).toHaveLength(8);for(const result of results){expect(result.error).toContain('dados inválidos');expect(result.error).toContain('original foi preservado');expect(result.unchanged).toBe(true);}\n      |                                                                                    ^\n  281 | });\n  282 |\n    at C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts:280:84"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-28T22:48:18.353Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-loadBri-e05bf-erva-cada-registro-original-desktop\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\test-results-editor-audit\\editor-regressions-loadBri-e05bf-erva-cada-registro-original-desktop\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\tests\\editor-regressions.spec.ts",
+                    "column": 84,
+                    "line": 280
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "1e8f94a575be567f7ddd-9f170c3852f9c2aa8fc2",
+          "file": "editor-regressions.spec.ts",
+          "line": 265,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-10-28T22:47:26.965Z",
+    "duration": 57109.032999999996,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 5,
+    "flaky": 0
+  }
+}

@@ -27,7 +27,10 @@ export const feedActive=(p:FeedPrefs)=>p.on&&p.done&&(p.countries.length+p.niche
 
 // Estilos do estúdio sempre aparecem. Thumbnails de canais passam pelos filtros escolhidos;
 // canais favoritos entram sempre, mesmo fora do país ou do nicho.
-export function matchesFeed(e:{kind:string;country?:string;niche:string[];subtitle:string},p:FeedPrefs):boolean{
+export function matchesFeed(e:{kind:string;country?:string;niche:string[];subtitle:string},raw:FeedPrefs):boolean{
+ // Sem cadastro feito, vale o padrão (português, espanhol e inglês): o resto do mundo só entra por escolha.
+ if(!raw.done&&!e.country)return true;
+ const p=raw.done?raw:{...raw,countries:countriesOf(defaultLanguages),done:true,on:true};
  if(!feedActive(p)||e.kind==='style')return true;
  if(p.channels.includes(e.subtitle))return true;
  if(!p.countries.length&&!p.niches.length)return false;
@@ -68,4 +71,14 @@ export const languages:{id:string;label:string;countries:string[]}[]=[
  {id:'tr',label:'Turco',countries:['Turquia']},
  {id:'id',label:'Indonésio',countries:['Indonésia']},
  {id:'ar',label:'Árabe',countries:['Egito','Arábia Saudita','Emirados Árabes Unidos']},
+ {id:'it',label:'Italiano',countries:['Itália']},
+ {id:'pl',label:'Polonês',countries:['Polônia']},
+ {id:'nl',label:'Holandês',countries:['Países Baixos']},
+ {id:'fil',label:'Filipino',countries:['Filipinas']},
+ {id:'th',label:'Tailandês',countries:['Tailândia']},
+ {id:'ur',label:'Urdu',countries:['Paquistão']},
 ];
+
+// Idiomas marcados de partida no cadastro: o resto do mundo só entra se a pessoa escolher.
+export const defaultLanguages=['pt','es','en'];
+export const countriesOf=(ids:string[])=>[...new Set(languages.filter(l=>ids.includes(l.id)).flatMap(l=>l.countries))];

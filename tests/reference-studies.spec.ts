@@ -1,4 +1,5 @@
-import {test,expect} from '@playwright/test';
+import {openExplorer,openOptions} from '../design/auditoria-integral/qa-final-helpers';
+import {test,expect} from '../design/auditoria-integral/qa-final-network';
 test('referências dos canais permitem estudar e selecionar sem gerar',async({page})=>{
  let paidRequests=0;
  const study={version:'teste',status:'Análise visual · geração não validada',composition:'Retrato à esquerda',color:'Branco e preto',light:'Suave',finish:'Recorte fotográfico',typography:'Texto editável',adjustments:'Conservar textura'};
@@ -6,7 +7,7 @@ test('referências dos canais permitem estudar e selecionar sem gerar',async({pa
  await page.route('**/api/generation/library',route=>route.fulfill({json:{items:Array.from({length:6},(_,i)=>({id:'abcdefghij'+i,title:'Referência '+i,channel:'Canal Foco',study})),job:{status:'idle'}}}));
  await page.route('**/api/generation/library/*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#fff"/></svg>'}));
  await page.route('**/api/generation/jobs',route=>{paidRequests++;return route.abort()});
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});await openExplorer(page);
  await page.getByRole('button',{name:/^Acervo dos canais/}).click();
  await page.getByRole('button',{name:'Grade',exact:true}).click();
  await page.locator('.more-filters summary').click();

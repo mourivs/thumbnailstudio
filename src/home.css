@@ -385,7 +385,7 @@
 .min-fold{position:relative;z-index:1}
 
 /* Personalização do acervo */
-.feed-line{display:flex;justify-content:center}
+.feed-line{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;align-items:center}
 .feed-line .text-button{font-size:13px;color:var(--muted)}
 .feed-toggle{display:flex;margin-bottom:8px}
 .feed-prefs{display:grid;gap:18px;max-height:min(72vh,720px);overflow:auto;padding:4px 2px 0}

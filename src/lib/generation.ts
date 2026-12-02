@@ -11,8 +11,12 @@ export async function config():Promise<GenerationConfig>{
  if(!response.ok)throw new Error('O servidor de geração está indisponível. Inicie o projeto com npm run dev.');
  try{return await response.json()}catch{throw new Error('A conexão de geração não está disponível nesta prévia.');}
 }
+// Com créditos de conta ativos no servidor, o token da sessão acompanha o pedido; sem sessão, nada é enviado.
+const sessionHeaders=async():Promise<Record<string,string>>=>{
+ try{const session=(await supabase?.auth.getSession())?.data.session;return session?{Authorization:'Bearer '+session.access_token}:{}}catch{return {}}
+};
 async function api<T>(url:string,token:string,options:RequestInit={}):Promise<T>{
- const response=await fetch(url,{...options,headers:{'Content-Type':'application/json','X-Studio-Token':token,...options.headers},cache:'no-store'});
+ const response=await fetch(url,{...options,headers:{'Content-Type':'application/json','X-Studio-Token':token,...await sessionHeaders(),...options.headers},cache:'no-store'});
  const result=await response.json();if(!response.ok)throw Object.assign(new Error(result.error||'Não foi possível concluir o pedido.'),{status:response.status});return result;
 }
 export async function prepareGeneration(description:string,title:string,reference:Reference,attachments:Attachment[],model:string,generationText:GenerationText={mode:'without-text',text:''},libraryReferenceId='',extra:{quality?:GenerationQuality;exportWidth?:Project['exportWidth']}={}){
@@ -27,20 +31,16 @@ export async function prepareGeneration(description:string,title:string,referenc
  return project;
 }
 export const findPending=async()=>{const id=pendingGeneration();return (await listProjects()).find(p=>p.id===id)??null};
-// Com créditos de conta ativos no servidor, o token da sessão acompanha o pedido; sem sessão, nada é enviado.
-const sessionHeaders=async():Promise<Record<string,string>>=>{
- try{const session=(await supabase?.auth.getSession())?.data.session;return session?{Authorization:'Bearer '+session.access_token}:{}}catch{return {}}
-};
 export const sendGeneration=async(project:Project,model:string,token:string)=>api<GenerationJob>('/api/generation/jobs',token,{method:'POST',headers:await sessionHeaders(),body:JSON.stringify({requestId:project.generation!.jobId,confirmed:true,model,description:project.description,title:project.title,referenceId:project.referenceId,attachments:project.attachments,generationText:project.generationText,...(project.generationQuality?{quality:project.generationQuality}:{}),libraryReferenceId:project.libraryReferenceId,edit:project.pendingEdit})});
 export const getJob=(id:string,token:string)=>api<GenerationJob>('/api/generation/jobs/'+encodeURIComponent(id),token);
 export async function finishGeneration(project:Project,job:GenerationJob,token:string){
- const response=await fetch(`/api/generation/jobs/${job.id}/image?original=1`,{headers:{'X-Studio-Token':token},cache:'no-store'});
+ const response=await fetch(`/api/generation/jobs/${job.id}/image?original=1`,{headers:{'X-Studio-Token':token,...await sessionHeaders()},cache:'no-store'});
  if(!response.ok)throw new Error('Não foi possível recuperar a imagem. Retome este pedido; não gere outro.');
  const blob=await response.blob();
  const image=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result as string);reader.onerror=reject;reader.readAsDataURL(blob)});
  const scene={...project.scene,background:image,texts:project.pendingEdit?project.scene.texts:[]};
  const result:Project={...project,origin:'generated',scene,versions:[...(project.pendingEdit?[...project.versions,{id:crypto.randomUUID(),label:'Antes da correção',scene:clone(project.scene),date:new Date().toISOString()}]:[]),{id:crypto.randomUUID(),label:project.pendingEdit?project.pendingEdit.mask?'Correção por IA em área':'Correção por IA':'Original gerado por IA',scene:clone(scene),date:new Date().toISOString()}],generation:{jobId:job.id,provider:job.provider,model:job.model,elapsedMs:job.elapsedMs,reservedUsd:job.reservedUsd,recipeVersion:job.recipeVersion},resultJobIds:[...new Set([...(project.resultJobIds??[]),job.id])],pendingEdit:undefined,messages:[...project.messages,...(project.pendingEdit?[{id:crypto.randomUUID(),role:'user' as const,text:project.pendingEdit.instruction}]:[]),{id:crypto.randomUUID(),role:'assistant',text:'Imagem criada por '+job.model+'. Confira rosto, mãos, texto e composição. Textos editáveis e logo foram preservados; compare com a versão anterior.'+(project.pendingEdit?.mask?' Somente a área selecionada foi recomposta; o restante vem da imagem anterior. Confira as bordas da área.':'')}],updatedAt:new Date().toISOString()};
- await saveProject(result);localStorage.removeItem(pendingKey);return result;
+ await saveProject(result);if(pendingGeneration()===project.id)localStorage.removeItem(pendingKey);return result;
 }
 export async function removeRemoteResult(project:Project){
  if(!project.generation)return;

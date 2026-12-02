@@ -1,5 +1,11 @@
 # Thumbnail Studio
 
+## Curadoria da abertura · 28/10/2026
+
+O carrossel inicial combina estilos sugeridos com imagens do acervo local, em rodízio entre canais. São carregadas somente as prévias próximas da posição atual. Na configuração padrão revisada, o navegador exibiu 605 opções, de um acervo de 1.539 registros. A quantidade acompanha as preferências de feed. Sugestões de Japão/China e conteúdo culinário não aprovado são filtrados por metadados/termos; comida depende de aprovação individual `foodArtApproved`. Os exemplos históricos de hambúrguer e aventura com ambientação rejeitada saíram das sugestões; materiais e projetos anteriores foram preservados. Ver `design/auditoria-integral/home-curadoria.md`.
+
+Para revisar visualmente o acervo sem credenciais ou geração paga, `node scripts/review-api.mjs` inicia a API em 127.0.0.1:5175 sem ler `.env.local`; execute a interface com `npm run dev:web` em outro terminal. Não rode duas APIs na mesma porta. Esse modo não é a configuração de produção.
+
 ## Nova home, coleção de referências e efeitos · 12/10/2026
 
 **Coleção pessoal.** Qualquer referência (os 5 estilos do estúdio e as thumbnails do acervo dos canais) pode ser **favoritada** (coração), **salva** (marcador) e organizada em **pastas criadas pelo usuário** (nome de até 40 caracteres, 6 cores, até 24 pastas). Uma referência pode estar em várias pastas; excluir uma pasta nunca exclui as referências. Também é possível arrastar um cartão até a pasta (mouse) ou usar o marcador (teclado e celular). Tudo fica em `localStorage` (`ts-collection-v1`), só neste navegador. Os favoritos antigos (`ts-reference-favorites`) são migrados automaticamente e a chave antiga é preservada. Salvar, favoritar e navegar não geram imagem nem cobram. Código: `src/lib/collection.ts`.
@@ -43,6 +49,8 @@ Correções da revisão de UI/UX implementadas: rascunho persistente com anexos,
 Protótipo independente do gerador e editor de thumbnails. Interface em português, grafite e coral, baseada na tela inicial v3 e no editor v2 aprovados.
 
 ## Executar
+
+**Proteção de requisições da API local:** todas as rotas passam por limites globais por processo: 600 requisições em janela móvel de um minuto, 120 em dez segundos e até 16 respostas em andamento. Excedentes recebem HTTP 429 e `Retry-After`; o bloqueio acontece antes de ler o corpo, autenticar no Supabase ou acessar imagens. Tentativas sem autorização também contam. Configuração em `.env.example`: `API_RATE_LIMIT_PER_MINUTE`, `API_RATE_LIMIT_BURST` e `API_MAX_IN_FLIGHT` (inteiros positivos). Continuam valendo os limites específicos de geração/importação/upscale. O servidor limita ainda a 64 conexões e 100 pedidos por conexão. Os contadores ficam em memória e reiniciam com o processo; não são proteção distribuída contra DDoS. A interface Vite não usa esse limitador de API. A publicação requer proteção de borda e configuração apropriada ao ambiente.
 
 ```sh
 npm install

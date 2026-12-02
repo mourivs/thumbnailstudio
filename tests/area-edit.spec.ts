@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from '../design/auditoria-integral/qa-final-network';
 import fs from 'node:fs/promises';
 
 // Respostas simuladas: nenhuma chamada paga. Verifica o contrato de interface da correção em área.
@@ -13,7 +13,7 @@ test('correção por IA em área: seleção, revisão, máscara enviada e versã
   if(url.pathname.endsWith('/image'))return route.fulfill({contentType:'image/png',body:image});
   reads++;return route.fulfill({json:{id:jobId,status:reads>=2?'succeeded':'running',model:'test',provider:'test',startedAt:new Date().toISOString(),elapsedMs:1500,reservedUsd:.5,hasResult:reads>=2,recipeVersion:'thumbnail-v2'}});
  });
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Japão: descobri um hambúrguer preto.');
  await page.getByRole('button',{name:'Gerar com IA',exact:true}).click();
  await page.getByRole('checkbox').check();

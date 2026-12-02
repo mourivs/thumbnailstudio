@@ -1,4 +1,5 @@
-import {test,expect,type Page} from '@playwright/test';
+import {openExplorer,openOptions} from '../design/auditoria-integral/qa-final-helpers';
+import {test,expect,type Page} from '../design/auditoria-integral/qa-final-network';
 import {createFolder,deleteFolder,emptyCollection,sanitize,setInFolder,styleKey,toggleFavorite,unsave,updateFolder,libraryKey,MAX_FOLDERS} from '../src/lib/collection';
 
 // Lógica pura da coleção: nenhuma chamada de rede ou paga.
@@ -43,7 +44,7 @@ async function mockLibrary(page:Page){
 
 test('coleção: criar pasta, salvar, filtrar por pasta e persistir após recarregar',async({page})=>{
  await mockLibrary(page);
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});await openExplorer(page);
  await page.getByRole('button',{name:'Grade',exact:true}).click();
  // Salvar um estilo em uma pasta nova pelo marcador do cartão.
  await page.locator('.ref-card').filter({hasText:'Objeto em destaque'}).getByRole('button',{name:/^Salvar em pastas/}).click();
@@ -67,7 +68,7 @@ test('coleção: criar pasta, salvar, filtrar por pasta e persistir após recarr
  await page.locator('.ref-card').first().getByRole('button',{name:/^Favoritar/}).click();
  await expect(page.getByRole('button',{name:/^Favoritas/})).toContainText('1');
  // Persistência.
- await page.reload();
+ await page.reload({waitUntil:'domcontentloaded'});await openExplorer(page);
  await page.getByRole('button',{name:/Gameplay épico/}).click();
  await page.getByRole('button',{name:'Grade',exact:true}).click();
  await expect(page.locator('.ref-card')).toHaveCount(2);
@@ -75,7 +76,7 @@ test('coleção: criar pasta, salvar, filtrar por pasta e persistir após recarr
 
 test('coleção: renomear e excluir pasta mantém as referências salvas',async({page})=>{
  await mockLibrary(page);
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});await openExplorer(page);
  await page.getByRole('button',{name:'Grade',exact:true}).click();
  await page.getByRole('button',{name:'Nova pasta',exact:true}).click();
  await page.getByLabel('Nome da pasta').fill('Temporária');
@@ -89,7 +90,7 @@ test('coleção: renomear e excluir pasta mantém as referências salvas',async(
  await expect(page.getByRole('alert')).toContainText('Já existe');
  await page.getByRole('button',{name:'Cancelar',exact:true}).click();
  await page.getByRole('button',{name:/^Tudo/}).click();
- await page.locator('.ref-card').filter({hasText:'Descoberta surpreendente'}).getByRole('button',{name:/^Salvar em pastas/}).click();
+ await page.locator('.ref-card').filter({hasText:'Objeto em destaque'}).getByRole('button',{name:/^Salvar em pastas/}).click();
  await page.getByRole('dialog').getByRole('checkbox',{name:/Temporária/}).check();
  await page.getByRole('dialog').getByRole('button',{name:'Concluir'}).click();
  await page.getByRole('button',{name:/Temporária/}).click();
@@ -102,28 +103,28 @@ test('coleção: renomear e excluir pasta mantém as referências salvas',async(
  await page.getByRole('dialog').getByRole('button',{name:'Excluir pasta'}).click();
  await expect(page.getByRole('button',{name:/Arquivo final/})).toHaveCount(0);
  await page.getByRole('button',{name:/^Salvas/}).click();
- await expect(page.locator('.ref-card').filter({hasText:'Descoberta surpreendente'})).toHaveCount(1);
+ await expect(page.locator('.ref-card').filter({hasText:'Objeto em destaque'})).toHaveCount(1);
 });
 
 test('coleção: arrastar um cartão para a pasta salva a referência',async({page},info)=>{
  test.skip(info.project.name==='mobile','Arrastar e soltar é um recurso de mouse; no celular use o marcador.');
  await mockLibrary(page);
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});await openExplorer(page);
  await page.getByRole('button',{name:'Grade',exact:true}).click();
  await page.getByRole('button',{name:'Nova pasta',exact:true}).click();
  await page.getByLabel('Nome da pasta').fill('Arrastadas');
  await page.getByRole('button',{name:'Criar pasta',exact:true}).click();
  await page.getByRole('button',{name:/^Tudo/}).click();
- await page.locator('.ref-card').filter({hasText:'Aventura imersiva'}).dragTo(page.getByRole('button',{name:/Arrastadas/}));
+ await page.locator('.ref-card').filter({hasText:'Interação entre personagens'}).dragTo(page.getByRole('button',{name:/Arrastadas/}));
  await expect(page.getByRole('button',{name:/Arrastadas/})).toContainText('1');
 });
 
 test('coleção: favoritos antigos do localStorage são migrados sem perda',async({page})=>{
  await mockLibrary(page);
  await page.addInitScript(()=>{if(!localStorage.getItem('ts-collection-v1'))localStorage.setItem('ts-reference-favorites',JSON.stringify(['story']))});
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});await openExplorer(page);
  await page.getByRole('button',{name:/^Favoritas/}).click();
- await expect(page.locator('.fan-caption')).toContainText('Uma história, dois olhares');
+ await expect(page.locator('.explorer .fan-caption')).toContainText('Uma história, dois olhares');
  expect(await page.evaluate(()=>localStorage.getItem('ts-reference-favorites'))).toBe('["story"]');
 });
 
@@ -131,7 +132,7 @@ test('coleção: salvar e navegar não faz nenhuma chamada de geração',async({
  await mockLibrary(page);
  let paid=0;
  await page.route('**/api/generation/jobs**',r=>{paid++;return r.abort()});
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});await openExplorer(page);
  await page.getByRole('button',{name:/^Salvar em pastas/}).first().click();
  await page.getByRole('dialog').getByRole('button',{name:'Salvar sem pasta'}).click();
  await expect(page.getByRole('dialog').getByRole('status')).toContainText('sem pasta');

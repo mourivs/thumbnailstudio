@@ -1,6 +1,5 @@
 ﻿import {Fragment,useEffect,useMemo,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent,type MouseEvent} from 'react';
 import {Check,ChevronLeft,ChevronRight,Folder as FolderIcon,FolderPlus,Heart,Bookmark,LayoutGrid,GalleryHorizontal,SlidersHorizontal,Maximize2,Search,Pencil,Trash2,Layers,Tv,Sparkles,X,GripVertical} from 'lucide-react';
-import {references} from '../../lib/model';
 import {useCollection,folderCount,type Folder} from '../../lib/collection';
 import type {useLibrary} from '../../lib/useLibrary';
 import {AppIcon} from '../AppIcon';
@@ -50,7 +49,7 @@ export function ReferenceExplorer({styleId,libraryId,onUseStyle,onUseLibrary,lib
  const niches=useMemo(()=>{const present=new Set(entries.flatMap(e=>e.missing?[]:e.niche));return ['Todos',...themeOrder.filter(t=>present.has(t)),...[...present].filter(t=>!themeOrder.includes(t)).sort()]},[entries]);
  const savedIndex=useMemo(()=>new Map(collection.items.map((i,n)=>[i.key,n])),[collection.items]);
  const counts=useMemo(()=>({
-  all:entries.filter(e=>!e.missing).length,styles:references.length,channels:library.items.length,
+  all:entries.filter(e=>!e.missing).length,styles:entries.filter(e=>e.kind==='style').length,channels:library.items.length,
   favorites:collection.items.filter(i=>i.favorite).length,saved:collection.items.length,
  }),[entries,library.items.length,collection.items]);
 
@@ -178,14 +177,14 @@ export function ReferenceExplorer({styleId,libraryId,onUseStyle,onUseLibrary,lib
       <div className="more-filters-body">
      {countries.length>0&&<label className="select-field">País<select value={country} onChange={e=>setCountry(e.target.value)} aria-label="Filtrar referências por país"><option value="">Todos</option>{countries.map(c=><option key={c} value={c}>{c}</option>)}</select></label>}
      {channels.length>0&&<label className="select-field">Canal<select value={channel} onChange={e=>setChannel(e.target.value)} aria-label="Filtrar referências por canal"><option value="">Todos</option>{channels.map(c=><option key={c} value={c}>{c}</option>)}</select></label>}
-     <label className="select-field">Ordem<select value={sort} onChange={e=>setSort(e.target.value as Sort)}><option value="default">Padrão</option><option value="name">Nome (A–Z)</option><option value="saved">Salvas por último</option><option value="country">País e canal</option><option value="views">Mais visualizações</option><option value="viral">Mais virais para o canal</option></select></label>
+     <label className="select-field">Ordem<select value={sort} onChange={e=>setSort(e.target.value as Sort)}><option value="default">Padrão</option><option value="name">Nome (A–Z)</option><option value="saved">Salvas por último</option><option value="country">País e canal</option><option value="views">Mais visualizações</option><option value="viral">Mais views por inscrito</option></select></label>
       </div>
      </details>
     </div>
 
     {activeFolder&&<div className="folder-banner"><AppIcon icon={FolderIcon} tone={activeFolder.tone} size={34}/><div><strong>{activeFolder.name}</strong><span>{folderCount(collection,activeFolder.id)} referência(s)</span></div>
      <button className="outline-button" onClick={()=>setFolderDialog(activeFolder)}><Pencil size={14}/>Editar pasta</button><button className="text-button" onClick={()=>setDeleting(activeFolder)}><Trash2 size={14}/>Excluir pasta</button></div>}
-    {sort==='viral'&&<p className="muted filter-note">Viral = visualizações do vídeo divididas pelos inscritos do canal. Estilos do estúdio e vídeos sem dados ficam no fim.</p>}
+    {sort==='viral'&&<p className="muted filter-note">Views por inscrito = visualizações do vídeo divididas pelos inscritos atuais do canal. Mede alcance relativo, não prevê resultado, e vídeos recentes tendem a aparecer menores. Estilos do estúdio e vídeos sem dados ficam no fim.</p>}
     {library.status==='error'&&(scope==='all'||scope==='channels'||scope==='saved'||scope==='favorites'||scope.startsWith('folder:'))&&<p role="status" className="muted filter-note">Não foi possível carregar o acervo dos canais. <button className="text-button" onClick={library.retry}>Tentar novamente</button></p>}
     {library.status==='loading'&&<p role="status" className="muted filter-note">Carregando o acervo dos canais…</p>}
     <p className="sr-only" role="status" aria-live="polite">{notice}</p>

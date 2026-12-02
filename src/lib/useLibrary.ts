@@ -2,7 +2,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {config} from './generation';
 import type {VisualStudy} from '../components/ReferenceStudy';
 
-export interface LibraryItem{id:string;title:string;channel:string;url?:string;provider?:string;study?:VisualStudy;country?:string;themes?:string[];views?:number;viralScore?:number}
+export interface LibraryItem{id:string;title:string;channel:string;url?:string;provider?:string;study?:VisualStudy;country?:string;themes?:string[];views?:number;viralScore?:number;foodArtApproved?:boolean}
 type Status='loading'|'ready'|'error';
 
 // Acervo de thumbnails importadas (servidor local). Somente leitura: não gera nem cobra.

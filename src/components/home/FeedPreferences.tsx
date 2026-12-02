@@ -33,7 +33,7 @@ export function FeedPreferences({items,initial,onSave,onClose}:{items:LibraryIte
  };
  return <Modal wide title="Personalize o seu acervo" onClose={onClose}>
   <div className="feed-prefs">
-   <p className="feed-intro">Escolha o que você quer ver. O acervo mostra só isso, sem o resto. Você pode mudar quando quiser e, sem escolher nada, vê tudo.</p>
+   <p className="feed-intro">Escolha o que você quer ver. O acervo mostra só isso, sem o resto. Você pode mudar quando quiser e, sem escolher nada, vê tudo. Se você estiver logado, essas escolhas também ficam salvas na sua conta (só para você; nada é publicado).</p>
 
    <Chips title="Idioma dos canais" hint="marca os países desse idioma" options={languages.filter(l=>l.countries.some(c=>present.has(c))).map(l=>({id:l.id,label:l.label}))}
     selected={languages.filter(langActive).map(l=>l.id)} onToggle={toggleLang}/>

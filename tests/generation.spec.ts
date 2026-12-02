@@ -1,10 +1,11 @@
-﻿import {test,expect} from '@playwright/test';
+import {openExplorer,openOptions} from '../design/auditoria-integral/qa-final-helpers';
+﻿import {test,expect} from '../design/auditoria-integral/qa-final-network';
 import fs from 'node:fs/promises';
 
 test('geração real bloqueada sem credenciais e limites; demo continua acessível',async({page})=>{
  await page.route('**/api/generation/config',route=>route.fulfill({json:{token:'test',budgetUsd:0,reservedUsd:0,maxRequests:0,requestsUsed:0,models:[{id:'openai-flare',label:'Sem chave',reserveUsd:.5,available:false,configured:false}]}}));
  await page.route('**/api/generation/library',route=>route.fulfill({json:{items:[]}}));
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Conheci uma cachoeira durante uma viagem.');
  await page.getByRole('button',{name:'Gerar com IA',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('Geração indisponível neste momento');
@@ -26,7 +27,7 @@ for(const textMode of ['without-text','with-text']) test('contrato de interface:
   if(url.pathname.endsWith('/image'))return route.fulfill({contentType:'image/png',body:image});
   reads++;return route.fulfill({json:job()});
  });
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Japão: descobri um hambúrguer preto.');
  await page.getByRole('button',{name:'Gerar com IA',exact:true}).click();
  await page.getByRole('checkbox').check();
@@ -54,7 +55,7 @@ for(const textMode of ['without-text','with-text']) test('contrato de interface:
 });
 
 test('estilos, carrossel circular, gesto no canvas e caracteres acentuados',async({page},info)=>{
- await page.goto('/');
+ await page.goto('/',{waitUntil:'domcontentloaded'});
  for(let i=0;i<3;i++)await page.getByRole('button',{name:'Próxima referência',exact:true}).click();
  await page.getByRole('button',{name:/^Usar estilo: Aventura imersiva/}).click();
  await expect(page.locator('.chosen-reference')).toContainText('Aventura imersiva');

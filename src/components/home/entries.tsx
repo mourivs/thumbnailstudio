@@ -1,5 +1,5 @@
 import {useMemo} from 'react';
-import {references} from '../../lib/model';
+import {homeStyles} from '../../lib/homeReferences';
 import {libraryKey,parseKey,styleKey,type Collection} from '../../lib/collection';
 import type {LibraryItem} from '../../lib/useLibrary';
 import type {VisualStudy} from '../ReferenceStudy';
@@ -13,7 +13,7 @@ export interface Entry{
 }
 
 export function buildEntries(items:LibraryItem[],collection:Collection,libraryReady:boolean):Entry[]{
- const styles:Entry[]=references.map(r=>({key:styleKey(r.id),kind:'style',id:r.id,title:r.title,subtitle:'Estilo do estúdio',description:r.description,niche:r.niche,image:r.image}));
+ const styles:Entry[]=homeStyles.map(r=>({key:styleKey(r.id),kind:'style',id:r.id,title:r.title,subtitle:'Estilo do estúdio',description:r.description,niche:r.niche,image:r.image}));
  // Mais recentes primeiro: o acervo é anexado em ordem de importação.
  const library:Entry[]=[...items].reverse().map(i=>({key:libraryKey(i.id),kind:'library',id:i.id,title:i.title,subtitle:i.channel,description:'Thumbnail importada de '+i.channel+'.',niche:i.themes??[],study:i.study,url:i.url,country:i.country,views:i.views,viralScore:i.viralScore}));
  const known=new Set([...styles,...library].map(e=>e.key));

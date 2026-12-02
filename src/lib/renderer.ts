@@ -120,9 +120,10 @@ function adjustPixels(ctx:CanvasRenderingContext2D,x:number,y:number,w:number,h:
  const px=Math.max(0,Math.round(x)),py=Math.max(0,Math.round(y)),pw=Math.round(w),ph=Math.round(h);
  const img=ctx.getImageData(px,py,pw,ph),d=img.data;
  for(let i=0;i<d.length;i+=4){
-  let r=d[i]*brightness,g=d[i+1]*brightness,b=d[i+2]*brightness;
-  const gray=.299*r+.587*g+.114*b;r=gray+(r-gray)*saturation;g=gray+(g-gray)*saturation;b=gray+(b-gray)*saturation;
-  d[i]=(r-128)*contrast+128;d[i+1]=(g-128)*contrast+128;d[i+2]=(b-128)*contrast+128;
+  // Mesma ordem do filtro nativo: contraste, saturação (luminância sRGB), brilho.
+  let r=(d[i]-127.5)*contrast+127.5,g=(d[i+1]-127.5)*contrast+127.5,b=(d[i+2]-127.5)*contrast+127.5;
+  const gray=.2126*r+.7152*g+.0722*b;r=gray+(r-gray)*saturation;g=gray+(g-gray)*saturation;b=gray+(b-gray)*saturation;
+  d[i]=r*brightness;d[i+1]=g*brightness;d[i+2]=b*brightness;
  }
  ctx.putImageData(img,px,py);
 }

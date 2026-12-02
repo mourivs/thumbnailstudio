@@ -7,7 +7,8 @@ import {
   useMotionValueEvent,
   useReducedMotion,
 } from "motion/react";
-import React, { useState } from "react";
+import React, { useState,useEffect,useRef,useId,useContext,createContext } from "react";
+const MobileMenuId=createContext<string|undefined>(undefined);
 
 interface NavbarProps {
   children: React.ReactNode;
@@ -102,6 +103,7 @@ export const NavBody = ({ children, className, visible }: NavBodyProps) => {
 
 export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
   const [hovered, setHovered] = useState<number | null>(null);
+  const reduce=useReducedMotion();
 
   return (
     <div
@@ -130,14 +132,14 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
         >
           {hovered === idx && !item.active && (
             <motion.span
-              layoutId="navbar-hovered"
+              layoutId={reduce?undefined:"navbar-hovered"}
               className="absolute inset-0 h-full w-full rounded-full bg-white/10"
               aria-hidden="true"
             />
           )}
           {item.active && (
             <motion.span
-              layoutId="navbar-active"
+              layoutId={reduce?undefined:"navbar-active"}
               className="absolute inset-0 h-full w-full rounded-full bg-white/15"
               aria-hidden="true"
             />
@@ -151,14 +153,16 @@ export const NavItems = ({ items, className, onItemClick }: NavItemsProps) => {
 };
 
 export const MobileNav = ({ children, className, visible }: MobileNavProps) => {
+  const reduce=useReducedMotion(),id=useId();
   return (
+    <MobileMenuId.Provider value={id}>
     <motion.div
       animate={{
         backdropFilter: visible ? "blur(14px)" : "none",
         width: visible ? "92%" : "100%",
         y: visible ? 8 : 0,
       }}
-      transition={{ type: "spring", stiffness: 200, damping: 50 }}
+      transition={reduce?{duration:0}:{ type: "spring", stiffness: 200, damping: 50 }}
       className={cn(
         "relative z-50 mx-auto flex w-full flex-col items-center justify-between px-4 py-2 lg:hidden",
         visible
@@ -169,6 +173,7 @@ export const MobileNav = ({ children, className, visible }: MobileNavProps) => {
     >
       {children}
     </motion.div>
+    </MobileMenuId.Provider>
   );
 };
 
@@ -192,14 +197,27 @@ export const MobileNavMenu = ({
   children,
   className,
   isOpen,
+  onClose,
 }: MobileNavMenuProps) => {
+  const ref=useRef<HTMLDivElement>(null),id=useContext(MobileMenuId),reduce=useReducedMotion();
+  useEffect(()=>{
+    if(!isOpen)return;
+    const trigger=()=>ref.current?.parentElement?.querySelector<HTMLButtonElement>('[data-mobile-nav-toggle]');
+    const outside=(e:Event)=>{if(!ref.current?.contains(e.target as Node)&&!trigger()?.contains(e.target as Node))onClose()};
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented&&!document.querySelector('dialog[open]')){e.preventDefault();onClose();trigger()?.focus()}};
+    document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);document.addEventListener('keydown',key);
+    return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('focusin',outside);document.removeEventListener('keydown',key)};
+  },[isOpen,onClose]);
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0, y: -8 }}
+          ref={ref}
+          id={id}
+          initial={reduce?false:{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
+          exit={reduce?{opacity:1}:{ opacity: 0, y: -8 }}
+          transition={reduce?{duration:0}:undefined}
           className={cn(
             "absolute inset-x-0 top-full z-50 mt-2 flex w-full flex-col items-stretch gap-1 rounded-2xl border border-white/10 bg-[#171a20] px-3 py-3 shadow-[0_16px_48px_rgba(0,0,0,0.45)]",
             className,
@@ -219,11 +237,14 @@ export const MobileNavToggle = ({
   isOpen: boolean;
   onClick: () => void;
 }) => {
+  const id=useContext(MobileMenuId);
   return (
     <button
       type="button"
+      data-mobile-nav-toggle=""
       onClick={onClick}
       aria-expanded={isOpen}
+      aria-controls={isOpen?id:undefined}
       aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
       className="flex size-11 items-center justify-center rounded-full text-white outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-ring"
     >
