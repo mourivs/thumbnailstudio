@@ -10,8 +10,10 @@ async function open(page:Page,query=''){
  // da SceneCanvas real; não alteramos o fixture original nem o CSS do produto.
  if(query.includes('mode=area'))await page.addStyleTag({content:'.area-stack > div:first-child{max-width:100%;height:auto!important;aspect-ratio:16/9}'});
 }
-test.beforeEach(async({page})=>{
- await page.route(/^https?:\/\/(?!127\.0\.0\.1:5184(?:\/|$))/,r=>r.fulfill({status:503,body:'Rede externa bloqueada pela auditoria'}));
+test.beforeEach(async({page,baseURL})=>{
+ // Só o servidor da própria suíte (5174 no padrão, 5186 no QA) responde; o resto é rede externa.
+ const own=new URL(baseURL??'http://127.0.0.1:5174').origin;
+ await page.route(url=>/^https?:$/.test(url.protocol)&&url.origin!==own,r=>r.fulfill({status:503,body:'Rede externa bloqueada pela auditoria'}));
  await page.route('**/api/**',r=>r.fulfill({status:503,json:{error:'API isolada pela auditoria'}}));
  await page.route('**/assets/*.png',r=>r.fulfill({contentType:'image/png',body:image}));
  await page.route(/\/src\/lib\/faces\.ts(?:\?|$)/,r=>r.fulfill({contentType:'text/javascript',body:`export async function detectFaces(){return []} export function faceProtection(b){return b}` }));

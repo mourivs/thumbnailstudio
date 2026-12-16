@@ -1,5 +1,5 @@
 ﻿import {useEffect,useMemo,useState,type Dispatch,type SetStateAction} from 'react';
-import {Aperture,ChevronDown,ArrowRight,ImagePlus,Clapperboard,FileText,Lock,X,Sparkles} from 'lucide-react';
+import {Aperture,ChevronDown,ArrowRight,ArrowUp,Check,ImagePlus,Clapperboard,FileText,Lock,X,Sparkles,Paperclip} from 'lucide-react';
 import {createProject,type Project,type Attachment} from '../lib/model';
 import {readAttachments,listProjects,type BriefDraft} from '../lib/storage';
 import {loadImage} from '../lib/renderer';
@@ -22,6 +22,8 @@ import {GenerationDialog} from './GenerationDialog';
 import {ReferencePreview} from './ReferencePreview';
 import {ReferenceExplorer} from './home/ReferenceExplorer';
 import {FanCarousel} from './home/FanCarousel';
+import {Welcome} from './home/Welcome';
+import {useWelcome,startersFor,greetingFor} from '../lib/welcome';
 import {buildEntries,type Entry} from './home/entries';
 import {emptyCollection} from '../lib/collection';
 import {diverseReferences,eligibleHomeReference,homeStyles} from '../lib/homeReferences';
@@ -37,6 +39,16 @@ const starters=[
  {label:'Tutorial rápido',text:'Aprenda em poucos minutos como '},
 ];
 const modelLabel=(m:ModelOption)=>m.label+(!m.configured?' · sem chave':'');
+// Para que trabalho cada modelo serve. Só o Flare foi testado no estúdio; o resto vem do que o fornecedor declara.
+const modelHints:Record<string,{best:string;tags:string[]}>={
+ 'openai-sunburst':{best:'Versão final, quando cada detalhe importa.',tags:['Precisão','segundo a OpenAI']},
+ 'openai-flare':{best:'Explorar ideias rápido antes da versão final.',tags:['Rápido','~15 s medido aqui']},
+ 'gemini-pro':{best:'Combinar várias imagens: seu rosto, frames do vídeo e a referência.',tags:['Várias referências','segundo o Google']},
+ 'gemini-flash':{best:'Muitas variações de uma ideia, com custo menor.',tags:['Volume','segundo o Google']},
+ 'gemini-flash-lite':{best:'Rascunhos de composição, antes de gastar no modelo maior.',tags:['Leve']},
+ 'gemini-25-flash':{best:'Geração anterior; útil para comparar resultados.',tags:['Anterior']},
+ 'openai-image-2':{best:'Geração anterior; útil para comparar resultados.',tags:['Anterior']},
+};
 const effortLabels=['Rápida','Equilibrada','Máxima'],effortIds:GenerationQuality[]=['low','medium','high'];
 const greeting=()=>{const h=new Date().getHours();return h<5?'Boa madrugada':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
 
@@ -53,6 +65,8 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
  const homeItems=useMemo(()=>diverseReferences(rawLibrary.items.filter(eligibleHomeReference)),[rawLibrary.items]);
  const library={...rawLibrary,items:homeItems};
  const {prefs:feed,save:saveFeed}=useFeedPrefs();
+ const welcome=useWelcome(),[welcomeOpen,setWelcomeOpen]=useState(()=>welcome===null);
+ const ideas=startersFor(welcome)??starters;
  const [feedOpen,setFeedOpen]=useState(false),[signupOpen,setSignupOpen]=useState(false);
  const {profile,save:saveProfile}=useProfile();
  const feedCount=feed.countries.length+feed.niches.length+feed.channels.length;
@@ -100,7 +114,12 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
  return <main className="home home-min">
   <header className="min-hero">
    <Aperture size={30} strokeWidth={1.5} aria-hidden="true"/>
-   <h1>{greeting()}. O que vamos criar hoje?</h1>
+   <h1>{greeting()}. {greetingFor(welcome)}</h1>
+   <ol className="home-trail" aria-label="Etapas">
+    {[['Descreva o vídeo',Boolean(description.trim())],['Escolha uma referência',Boolean(inspiration)],['Gere e edite',false]].map(([label,done],i)=>{
+     const current=i===(description.trim()?2:0);
+     return <li key={String(label)} className={done?'is-done':current?'is-current':''} aria-current={current?'step':undefined}><span className="home-trail-n">{done?<Check size={12} strokeWidth={3}/>:i+1}</span>{String(label)}{i===1&&<em>opcional</em>}</li>})}
+   </ol>
   </header>
 
   <section id="brief" className="min-prompt" aria-label="Descrição do vídeo">
@@ -111,7 +130,7 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
      value={description} onChange={setDescription}
      beam alwaysExpanded expandedMaxWidth={760} keepValueOnSubmit
      submitLabel="Gerar com IA" disabled={!canSend}
-     models={modelOpts.map(modelLabel)} defaultModel={(()=>{const m=modelOpts.find(m=>m.id===draft.composer?.model);return m?modelLabel(m):undefined})()}
+     models={modelOpts.map(modelLabel)} modelInfo={Object.fromEntries(modelOpts.filter(m=>modelHints[m.id]).map(m=>[modelLabel(m),modelHints[m.id]]))} modelNote="Só o Flare foi testado no estúdio até agora. As demais indicações vêm da documentação de cada fornecedor e ainda não foram comparadas aqui." defaultModel={(()=>{const m=modelOpts.find(m=>m.id===draft.composer?.model);return m?modelLabel(m):undefined})()}
      efforts={effortLabels} defaultEffort={effortLabels[effortIds.indexOf(draft.composer?.quality??'high')]}
      onSettingsChange={onSettings}
      toolbarExtra={<ResolutionPick value={draft.composer?.exportWidth??defaultComposer().exportWidth} onChange={w=>onDraft(d=>({...d,composer:{...(d.composer??defaultComposer()),exportWidth:w}}))}/>}
@@ -120,6 +139,7 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
       <div className="brief-materials"><h3>Suas fotos e arquivos <span>Opcional</span></h3>
        {([{kind:'photo',label:'Fotos',icon:ImagePlus},{kind:'frame',label:'Frames do vídeo',icon:Clapperboard},{kind:'script',label:'Roteiro',icon:FileText}] as const).map(({kind,label,icon:Icon})=>
         <label className="upload-button" key={kind}><Icon size={18}/>{label}<span>＋</span><input aria-label={'Adicionar '+label.toLowerCase()} type="file" multiple disabled={uploading} accept={kind==='script'?'.txt,.md':'image/png,image/jpeg,image/webp'} onChange={e=>{void attach(e.target.files,kind);e.target.value=''}}/></label>)}
+       {attachments.length>0&&<div className="attachments panel-attachments">{attachments.map(a=><div key={a.id}>{a.src?<img src={a.src} alt=""/>:<FileText size={18}/>}<span>{a.name}</span><button className="icon-button" aria-label={'Remover '+a.name} onClick={()=>setAttachments(v=>v.filter(i=>i.id!==a.id))}><X size={14}/></button></div>)}</div>}
        <p className="privacy"><Lock size={12}/>Seus arquivos ficam neste aparelho. Só vão para a IA depois que você confirmar.</p>{uploading&&<p role="status">Preparando arquivos…</p>}
       </div>
       <SceneBuilder scene={scene} onChange={setScene} photos={photos}/>
@@ -138,30 +158,34 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
       setModal('real');
      })()}}/>
    </div>
-   {!description.trim()&&<div className="starter-row" aria-label="Ideias para começar">{starters.map(s=><button key={s.label} type="button" className="chip" onClick={()=>useStarter(s.text)}>{s.label}</button>)}</div>}
-   {description.trim()&&<div className="min-actions"><span className="char-count" aria-live="off">{description.length}/{limit}</span><button className="text-button" disabled={!canSend} onClick={()=>setModal('generate')}>Criar thumbnail demo <ArrowRight size={15}/></button></div>}
+   {!description.trim()&&<div className="starter-row" aria-label="Ideias para começar">{ideas.map(s=><button key={s.label} type="button" className="chip" onClick={()=>useStarter(s.text)}>{s.label}</button>)}</div>}
+   {description.trim()&&<div className="min-actions"><span className="send-hint"><ArrowUp size={13}/>Pronto? Clique em <b>Gerar com IA</b>. Você vê o custo e confirma antes.</span><span className="char-count" aria-live="off">{description.length}/{limit}</span><button className="text-button" disabled={!canSend} onClick={()=>setModal('generate')}>Testar com imagem demo <ArrowRight size={15}/></button></div>}
   </section>
 
-  {attachments.length>0&&<div className="attachments min-attachments">{attachments.map(a=><div key={a.id}>{a.src?<img src={a.src} alt=""/>:<FileText size={18}/>}<span>{a.name}</span><button className="icon-button" aria-label={'Remover '+a.name} onClick={()=>setAttachments(v=>v.filter(i=>i.id!==a.id))}><X size={14}/></button></div>)}</div>}
+  {attachments.length>0&&<p className="attach-summary"><Paperclip size={13}/>{attachments.length} {attachments.length===1?'material anexado':'materiais anexados'} · veja e remova em <b>Cena, tamanho e arquivos</b></p>}
   {error&&<p className="error" role="alert">{error}</p>}
 
+  <section className="home-step" aria-labelledby="ref-step-title">
+  <div className="home-step-head"><span className="home-step-n">2</span><div><h2 id="ref-step-title">Escolha uma referência <em>opcional</em></h2><p>A IA segue a composição, o enquadramento e o ritmo da thumbnail escolhida. Rosto, texto e marca do canal não são copiados.</p></div></div>
   <FanCarousel items={fanEntries} token={library.token} chosenKey={inspiration?'library:'+inspiration.id:'style:'+chosen.id} onUse={chooseEntry}/>
   {library.status==='error'&&<p className="subtle" role="status">O acervo local está indisponível. Os estilos do estúdio continuam disponíveis. <button type="button" className="text-button" onClick={library.retry}>Tentar carregar mais referências</button></p>}
 
   <details className="min-fold" open={styleOpen||openLibrary} onToggle={e=>setStyleOpen(e.currentTarget.open)}>
-   <summary><span className="chosen-reference">{inspiration&&library.token?<span className="inspiration-thumb"><ReferencePreview id={inspiration.id} token={library.token}/></span>:<img src={chosen.image} alt=""/>}<span><small>{inspiration?'Inspiração escolhida':'Estilo escolhido'}</small><strong>{inspiration?inspiration.title:chosen.title}</strong>{inspiration&&<small>Estilo base: {chosen.title}</small>}</span></span><ChevronDown size={16} aria-hidden="true" className="fold-chevron"/></summary>
+   <summary><span className="chosen-reference">{inspiration&&library.token?<span className="inspiration-thumb"><ReferencePreview id={inspiration.id} token={library.token}/></span>:<img src={chosen.image} alt=""/>}<span><small>{inspiration?'Referência atual':'Estilo atual'} · trocar ou ver todas</small><strong>{inspiration?inspiration.title:chosen.title}</strong>{inspiration&&<small>Estilo base: {chosen.title}</small>}</span></span><ChevronDown size={16} aria-hidden="true" className="fold-chevron"/></summary>
    <div className="min-fold-body">
     <ReferenceExplorer styleId={chosen.id} libraryId={draft.libraryReferenceId} library={library}
      onUseStyle={referenceId=>onDraft(d=>({...d,referenceId}))} onUseLibrary={libraryReferenceId=>onDraft(d=>({...d,libraryReferenceId:d.libraryReferenceId===libraryReferenceId?'':libraryReferenceId}))}/>
    </div>
   </details>
+  </section>
 
 
 
   <div className="feed-line">
-   {profile?<span className="profile-chip">Olá, {profile.name.split(' ')[0]} · <button type="button" className="text-button" onClick={()=>setSignupOpen(true)}>idiomas</button> · </span>:<button type="button" className="text-button" onClick={()=>setSignupOpen(true)}>Criar cadastro de teste e escolher os idiomas dos canais</button>}<button type="button" className="text-button" onClick={()=>setFeedOpen(true)}>{feed.done&&feedCount>0?'Meu acervo: '+[...feed.countries,...feed.niches].slice(0,3).join(', ')+(feedCount>3?' +'+(feedCount-3):'')+' · editar':'Personalizar: país, nichos e canais'}</button>
+   {profile?<span className="profile-chip">Olá, {profile.name.split(' ')[0]} · <button type="button" className="text-button" onClick={()=>setSignupOpen(true)}>idiomas</button> · </span>:<button type="button" className="text-button" onClick={()=>setSignupOpen(true)}>Criar cadastro de teste e escolher os idiomas dos canais</button>}<button type="button" className="text-button" onClick={()=>setWelcomeOpen(true)}>Refazer perguntas</button><span aria-hidden="true"> · </span><button type="button" className="text-button" onClick={()=>setFeedOpen(true)}>{feed.done&&feedCount>0?'Meu acervo: '+[...feed.countries,...feed.niches].slice(0,3).join(', ')+(feedCount>3?' +'+(feedCount-3):'')+' · editar':'Personalizar: país, nichos e canais'}</button>
   </div>
   {signupOpen&&<Signup initial={profile} feed={feed} onSave={(p,f)=>{saveProfile(p);saveFeed(f);setSignupOpen(false)}} onClose={()=>setSignupOpen(false)}/>}
+  {welcomeOpen&&<Welcome saveFeed={saveFeed} onDone={()=>setWelcomeOpen(false)}/>}
   {feedOpen&&<FeedPreferences items={library.items} initial={feed} onSave={saveFeed} onClose={()=>setFeedOpen(false)}/>}
 
   {description.trim()&&<aside className="min-preview" aria-label="Prévia da composição"><LivePreview reference={chosen} title={title} parts={sceneParts(scene)}/></aside>}

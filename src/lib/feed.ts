@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {supabase} from './account';
+import {getSupabase,hasAccountSession} from './account';
 
 // Preferências do acervo: o que a pessoa quer ver nas referências (país, nichos, canais).
 // Ficam neste navegador e, com a conta conectada, também nos dados da conta.
@@ -20,7 +20,7 @@ function persist(next:FeedPrefs){
  try{localStorage.setItem(KEY,JSON.stringify(next))}catch{/* sem armazenamento: vale só nesta sessão */}
  window.dispatchEvent(new Event(EVENT));
  // Melhor esforço: guarda também na conta, quando há sessão.
- void (async()=>{try{const s=(await supabase?.auth.getSession())?.data.session;if(s)await supabase?.auth.updateUser({data:{feed_prefs:next}})}catch{/* offline */}})();
+ void (async()=>{try{if(!hasAccountSession())return;const supabase=await getSupabase();const s=(await supabase?.auth.getSession())?.data.session;if(s)await supabase?.auth.updateUser({data:{feed_prefs:next}})}catch{/* offline */}})();
 }
 
 export const feedActive=(p:FeedPrefs)=>p.on&&p.done&&(p.countries.length+p.niches.length+p.channels.length)>0;
@@ -47,6 +47,8 @@ export function useFeedPrefs(){
   // Conta conectada em outro aparelho: adota as preferências salvas, se este navegador ainda não definiu as suas.
   void (async()=>{try{
    if(loadFeed().done)return;
+   if(!hasAccountSession())return;
+   const supabase=await getSupabase();
    const s=(await supabase?.auth.getSession())?.data.session;
    const remote=parse((s?.user.user_metadata as Record<string,unknown>|undefined)?.feed_prefs);
    if(remote?.done){try{localStorage.setItem(KEY,JSON.stringify(remote))}catch{/* ignore */}setPrefs(remote)}

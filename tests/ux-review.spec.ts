@@ -1,11 +1,11 @@
 import {openExplorer,openOptions} from '../design/auditoria-integral/qa-final-helpers';
-﻿import {test,expect,type Page} from '../design/auditoria-integral/qa-final-network';
+﻿import {test,expect,type Page,goNav} from '../design/auditoria-integral/qa-final-network';
 import fs from 'node:fs/promises';
 
 async function demo(page:Page){
  await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Projeto da revisão de experiência');
- await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();
+ await page.getByRole('button',{name:'Testar com imagem demo',exact:true}).click();
  await page.getByRole('button',{name:'Abrir editor demonstrativo'}).click();
  await expect(page.getByLabel('Texto da thumbnail')).toBeVisible();
 }
@@ -18,21 +18,25 @@ test('briefing e anexos persistem; novo rascunho exige ação explícita',async(
  await page.getByLabel('Título do projeto').fill('Meu título');
  await page.getByLabel('Adicionar roteiro').setInputFiles({name:'roteiro.txt',mimeType:'text/plain',buffer:Buffer.from('Meu roteiro privado')});
  await page.getByLabel('Adicionar fotos',{exact:true}).setInputFiles('public/assets/card.png');
- await page.getByRole('button',{name:'Próxima referência',exact:true}).click();
- await page.getByRole('button',{name:/^Usar estilo: Interação entre personagens/}).click();
- await page.getByRole('link',{name:'Projetos',exact:true}).click();
+ await openExplorer(page);
+ await page.locator('#reference-section').getByRole('button',{name:'Grade',exact:true}).click();
+ await page.getByRole('button',{name:'Usar estilo: Objeto em destaque',exact:true}).click();
+ await goNav(page,'Projetos');
  await expect(page).toHaveURL(/view=projects/);
  await page.goBack();
+ await openOptions(page);
  await expect(page.getByLabel('Título do projeto')).toHaveValue('Meu título');
  await page.reload();
  await expect(page.getByRole('textbox',{name:/Conte o que acontece/})).toHaveValue('Briefing que não pode desaparecer');
+ await expect(page.locator('.attach-summary')).toContainText('2 materiais anexados');
+ await openOptions(page);
  await expect(page.locator('.attachments')).toContainText('roteiro.txt');
  await expect(page.locator('.attachments')).toContainText('card.png');
  await expect(page.locator('.chosen-reference')).toContainText('Objeto em destaque');
- await page.getByRole('link',{name:'Projetos',exact:true}).click();await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
+ await goNav(page,'Projetos');await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
  await page.getByRole('button',{name:'Continuar rascunho'}).click();await page.goto('/',{waitUntil:'domcontentloaded'});await openOptions(page);
  await expect(page.getByLabel('Título do projeto')).toHaveValue('Meu título');
- await page.getByRole('link',{name:'Projetos',exact:true}).click();await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
+ await goNav(page,'Projetos');await page.getByRole('button',{name:'Novo projeto',exact:true}).click();
  await page.getByRole('button',{name:'Iniciar novo rascunho'}).click();
  await expect(page.getByRole('textbox',{name:/Conte o que acontece/})).toBeEmpty();
  await page.reload();
@@ -51,7 +55,7 @@ test('acervo seleciona inspiração, distingue busca e protege remoção com fal
   return route.fulfill({contentType:'image/png',body:image});
  });
  await page.goto('/',{waitUntil:'domcontentloaded'});await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Minha aventura');
- await page.getByRole('link',{name:'Referências',exact:true}).click();
+ await goNav(page,'Referências');
  await page.getByLabel('Buscar por título ou canal').fill('ausente');
  await expect(page.getByText('Nenhum resultado para esta busca.')).toBeVisible();
  await page.getByRole('button',{name:'Limpar busca'}).click();await page.getByLabel('Buscar por título ou canal').fill('Inspiração de aventura');
@@ -76,7 +80,7 @@ test('projeto reabre pela URL; comparar não restaura até confirmar',async({pag
  await expect(page.locator('.save-status')).toContainText('Salvo neste navegador');
  const url=page.url();await page.reload();
  await expect(page.getByLabel('Texto da thumbnail')).toHaveValue('MINHA EDIÇÃO NOVA');
- await page.getByRole('link',{name:'Projetos',exact:true}).click();await page.goBack();
+ await goNav(page,'Projetos');await page.goBack();
  await expect(page).toHaveURL(url);
  await expect(page.getByLabel('Texto da thumbnail')).toHaveValue('MINHA EDIÇÃO NOVA');
  if(info.project.name==='mobile')await page.getByRole('button',{name:'Versões',exact:true}).click();
@@ -99,7 +103,7 @@ test('falha de armazenamento continua visível e impede saída até recuperar',a
  await expect(page.locator('.save-recovery')).toBeVisible();
  await page.setViewportSize({width:800,height:900});
  await expect(page.locator('.save-status')).toBeVisible();
- await page.getByRole('link',{name:'Projetos',exact:true}).click();
+ await goNav(page,'Projetos');
  await expect(page).toHaveURL(/view=editor/);
  await expect(page.getByLabel('Texto da thumbnail')).toHaveValue('EDIÇÃO A PRESERVAR');
  await page.evaluate(()=>Object.assign(window,{failProjectWrites:false}));

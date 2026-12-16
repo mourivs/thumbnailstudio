@@ -115,7 +115,13 @@ test('coleção: arrastar um cartão para a pasta salva a referência',async({pa
  await page.getByLabel('Nome da pasta').fill('Arrastadas');
  await page.getByRole('button',{name:'Criar pasta',exact:true}).click();
  await page.getByRole('button',{name:/^Tudo/}).click();
- await page.locator('.ref-card').filter({hasText:'Interação entre personagens'}).dragTo(page.getByRole('button',{name:/Arrastadas/}));
+ const card=page.locator('.ref-card').filter({hasText:'Interação entre personagens'}),folder=page.getByRole('button',{name:/Arrastadas/});
+ await expect(folder).toBeVisible();await card.scrollIntoViewIfNeeded();
+ // Arrasto em passos: o navegador só aceita a soltura depois de alguns dragover sobre a pasta.
+ await card.locator('h3').hover();await page.mouse.down();
+ const f=(await folder.boundingBox())!;
+ await page.mouse.move(f.x+f.width/2,f.y+f.height/2,{steps:12});await page.mouse.move(f.x+f.width/2+2,f.y+f.height/2,{steps:3});
+ await page.mouse.up();
  await expect(page.getByRole('button',{name:/Arrastadas/})).toContainText('1');
 });
 

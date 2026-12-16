@@ -1,6 +1,8 @@
 import http from 'node:http';
 import {accounting,estimateUsd} from './accounting.mjs';
 import {createLibrary} from './library.mjs';
+import {searchChannels} from './channel-catalog.mjs';
+import {createChannelAvatars} from './channel-avatar.mjs';
 import {createUpscaler} from './upscale.mjs';
 import {createCredits} from './credits.mjs';
 import {createRequestLimiter} from './rate-limit.mjs';
@@ -15,7 +17,7 @@ const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 const origins=new Set(['http://127.0.0.1:5174','http://localhost:5174','http://127.0.0.1:4174','http://localhost:4174']);
 const numberSetting=(value,fallback)=>{const n=Number(value??fallback);if(!Number.isFinite(n)||n<0)throw new Error('Configuração de limite inválida.');return n;};
 
-export async function createApp({env=process.env,directory=path.join(ROOT,'.local'),provider=callProvider,timeoutMs=280000,creditsFetch=globalThis.fetch,rateLimitNow}={}){
+export async function createApp({env=process.env,directory=path.join(ROOT,'.local'),provider=callProvider,timeoutMs=280000,creditsFetch=globalThis.fetch,avatarFetch=globalThis.fetch,rateLimitNow}={}){
  const limiter=createRequestLimiter({env,now:rateLimitNow});
  const models=baseModels.map(m=>env.GENERATION_IMAGE_QUALITY==='low'&&m.provider==='openai'?{...m,reserveUsd:0.50}:m);
  if(env.GENERATION_ENABLED==='true'&&env.ACCOUNT_CREDITS_ENFORCED===undefined){
@@ -25,6 +27,7 @@ export async function createApp({env=process.env,directory=path.join(ROOT,'.loca
  }
  await mkdir(directory,{recursive:true});
  const library=await createLibrary({directory,env});
+ const avatars=createChannelAvatars({fetcher:avatarFetch});
  const credits=createCredits({env,fetchImpl:creditsFetch});
  const upscaler=await createUpscaler({directory,toolDirectory:path.join(ROOT,'.tools','upscale')});
  const ledgerPath=path.join(directory,'ledger.json');
@@ -133,6 +136,15 @@ export async function createApp({env=process.env,directory=path.join(ROOT,'.loca
     if(req.method==='DELETE'&&!upscaleMatch[2])return json(res,200,upscaler.cancel(upscaleMatch[1]));
     if(req.method==='GET'&&!upscaleMatch[2])return json(res,200,upscaler.get(upscaleMatch[1]));
     if(req.method==='GET'&&upscaleMatch[2]){const image=upscaler.image(upscaleMatch[1]);res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end(image);}
+   }
+   if(req.method==='GET'&&url.pathname==='/api/generation/channels')return json(res,200,{channels:searchChannels(url.searchParams.get('q')??'',Number(url.searchParams.get('limit')??8))});
+   const avatarMatch=/^\/api\/generation\/channels\/avatar\/@?([^/]{1,100})$/.exec(url.pathname);
+   if(req.method==='GET'&&avatarMatch){
+    let handle;try{handle=decodeURIComponent(avatarMatch[1])}catch{return json(res,400,{error:'@ inválido.'})}
+    const avatar=await avatars.get(handle);
+    if(avatar?.missing)return json(res,404,{missing:true,error:'Esse @ não existe no YouTube.'});
+    if(!avatar)return json(res,404,{error:'Foto do canal indisponível.'});
+    res.writeHead(200,{'Content-Type':avatar.type,'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'});return res.end(avatar.bytes);
    }
    if(url.pathname==='/api/generation/library'){
     if(req.method==='GET')return json(res,200,library.state());

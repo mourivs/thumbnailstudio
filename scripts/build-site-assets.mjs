@@ -1,0 +1,7 @@
+// Gera ícones do app (PWA/Apple) e a imagem de compartilhamento (Open Graph) a partir do favicon.
+import sharp from 'sharp';import fs from 'node:fs';
+const root=process.argv[2]??process.cwd();const fav=fs.readFileSync(root+'/public/favicon.svg');
+for(const s of [192,512])await sharp(fav,{density:600}).resize(s,s).png().toFile(`${root}/public/icon-${s}.png`);
+await sharp(fav,{density:600}).resize(180,180).png().toFile(`${root}/public/apple-touch-icon.png`);
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><radialGradient id="g" cx=".8" cy="0" r="1"><stop offset="0" stop-color="#ed9888" stop-opacity=".35"/><stop offset="1" stop-color="#141519" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="630" fill="#141519"/><rect width="1200" height="630" fill="url(#g)"/><g transform="translate(90 110)" fill="none" stroke="#ed9888" stroke-width="6"><circle cx="40" cy="40" r="34"/><path d="m40 6 18 34-18 34-18-34zM8 24h38M34 56h38"/></g><text x="190" y="165" font-family="Georgia,serif" font-size="44" fill="#f1e8dc">Thumbnail Studio</text><text x="90" y="330" font-family="Georgia,serif" font-size="68" fill="#f1e8dc">A thumbnail do seu vídeo,</text><text x="90" y="415" font-family="Georgia,serif" font-size="68" fill="#f7b8a8">no estilo que funciona no seu nicho.</text><text x="90" y="520" font-family="Arial,sans-serif" font-size="28" fill="#a1a7b1">Descreva o vídeo · escolha o estilo · edite e baixe</text></svg>`;
+await sharp(Buffer.from(svg)).png().toFile(root+'/public/og-image.png');

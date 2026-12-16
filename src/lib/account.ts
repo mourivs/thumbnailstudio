@@ -1,9 +1,29 @@
 import {useSyncExternalStore} from 'react';
-import {createClient,type SupabaseClient,type User} from '@supabase/supabase-js';
+import {termsAccepted} from './site';
+import type {SupabaseClient,User} from '@supabase/supabase-js';
 
 // Conta opcional: sem as variáveis VITE_SUPABASE_*, o estúdio segue 100% local.
 const url=import.meta.env.VITE_SUPABASE_URL as string|undefined,key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string|undefined;
-export const supabase:SupabaseClient|null=url&&key?createClient(url,key,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}}):null;
+export const accountConfigured=Boolean(url&&key);
+
+/*
+ * O SDK do Supabase pesa ~170 kB comprimido. Ele só é baixado quando há motivo: sessão salva neste navegador,
+ * retorno do login (?code=) ou uma ação de conta. Visitante sem conta não paga esse custo na primeira tela.
+ */
+let clientPromise:Promise<SupabaseClient>|null=null;
+export function getSupabase():Promise<SupabaseClient|null>{
+ if(!url||!key)return Promise.resolve(null);
+ clientPromise??=import('@supabase/supabase-js').then(({createClient})=>{
+  const client=createClient(url,key,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
+  watchAuth(client);
+  return client;
+ });
+ return clientPromise;
+}
+const hasStoredSession=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sb-')&&k.endsWith('-auth-token'))return true}}catch{/* armazenamento bloqueado */}return false};
+/** Há sessão de conta salva neste navegador (sem precisar baixar o SDK para saber). */
+export const hasAccountSession=()=>accountConfigured&&hasStoredSession();
+const returningFromLogin=()=>{try{return new URLSearchParams(location.search).has('code')}catch{return false}};
 
 export type Tier='advanced'|'medium'|'free';
 export interface TierBalance{tier:Tier;available:number}
@@ -14,7 +34,7 @@ type Status='disabled'|'loading'|'signed-out'|'signed-in';
 interface State{status:Status;user:User|null;plan:PlanInfo|null;plans:PlanInfo[];credits:TierBalance[];error:string}
 
 // Um único estado para o cabeçalho, o painel e as configurações: uma só concessão diária por carregamento.
-let state:State={status:supabase?'loading':'disabled',user:null,plan:null,plans:[],credits:[],error:''};
+let state:State={status:accountConfigured?'loading':'disabled',user:null,plan:null,plans:[],credits:[],error:''};
 let refreshVersion=0;
 const listeners=new Set<()=>void>();
 const set=(patch:Partial<State>)=>{state={...state,...patch};listeners.forEach(l=>l())};
@@ -26,6 +46,7 @@ async function googleEnabled(){
 }
 
 export async function refreshAccount(){
+ const supabase=await getSupabase();
  if(!supabase)return;
  const version=++refreshVersion;
  const current=()=>version===refreshVersion;
@@ -53,13 +74,18 @@ export async function refreshAccount(){
 }
 
 export async function signInWithGoogle(){
- if(!supabase)return;
+ if(!accountConfigured)return;
+ // Sem aceite registrado dos termos vigentes, passa pela tela de entrada.
+ if(!termsAccepted()){location.assign('/?view=entrar');return}
  set({error:''});
  if(!(await googleEnabled())){set({error:'O login com Google ainda não foi ativado neste projeto.'});return}
+ const supabase=await getSupabase();
+ if(!supabase)return;
  const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}});
  if(error)set({error:'Não foi possível iniciar o login com Google.'});
 }
 export async function signOut(){
+ const supabase=await getSupabase();
  if(!supabase)return;
  ++refreshVersion;
  try{
@@ -72,8 +98,7 @@ export async function signOut(){
  }
 }
 
-if(supabase){
- void refreshAccount();
+function watchAuth(supabase:SupabaseClient){
  supabase.auth.onAuthStateChange((event,session)=>{
   if(event!=='SIGNED_IN'&&event!=='SIGNED_OUT'&&event!=='TOKEN_REFRESHED'&&event!=='INITIAL_SESSION')return;
   ++refreshVersion;
@@ -83,6 +108,15 @@ if(supabase){
   const version=refreshVersion;
   setTimeout(()=>{if(version===refreshVersion)void refreshAccount()},0);
  });
+}
+
+if(accountConfigured){
+ if(hasStoredSession()||returningFromLogin())void refreshAccount();
+ else{
+  state={...state,status:'signed-out'};
+  // Login feito em outra aba: a sessão aparece no armazenamento e esta aba passa a carregar a conta.
+  try{addEventListener('storage',e=>{if(e.key?.startsWith('sb-')&&e.key.endsWith('-auth-token')&&e.newValue)void refreshAccount()})}catch{/* sem janela */}
+ }
 }
 
 const subscribe=(l:()=>void)=>{listeners.add(l);return()=>{listeners.delete(l)}};

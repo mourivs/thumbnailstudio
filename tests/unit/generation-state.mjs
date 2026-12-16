@@ -12,7 +12,7 @@ async function setup({failSave=false}={}){
  const dependency=exports=>new vm.SyntheticModule(Object.keys(exports),function(){for(const [key,value] of Object.entries(exports))this.setExport(key,value)},{context});
  const model=dependency({clone:structuredClone,createProject:()=>{throw Error('not used')}});
  const storage=dependency({listProjects:async()=>projects,saveProject:async p=>{if(failSave)throw Error('quota');projects.push(p)}});
- const account=dependency({supabase:null});
+ const account=dependency({supabase:null,getSupabase:async()=>null,hasAccountSession:()=>false});
  const module=new vm.SourceTextModule(code,{context});
  await module.link(name=>{if(name==='./model')return model;if(name==='./storage')return storage;if(name==='./account')return account;throw Error(name)});await module.evaluate();
  return {api:module.namespace,stored,projects,requests};

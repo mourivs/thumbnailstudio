@@ -48,3 +48,17 @@ export function describeItem(item){
  return out;
 }
 export const catalogSummary=()=>({channels:catalog.size,unclassified:[...catalog].filter(([,m])=>!m.themes.length).map(([h])=>h)});
+
+// Autocompletar do @ na importação: só o catálogo local, sem chamada externa.
+const normal=v=>String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+export function searchChannels(query,limit=8){
+ const q=normal(query).replace(/^@/,'').trim();
+ if(!q||q.length>100)return [];
+ const scored=[];
+ for(const [handle,meta] of catalog){
+  const name=normal(meta.name);
+  const score=handle.startsWith(q)?0:name.startsWith(q)?1:handle.includes(q)?2:name.includes(q)?3:-1;
+  if(score>=0)scored.push({score,handle,name:meta.name,country:meta.country,subscribers:meta.subscribers,themes:meta.themes});
+ }
+ return scored.sort((a,b)=>a.score-b.score||b.subscribers-a.subscribers).slice(0,Math.max(1,Math.min(20,limit))).map(({score,...rest})=>rest);
+}

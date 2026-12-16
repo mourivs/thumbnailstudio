@@ -3,7 +3,7 @@ import {test,expect,type Page} from '../design/auditoria-integral/qa-final-netwo
 async function enterEditor(page:Page){
  await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.getByRole('textbox',{name:/Conte o que acontece no vídeo/}).fill('Teste de transformação direta.');
- await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();
+ await page.getByRole('button',{name:'Testar com imagem demo',exact:true}).click();
  await page.getByRole('button',{name:'Abrir editor demonstrativo'}).click();
  await expect(page.getByRole('heading',{name:'Estilos de texto'})).toBeVisible();
  await expect(page.locator('.canvas-panel .selection')).toBeVisible();

@@ -1,11 +1,11 @@
 import {openExplorer,openOptions} from '../design/auditoria-integral/qa-final-helpers';
-import {test,expect,type Page} from '../design/auditoria-integral/qa-final-network';
+import {test,expect,type Page,goNav} from '../design/auditoria-integral/qa-final-network';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 async function enterEditor(page:Page){
  await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.getByRole('textbox',{name:/Conte o que acontece no vídeo/}).fill('Viajei ao Japão e encontrei um hambúrguer preto.');
- await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();
+ await page.getByRole('button',{name:'Testar com imagem demo',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('imagem demonstrativa pronta');
  await page.getByRole('button',{name:'Abrir editor demonstrativo'}).click();
  await expect(page.getByRole('heading',{name:'Estilos de texto'})).toBeVisible();
@@ -15,11 +15,14 @@ async function enterEditor(page:Page){
 test('início: biblioteca com filtros, favoritos, seleção e grade',async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/',{waitUntil:'domcontentloaded'});
- await expect(page.getByRole('button',{name:'Criar thumbnail demo',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Testar com imagem demo',exact:true})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Gerar com IA',exact:true})).toBeDisabled();
  await openExplorer(page);
  await page.evaluate(()=>document.fonts.ready);
  await page.screenshot({path:info.outputPath('home-initial.png')});
+ // O leque abre no estilo em uso (Interação entre personagens), o primeiro de 3.
+ await expect(page.locator('.counter')).toHaveText('1 de 3');
+ await page.locator('#reference-section').getByRole('button',{name:'Próxima referência',exact:true}).click();
  await page.getByRole('button',{name:'Favoritar Objeto em destaque',exact:true}).click();
  await page.getByRole('button',{name:/^Favoritas/}).click();
  await expect(page.locator('.counter')).toHaveText('1 de 1');
@@ -27,8 +30,8 @@ test('início: biblioteca com filtros, favoritos, seleção e grade',async({page
  await expect(page.getByRole('heading',{name:'Nenhuma referência encontrada.'})).toBeVisible();
  await page.getByRole('button',{name:'Limpar filtros',exact:true}).click();
  await page.getByRole('button',{name:/^Tudo/}).click();
- await page.getByRole('button',{name:'Próxima referência',exact:true}).click();
- await page.getByRole('button',{name:/^Usar estilo: Interação entre personagens/}).click();
+ await page.locator('#reference-section').getByRole('button',{name:'Próxima referência',exact:true}).click();
+ await page.getByRole('button',{name:'Usar estilo: Uma história, dois olhares',exact:true}).click();
  await expect(page.locator('.chosen-reference')).toContainText('Uma história, dois olhares');
  await page.getByRole('button',{name:'Grade',exact:true}).click();
  await page.locator('.ref-card').filter({hasText:'Objeto em destaque'}).getByRole('button',{name:/^Usar estilo/}).click();
@@ -74,7 +77,7 @@ test('edição: estilos, fontes, logo, histórico e exportação PNG fiel ao can
  const canvasData=await page.locator('.canvas-panel canvas').evaluate((c:HTMLCanvasElement)=>c.toDataURL('image/png').split(',')[1]);
  expect(bytes.equals(Buffer.from(canvasData,'base64'))).toBeTruthy();
  await page.reload();
- await page.getByRole('link',{name:'Projetos',exact:true}).click();
+ await goNav(page,'Projetos');
  await page.locator('.project-open').first().click();
  await page.getByLabel('Selecionar camada').selectOption({index:1});
  await expect(page.getByLabel('Texto da thumbnail')).toHaveValue('MINHA THUMB\nDE TESTE');
@@ -114,13 +117,14 @@ test('movimento reduzido e teclado preservam a jornada',async({page})=>{
  await page.goto('/',{waitUntil:'domcontentloaded'});
  await page.keyboard.press('Tab');
  await expect(page.getByRole('link',{name:'Pular para o conteúdo'})).toBeFocused();
+ await openExplorer(page);
  await page.getByRole('button',{name:'Grade',exact:true}).click();
  await expect(page.locator('.ref-card').first()).toHaveCSS('transform','none');
  await page.getByRole('textbox',{name:/Conte o que acontece no vídeo/}).fill('Uma aventura pelo mundo');
- await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();
+ await page.getByRole('button',{name:'Testar com imagem demo',exact:true}).click();
  await expect(page.getByRole('dialog')).toBeVisible();
  await page.keyboard.press('Escape');
  await expect(page.getByRole('dialog')).toHaveCount(0);
- await expect(page.getByRole('button',{name:'Criar thumbnail demo',exact:true})).toBeFocused();
+ await expect(page.getByRole('button',{name:'Testar com imagem demo',exact:true})).toBeFocused();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });

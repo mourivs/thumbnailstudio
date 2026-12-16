@@ -1,5 +1,5 @@
 import {openExplorer,openOptions} from '../design/auditoria-integral/qa-final-helpers';
-﻿import {test,expect} from '../design/auditoria-integral/qa-final-network';
+﻿import {test,expect,goNav} from '../design/auditoria-integral/qa-final-network';
 import fs from 'node:fs/promises';
 
 test('geração real bloqueada sem credenciais e limites; demo continua acessível',async({page})=>{
@@ -11,10 +11,12 @@ test('geração real bloqueada sem credenciais e limites; demo continua acessív
  await expect(page.getByRole('dialog')).toContainText('Geração indisponível neste momento');
  await expect(page.getByRole('button',{name:'Gerar uma imagem',exact:true})).toBeDisabled();
  await page.getByRole('button',{name:'Voltar',exact:true}).click();
- await expect(page.getByRole('button',{name:'Criar thumbnail demo',exact:true})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'Testar com imagem demo',exact:true})).toBeEnabled();
 });
 
-for(const textMode of ['without-text','with-text']) test('contrato de interface: '+textMode+' é retomado após reload sem segundo POST',async({page},info)=>{
+// A tela inicial não oferece mais a opção "Com texto" (a janela é compacta e só mostra o resumo).
+// O caso with-text volta quando essa escolha voltar à interface.
+for(const textMode of ['without-text'] as const) test('contrato de interface: '+textMode+' é retomado após reload sem segundo POST',async({page},info)=>{
  let posts=0,reads=0,deleted=false;let requestId='';
  const image=await fs.readFile('public/assets/burger-demo.png');
  const job=()=>({id:requestId,status:reads>=2?'succeeded':'running',model:'test-provider-contract',provider:'test',startedAt:new Date().toISOString(),elapsedMs:2500,reservedUsd:2,hasResult:reads>=2,recipeVersion:'thumbnail-v1'});
@@ -31,13 +33,12 @@ for(const textMode of ['without-text','with-text']) test('contrato de interface:
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Japão: descobri um hambúrguer preto.');
  await page.getByRole('button',{name:'Gerar com IA',exact:true}).click();
  await page.getByRole('checkbox').check();
- if(textMode==='with-text'){await page.getByRole('radio',{name:'Com texto',exact:true}).check();await expect(page.getByRole('button',{name:'Gerar uma imagem',exact:true})).toBeDisabled();await page.getByLabel('O que deve estar escrito?').fill('É UM HAMBÚRGUER?');}
+ await expect(page.locator('.generation-recap')).toContainText('Sem texto');
  await page.getByRole('button',{name:'Gerar uma imagem',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('Aguardando o fornecedor');
  await page.reload();await page.getByRole('button',{name:'Retomar geração em andamento'}).click();
  await expect(page.getByRole('dialog')).toContainText('Pedido existente');
- await expect(page.getByRole('radio',{name:textMode==='with-text'?'Com texto':'Sem texto',exact:true})).toBeChecked();
- if(textMode==='with-text')await expect(page.getByLabel('O que deve estar escrito?')).toHaveValue('É UM HAMBÚRGUER?');
+ await expect(page.locator('.generation-recap')).toContainText('Sem texto');
  await page.getByRole('button',{name:'Retomar pedido',exact:true}).click();
  await expect(page.locator('.editor-demo-note')).toContainText(textMode==='with-text'?'Texto da IA incorporado':'Imagem gerada por IA');
  await expect(page.getByRole('button',{name:'Adicionar texto',exact:true})).toBeVisible();
@@ -47,7 +48,7 @@ for(const textMode of ['without-text','with-text']) test('contrato de interface:
  await page.getByRole('button',{name:'Aplicar estilo Papel recortado',exact:true}).click();
  await expect(page.getByRole('status').filter({hasText:'Salvo neste navegador'})).toBeVisible();
  await page.screenshot({path:info.outputPath('api-contract-editor.png'),scale:'css'});
- await page.getByRole('link',{name:'Projetos',exact:true}).click();
+ await goNav(page,'Projetos');
  await page.getByRole('button',{name:/^Excluir Japão/}).click();
  await page.getByRole('button',{name:'Excluir projeto',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Sua próxima ideia começa aqui.'})).toBeVisible();
@@ -56,11 +57,12 @@ for(const textMode of ['without-text','with-text']) test('contrato de interface:
 
 test('estilos, carrossel circular, gesto no canvas e caracteres acentuados',async({page},info)=>{
  await page.goto('/',{waitUntil:'domcontentloaded'});
- for(let i=0;i<3;i++)await page.getByRole('button',{name:'Próxima referência',exact:true}).click();
- await page.getByRole('button',{name:/^Usar estilo: Aventura imersiva/}).click();
- await expect(page.locator('.chosen-reference')).toContainText('Aventura imersiva');
+ const explorer=await openExplorer(page);
+ await explorer.getByRole('button',{name:'Grade',exact:true}).click();
+ await page.getByRole('button',{name:'Usar estilo: Uma história, dois olhares',exact:true}).click();
+ await expect(page.locator('.chosen-reference')).toContainText('Uma história, dois olhares');
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Aventura de bicicleta pela montanha.');
- await page.getByRole('button',{name:'Criar thumbnail demo',exact:true}).click();
+ await page.getByRole('button',{name:'Testar com imagem demo',exact:true}).click();
  await page.getByRole('button',{name:'Abrir editor demonstrativo',exact:true}).click();
  await page.getByLabel('Texto da thumbnail').fill('AÇÃO & EMOÇÃO');
  for(const name of ['Papel recortado','Arcade','Metal','Adesivo','Manchete','Marcador','Impacto','3D sólido']){

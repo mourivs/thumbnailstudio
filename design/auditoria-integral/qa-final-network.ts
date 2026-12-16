@@ -1,6 +1,6 @@
-import {test as base,expect,type BrowserContext,type TestInfo} from '@playwright/test';
+import {test as base,expect,type BrowserContext,type TestInfo,type Page} from '@playwright/test';
 export {expect};
-export type {Page} from '@playwright/test';
+export type {Page};
 export const origin='http://127.0.0.1:5186';
 export const offlineConfig={token:'qa-final-token',models:[],busy:false,budgetUsd:0,reservedUsd:0,requestsUsed:0,maxRequests:0};
 export async function guardContext(context:BrowserContext){
@@ -19,10 +19,15 @@ export async function guardContext(context:BrowserContext){
   if(request.method()!=='GET'){violations.push(request.method()+':'+u.pathname);return route.abort('blockedbyclient')}
   return route.continue();
  });
- await context.routeWebSocket('**/*',ws=>{violations.push('websocket:'+new URL(ws.url()).origin);ws.close()});
+ await context.routeWebSocket('**/*',ws=>{const u=new URL(ws.url());
+  // Canal interno de recarga do Vite 8 (mesma origem da suíte, "/?token="): não é rede externa nem API; só é fechado.
+  if(u.origin==='ws://127.0.0.1:5186'&&u.pathname==='/'&&u.searchParams.has('token')){ws.close();return}
+  violations.push('websocket:'+u.origin);ws.close()});
  return violations;
 }
 async function finish(violations:string[],info:TestInfo){await info.attach('qa-network',{body:JSON.stringify({violations},null,2),contentType:'application/json'});expect(violations,'Rede externa e API sem mock devem permanecer zeradas').toEqual([])}
 export const test=base.extend<{qaNetwork:void}>({qaNetwork:[async({context},use,info)=>{const violations=await guardContext(context);await use();await finish(violations,info)},{auto:true}]});
 // Para os arquivos reservados, imports preservados: hooks no wrapper de cada arquivo.
 export function installHooks(){let violations:string[]=[];base.beforeEach(async({context})=>{violations=await guardContext(context)});base.afterEach(async({},info)=>finish(violations,info))}
+/** Navega pelo menu principal; no celular os links ficam atrás do botão ☰. */
+export async function goNav(page:Page,name:string){const toggle=page.locator('[data-mobile-nav-toggle]');if(await toggle.isVisible()){if(await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();await page.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name,exact:true}).last().click();return}await page.getByRole('link',{name,exact:true}).first().click()}

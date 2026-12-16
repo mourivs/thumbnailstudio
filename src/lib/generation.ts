@@ -1,6 +1,6 @@
 import {clone,createProject,type Attachment,type GenerationQuality,type GenerationText,type Project,type Reference} from './model';
 import {listProjects,saveProject} from './storage';
-import {supabase} from './account';
+import {getSupabase,hasAccountSession} from './account';
 export interface ModelOption {id:string;label:string;model:string;reserveUsd:number;configured:boolean;available:boolean}
 export interface GenerationConfig {token:string;accountCredits?:boolean;budgetUsd:number;reservedUsd:number;requestsUsed:number;maxRequests:number|null;accounting?:{reservedUsd:number;estimatedUsd:number;confirmedUsd:number|null;availableUsd:number;committedUsd:number};busy:boolean;models:ModelOption[]}
 export interface GenerationJob {id:string;status:'running'|'succeeded'|'failed'|'unknown';model:string;provider:string;startedAt:string;elapsedMs:number;reservedUsd:number;error?:string;hasResult:boolean;recipeVersion:string}
@@ -8,12 +8,12 @@ const pendingKey='ts-pending-generation';
 export const pendingGeneration=()=>{try{return localStorage.getItem(pendingKey)}catch{return null}};
 export async function config():Promise<GenerationConfig>{
  const response=await fetch('/api/generation/config',{cache:'no-store'});
- if(!response.ok)throw new Error('O servidor de geração está indisponível. Inicie o projeto com npm run dev.');
+ if(!response.ok)throw new Error('O gerador de imagens não respondeu agora. Nada foi enviado nem cobrado.');
  try{return await response.json()}catch{throw new Error('A conexão de geração não está disponível nesta prévia.');}
 }
 // Com créditos de conta ativos no servidor, o token da sessão acompanha o pedido; sem sessão, nada é enviado.
 const sessionHeaders=async():Promise<Record<string,string>>=>{
- try{const session=(await supabase?.auth.getSession())?.data.session;return session?{Authorization:'Bearer '+session.access_token}:{}}catch{return {}}
+ try{if(!hasAccountSession())return {};const supabase=await getSupabase();const session=(await supabase?.auth.getSession())?.data.session;return session?{Authorization:'Bearer '+session.access_token}:{}}catch{return {}}
 };
 async function api<T>(url:string,token:string,options:RequestInit={}):Promise<T>{
  const response=await fetch(url,{...options,headers:{'Content-Type':'application/json','X-Studio-Token':token,...await sessionHeaders(),...options.headers},cache:'no-store'});
