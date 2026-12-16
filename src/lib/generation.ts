@@ -8,7 +8,7 @@ const pendingKey='ts-pending-generation';
 export const pendingGeneration=()=>{try{return localStorage.getItem(pendingKey)}catch{return null}};
 export async function config():Promise<GenerationConfig>{
  const response=await fetch('/api/generation/config',{cache:'no-store'});
- if(!response.ok)throw new Error('O servidor de geração está indisponível. Inicie o projeto com npm run dev.');
+ if(!response.ok)throw new Error('O gerador de imagens não respondeu agora. Nada foi enviado nem cobrado.');
  try{return await response.json()}catch{throw new Error('A conexão de geração não está disponível nesta prévia.');}
 }
 // Com créditos de conta ativos no servidor, o token da sessão acompanha o pedido; sem sessão, nada é enviado.

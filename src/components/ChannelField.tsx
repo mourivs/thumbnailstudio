@@ -6,18 +6,20 @@ import {parseChannelLines} from '../lib/channel';
 // e mostra a foto de cada @ reconhecido. A foto vem do servidor local (que consulta só o @ no YouTube).
 type Suggestion={handle:string;name:string;country?:string;subscribers?:number;themes?:string[]};
 const avatarCache=new Map<string,string|null>();
+const missingHandles=new Set<string>();
 const compact=(n?:number)=>!n?'':new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1}).format(n)+' inscritos';
 
-export function ChannelAvatar({handle,token,size=28}:{handle:string;token:string;size?:number}){
+export function ChannelAvatar({handle,token,size=28,onMissing}:{handle:string;token:string;size?:number;onMissing?:(missing:boolean)=>void}){
  const key=handle.replace(/^@/,'').toLowerCase();
  const [src,setSrc]=useState<string|null|undefined>(()=>avatarCache.get(key));
+ const onMissingRef=useRef(onMissing);onMissingRef.current=onMissing;
  useEffect(()=>{
   if(!token||!key)return;
-  if(avatarCache.has(key)){setSrc(avatarCache.get(key));return}
+  if(avatarCache.has(key)){setSrc(avatarCache.get(key));onMissingRef.current?.(missingHandles.has(key));return}
   const controller=new AbortController();setSrc(undefined);
   void fetch('/api/generation/channels/avatar/'+encodeURIComponent(key),{headers:{'X-Studio-Token':token},signal:controller.signal})
-   .then(r=>{if(!r.ok)throw Error();return r.blob()})
-   .then(b=>{const url=URL.createObjectURL(b);avatarCache.set(key,url);setSrc(url)})
+   .then(async r=>{if(r.status===404&&(await r.json().catch(()=>({}))).missing){missingHandles.add(key);onMissingRef.current?.(true)}if(!r.ok)throw Error();return r.blob()})
+   .then(b=>{const url=URL.createObjectURL(b);avatarCache.set(key,url);setSrc(url);onMissingRef.current?.(false)})
    .catch(()=>{if(!controller.signal.aborted){avatarCache.set(key,null);setSrc(null)}});
   return()=>controller.abort();
  },[key,token]);
@@ -30,7 +32,7 @@ export function ChannelField({value,onChange,token,disabled,describedBy}:{value:
  const id=useId(),listId=id+'-list';
  const ref=useRef<HTMLTextAreaElement>(null);
  const [caret,setCaret]=useState(0),[focused,setFocused]=useState(false),[items,setItems]=useState<Suggestion[]>([]),[active,setActive]=useState(0),[dismissed,setDismissed]=useState('');
- const [names,setNames]=useState<Record<string,string>>({});
+ const [names,setNames]=useState<Record<string,string>>({}),[missing,setMissing]=useState<Record<string,boolean>>({});
  const [settled,setSettled]=useState(value);
  // Linha onde está o cursor: é ela que alimenta as sugestões.
  const start=value.lastIndexOf('\n',Math.max(0,caret-1))+1,endRaw=value.indexOf('\n',caret),end=endRaw<0?value.length:endRaw;
@@ -94,9 +96,9 @@ export function ChannelField({value,onChange,token,disabled,describedBy}:{value:
     </li>)}<li className="ch-suggest-hint" aria-hidden="true">↑↓ para escolher · Enter para completar</li></ul>}
    </span>
   </label>
-  {lines.length>0&&<ul className="ch-cards" aria-label="Canais reconhecidos">{lines.map((l,n)=>{const handle=l.source?.startsWith('@')?l.source.slice(1):'';return <li key={n+l.input} className={l.error?'bad':'ok'}>
-   {l.error?<span className="ch-avatar ch-avatar-fallback bad" aria-hidden="true"><AlertCircle size={15}/></span>:handle&&stable.has(l.input)?<ChannelAvatar handle={handle} token={token} size={36}/>:handle?<span className="ch-avatar ch-avatar-fallback is-loading" style={{width:36,height:36,fontSize:15}} aria-hidden="true">{handle.slice(0,1).toUpperCase()}</span>:<span className="ch-avatar ch-avatar-fallback" aria-hidden="true"><Check size={15}/></span>}
-   <span className="ch-card-text"><strong>{handle?names[handle.toLowerCase()]||'@'+handle:l.input}</strong><small>{l.error?'Use só o @, sem espaços':handle?(names[handle.toLowerCase()]?'@'+handle:'canal do YouTube'):'link do YouTube'}</small></span>
+  {lines.length>0&&<ul className="ch-cards" aria-label="Canais reconhecidos">{lines.map((l,n)=>{const handle=l.source?.startsWith('@')?l.source.slice(1):'';const gone=Boolean(handle&&missing[handle.toLowerCase()]);return <li key={n+l.input} className={l.error||gone?'bad':'ok'}>
+   {l.error||gone?<span className="ch-avatar ch-avatar-fallback bad" style={gone?{width:36,height:36}:undefined} aria-hidden="true"><AlertCircle size={15}/></span>:handle&&stable.has(l.input)?<ChannelAvatar handle={handle} token={token} size={36} onMissing={m=>setMissing(v=>v[handle.toLowerCase()]===m?v:{...v,[handle.toLowerCase()]:m})}/>:handle?<span className="ch-avatar ch-avatar-fallback is-loading" style={{width:36,height:36,fontSize:15}} aria-hidden="true">{handle.slice(0,1).toUpperCase()}</span>:<span className="ch-avatar ch-avatar-fallback" aria-hidden="true"><Check size={15}/></span>}
+   <span className="ch-card-text"><strong>{handle?names[handle.toLowerCase()]||'@'+handle:l.input}</strong><small>{l.error?'Use só o @, sem espaços':gone?'Não existe no YouTube · confira o @':handle?(names[handle.toLowerCase()]?'@'+handle:'canal do YouTube'):'link do YouTube'}</small></span>
    <button type="button" className="ch-card-remove" aria-label={'Tirar '+l.input+' da lista'} disabled={disabled} onClick={()=>removeLine(n)}><X size={13} aria-hidden="true"/></button>
   </li>})}</ul>}
  </div>;

@@ -27,3 +27,10 @@ test('foto do canal: baixa o og:image permitido, guarda em cache e recusa o rest
  const evil=createChannelAvatars({fetcher:async url=>String(url).includes('youtube.com')?page('https://evil.example/x.png'):png()});
  assert.equal(await evil.get('qualquer'),null,'host fora da lista não é baixado');
 });
+
+test('foto do canal: @ que não existe no YouTube vira "missing", não erro genérico',async()=>{
+ const avatars=createChannelAvatars({fetcher:async()=>new Response('not found',{status:404})});
+ assert.equal((await avatars.get('@nao_existe'))?.missing,true);
+ const offline=createChannelAvatars({fetcher:async()=>{throw new Error('offline')}});
+ assert.equal(await offline.get('@qualquer'),null,'falha de rede não afirma que o canal não existe');
+});

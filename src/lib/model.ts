@@ -5,6 +5,8 @@ export interface TextLayer {
   font: string; color: string; accent: string; outline: number; depth: number;
   shadow: number; spacing: number; align: 'left' | 'center' | 'right'; preset: PresetId;
   rotation?: number; opacity?: number; glow?: number;
+  /** Texto 3D real: inclinação em graus nos eixos X/Y, extrusão em px e espelhamento. */
+  tiltX?: number; tiltY?: number; extrude?: number; flipX?: boolean; flipY?: boolean;
 }
 export type ShapeKind = 'arrow' | 'circle' | 'rect' | 'burst' | 'star' | 'underline';
 export interface ShapeLayer {

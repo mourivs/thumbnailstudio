@@ -80,7 +80,58 @@ export function rotated(ctx:CanvasRenderingContext2D,cx:number,cy:number,degrees
  if(!degrees){draw();return}
  ctx.save();ctx.translate(cx,cy);ctx.rotate(degrees*Math.PI/180);ctx.translate(-cx,-cy);draw();ctx.restore();
 }
+export const is3D=(l:TextLayer)=>Boolean(l.tiltX||l.tiltY||l.extrude||l.flipX||l.flipY);
+const PERSPECTIVE=900;
+// Desenha um triângulo da imagem de origem no triângulo de destino (mapeamento afim).
+function triangle(ctx:CanvasRenderingContext2D,img:CanvasImageSource,s:number[],d:number[]){
+ const [x0,y0,x1,y1,x2,y2]=s,[u0,v0,u1,v1,u2,v2]=d;
+ const den=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(!den)return;
+ const a=((u1-u0)*(y2-y0)-(u2-u0)*(y1-y0))/den,b=((v1-v0)*(y2-y0)-(v2-v0)*(y1-y0))/den;
+ const c=((u2-u0)*(x1-x0)-(u1-u0)*(x2-x0))/den,dd=((v2-v0)*(x1-x0)-(v1-v0)*(x2-x0))/den;
+ // aumenta um pouco o triângulo de destino para não aparecer costura entre os pedaços
+ const cx=(u0+u1+u2)/3,cy=(v0+v1+v2)/3,grow=(x:number,y:number)=>{const dx=x-cx,dy=y-cy,len=Math.hypot(dx,dy)||1;return [x+dx/len*.6,y+dy/len*.6]};
+ const [p0,q0]=grow(u0,v0),[p1,q1]=grow(u1,v1),[p2,q2]=grow(u2,v2);
+ ctx.save();ctx.beginPath();ctx.moveTo(p0,q0);ctx.lineTo(p1,q1);ctx.lineTo(p2,q2);ctx.closePath();ctx.clip();
+ ctx.transform(a,b,c,dd,u0-a*x0-c*y0,v0-b*x0-dd*y0);ctx.drawImage(img,0,0);ctx.restore();
+}
+/** Texto 3D de verdade: o texto vira um plano no espaço, inclinado com perspectiva e extrudado em profundidade. */
+function drawText3D(ctx:CanvasRenderingContext2D,l:TextLayer,pixelScale:number){
+ const b=textBounds(ctx,l),pad=Math.ceil(40+(l.shadow??0)+(l.glow??0)*2+l.outline),k=Math.min(3,Math.max(1,pixelScale));
+ const w=Math.ceil(b.width+pad*2),h=Math.ceil(b.height+pad*2);
+ const make=(paint:(c:CanvasRenderingContext2D)=>void)=>{const cv=document.createElement('canvas');cv.width=Math.ceil(w*k);cv.height=Math.ceil(h*k);const c=cv.getContext('2d')!;c.scale(k,k);c.translate(pad-b.x,pad-b.y);paint(c);return cv};
+ const flat={...l,depth:0} as TextLayer;
+ const face=make(c=>drawTextBody(c,flat,k));
+ const side=l.extrude?make(c=>{prepare(c,l);c.fillStyle=l.accent;c.strokeStyle=l.accent;c.lineWidth=l.outline;const lines=linesOf(c,l);lines.forEach((line,i)=>{const m=Math.min(c.measureText(line).width,l.width);const x=l.x+(l.align==='center'?(l.width-m)/2:l.align==='right'?l.width-m:0),y=l.y+i*l.size*1.16;if(l.outline)c.strokeText(line,x,y,l.width);c.fillText(line,x,y,l.width)})}):null;
+ const ax=(l.tiltX??0)*Math.PI/180,ay=(l.tiltY??0)*Math.PI/180,sx=l.flipX?-1:1,sy=l.flipY?-1:1;
+ const cx=b.x+b.width/2,cy=b.y+b.height/2;
+ const project=(u:number,v:number,z:number)=>{ // u,v em px do canvas auxiliar
+  let x=(u/k-pad+b.x-cx)*sx,y=(v/k-pad+b.y-cy)*sy,zz=z;
+  const y1=y*Math.cos(ax)-zz*Math.sin(ax),z1=y*Math.sin(ax)+zz*Math.cos(ax);y=y1;zz=z1;
+  const x2=x*Math.cos(ay)+zz*Math.sin(ay),z2=-x*Math.sin(ay)+zz*Math.cos(ay);x=x2;zz=z2;
+  const f=PERSPECTIVE/(PERSPECTIVE+zz);return [cx+x*f,cy+y*f];
+ };
+ const COLS=14,ROWS=8;
+ const plane=(img:HTMLCanvasElement,z:number)=>{
+  const W=img.width,H=img.height;
+  for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){
+   const u0=W*i/COLS,u1=W*(i+1)/COLS,v0=H*j/ROWS,v1=H*(j+1)/ROWS;
+   const [a0,b0]=project(u0,v0,z),[a1,b1]=project(u1,v0,z),[a2,b2]=project(u1,v1,z),[a3,b3]=project(u0,v1,z);
+   triangle(ctx,img,[u0,v0,u1,v0,u1,v1],[a0,b0,a1,b1,a2,b2]);
+   triangle(ctx,img,[u0,v0,u1,v1,u0,v1],[a0,b0,a2,b2,a3,b3]);
+  }
+ };
+ ctx.save();ctx.globalAlpha=l.opacity??1;
+ rotated(ctx,cx,cy,l.rotation??0,()=>{
+  if(side&&l.extrude){
+   const steps=Math.min(14,Math.max(3,Math.round(l.extrude/3)));
+   for(let s=steps;s>=1;s--){ctx.save();ctx.filter=`brightness(${0.45+0.4*(1-s/steps)})`;plane(side,l.extrude*s/steps);ctx.restore();}
+  }
+  plane(face,0);
+ });
+ ctx.restore();
+}
 function drawText(ctx:CanvasRenderingContext2D,l:TextLayer,pixelScale=1){
+ if(is3D(l)&&typeof document!=='undefined'){drawText3D(ctx,l,pixelScale);return}
  const b=textBounds(ctx,l);
  ctx.save();ctx.globalAlpha=l.opacity??1;
  rotated(ctx,b.x+b.width/2,b.y+b.height/2,l.rotation??0,()=>drawTextBody(ctx,l,pixelScale));

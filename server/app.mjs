@@ -142,6 +142,7 @@ export async function createApp({env=process.env,directory=path.join(ROOT,'.loca
    if(req.method==='GET'&&avatarMatch){
     let handle;try{handle=decodeURIComponent(avatarMatch[1])}catch{return json(res,400,{error:'@ inválido.'})}
     const avatar=await avatars.get(handle);
+    if(avatar?.missing)return json(res,404,{missing:true,error:'Esse @ não existe no YouTube.'});
     if(!avatar)return json(res,404,{error:'Foto do canal indisponível.'});
     res.writeHead(200,{'Content-Type':avatar.type,'Cache-Control':'private, max-age=86400','X-Content-Type-Options':'nosniff'});return res.end(avatar.bytes);
    }

@@ -1,0 +1,51 @@
+/* Controles do estúdio: sliders, grupos de ajuste e caixas de seleção no visual da marca. */
+
+/* Slider global (vale para todos os range do site) */
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:22px;padding:0;margin:0;cursor:pointer;accent-color:var(--coral)}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:linear-gradient(90deg,var(--coral) 0 var(--p,50%),#ffffff1a var(--p,50%) 100%)}
+input[type=range]::-moz-range-track{height:6px;border-radius:999px;background:#ffffff1a}
+input[type=range]::-moz-range-progress{height:6px;border-radius:999px;background:var(--coral)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#fff6f2;border:3px solid var(--coral);box-shadow:0 2px 10px #ed988866;transition:transform 140ms var(--ease-out,ease)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff6f2;border:3px solid var(--coral);box-shadow:0 2px 10px #ed988866}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2);box-shadow:0 0 0 6px #ed988830}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px #ed988855}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px #ed988855}
+
+/* Slider com rótulo e pílula de valor */
+.ts-slider{display:grid!important;gap:6px;margin:0!important;padding:8px 0}
+.ts-slider-head{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--warm)}
+.ts-slider-label{font-size:13px;color:#d6d9de}
+.ts-slider-value{margin-left:auto;min-width:46px;text-align:center;font:600 11px/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:var(--warm);background:#ffffff0d;border:1px solid #ffffff14;border-radius:999px;padding:5px 8px;width:auto!important}
+.ts-slider input[type=range]{width:100%!important;margin:0!important;flex:none}
+
+/* Seções do painel */
+.ts-group{border:1px solid #ffffff12;background:linear-gradient(180deg,#ffffff07,#ffffff02);border-radius:16px;padding:12px 14px 6px;margin-top:12px}
+.ts-group-title{margin:0 0 2px;font:600 10px/1 "Space Grotesk",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--coral)}
+.ts-colors{display:flex;align-items:center;gap:8px;padding:8px 0 10px}
+.ts-colors>.ts-slider-label{margin-right:auto}
+.ts-swatch{display:inline-flex!important;align-items:center;gap:7px;margin:0!important;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid #ffffff17;background:#ffffff08;font-size:12px!important;cursor:pointer}
+.ts-swatch:hover{border-color:#ed988877}
+.ts-swatch input[type=color]{width:24px!important;height:24px!important;padding:0;border:0;border-radius:50%;overflow:hidden;background:none;cursor:pointer;margin:0!important}
+.ts-swatch input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.ts-swatch input[type=color]::-webkit-color-swatch{border:2px solid #ffffff33;border-radius:50%}
+.ts-swatch input[type=color]::-moz-color-swatch{border:2px solid #ffffff33;border-radius:50%}
+.ts-select{display:grid!important;gap:6px;font-size:13px!important}
+.ts-select select{width:100%!important;margin:0!important;border-radius:12px;padding:10px 12px!important;font-size:13px!important}
+
+/* Caixas de seleção do site */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:18px;height:18px;margin:0;border-radius:6px;border:1.5px solid #ffffff40;background:#ffffff08;display:inline-grid;place-content:center;cursor:pointer;transition:background 140ms,border-color 140ms,box-shadow 140ms;vertical-align:-3px}
+input[type=checkbox]::before{content:"";width:10px;height:10px;clip-path:polygon(14% 52%,0 66%,38% 100%,100% 24%,86% 10%,38% 72%);background:#211614;transform:scale(0);transition:transform 140ms var(--ease-out,ease)}
+input[type=checkbox]:checked{background:var(--coral);border-color:var(--coral)}
+input[type=checkbox]:checked::before{transform:scale(1)}
+input[type=checkbox]:hover{border-color:#ed9888aa}
+input[type=checkbox]:focus-visible{outline:none;box-shadow:0 0 0 3px #ed988855}
+input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
+
+@media (prefers-reduced-motion:reduce){input[type=range]::-webkit-slider-thumb,input[type=checkbox],input[type=checkbox]::before{transition:none}}
+.ts-3d-presets,.ts-3d-flip{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0}
+.ts-3d-presets .chip,.ts-3d-flip .chip{font-size:12px;padding:6px 11px;min-height:0}
+.ts-3d-flip .chip[aria-pressed=true]{background:var(--coral);color:#211614;border-color:var(--coral)}
+/* o range nunca herda a caixa dos inputs de texto */
+.text-controls input[type=range],.ts-slider input[type=range]{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
