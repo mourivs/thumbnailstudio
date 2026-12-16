@@ -24,8 +24,8 @@ test('referências dos canais permitem estudar e selecionar sem gerar',async({pa
  await page.getByRole('textbox',{name:'Conte o que acontece no vídeo'}).fill('Uma conversa em estúdio');
  await page.getByRole('button',{name:'Gerar com IA',exact:true}).click();
  const dialog=page.getByRole('dialog');
- await dialog.locator('summary').filter({hasText:'Estudo de acabamento'}).click();
- await expect(dialog.getByText('Análise visual · geração não validada')).toBeVisible();
+ // A janela compacta da tela inicial resume a inspiração escolhida; o estudo completo fica na prévia (verificado acima).
+ await expect(dialog.locator('.generation-recap')).toContainText('Referência 0');
  expect(paidRequests).toBe(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });

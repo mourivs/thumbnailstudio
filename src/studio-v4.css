@@ -144,3 +144,22 @@
 /* Confirmação de geração: caixa de dispensar */
 .generation-skip{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:13px;color:var(--muted);cursor:pointer}
 .generation-skip input{margin-top:3px}
+/* Detalhes da cena v3: uma frase de verdade, com partes tocáveis */
+.scene-v3{gap:14px}
+.scene-who{display:grid;gap:8px}
+.scene-who-label{font-size:12px;color:var(--muted)}
+.scene-v3 .scene-people{display:flex;flex-wrap:wrap;gap:6px}
+.scene-v3 .scene-count{display:inline-flex;flex-direction:row;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;font-size:13px;border:1px solid #ffffff1f;background:#ffffff05}
+.scene-v3 .scene-count>span{font-size:14px;font-weight:600}
+.scene-v3 .scene-count.active{border-color:var(--coral);background:#ed98881c;color:#f6c2b5}
+.scene-sentence{font:500 clamp(19px,2vw,23px)/1.85 "Cormorant Garamond",serif;color:var(--warm);margin:0}
+.scene-sentence-more{font-size:clamp(16px,1.6vw,19px);color:#d6cfc6}
+.scene-token{display:inline;padding:1px 8px;margin:0 1px;border-radius:8px;font:600 .82em/1.4 "Space Grotesk",sans-serif;color:#f6b4a5;background:#ed988814;border:1px dashed #ed988877;cursor:pointer;transition:background .16s,border-color .16s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.scene-token:hover{background:#ed988826}
+.scene-token.filled{border-style:solid;background:#ed988826;color:#ffd9cf}
+.scene-token.open{border-style:solid;border-color:var(--coral);background:var(--coral);color:#211614}
+.scene-token:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.scene-more{justify-self:start}
+@media(prefers-reduced-motion:reduce){.scene-token{transition:none}}
+.scene-v3 .scene-count svg{color:var(--coral);flex:none}
+.scene-v3 .scene-count:not(.active) svg{opacity:.7}

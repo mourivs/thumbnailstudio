@@ -3,6 +3,7 @@ import {Database,Gauge,LogIn,LogOut,Monitor,Moon,Palette,Sun,User,Lock,Keyboard,
 import {tierLabel,useAccount} from '../lib/account';
 import {useSettings,type Theme} from '../lib/settings';
 import {tabKeys,radioKeys} from './ui/Tabs';
+import {DataRights} from './DataRights';
 
 const tabs=[
  {id:'look',label:'Aparência',icon:Palette},
@@ -72,6 +73,7 @@ export default function Settings(){
       <li><Lock size={15}/>Fotos e materiais só vão para a IA depois que você confirma “Gerar com IA”.</li>
       <li><Lock size={15}/>Limpar os dados do site no navegador apaga o que está salvo localmente. Exporte o que quiser guardar.</li>
      </ul>
+     <DataRights signedIn={account.status==='signed-in'}/>
     </>}
     {tab==='keys'&&<>
      <h2>Atalhos de teclado</h2>

@@ -13,3 +13,7 @@ playwright-report/
 .playwright-mcp/
 
 public/vendor/mediapipe/wasm/
+
+# Saídas da suíte de QA
+design/auditoria-integral/qa-final-cache/
+design/auditoria-integral/qa-final-results/

@@ -1,5 +1,32 @@
 # Thumbnail Studio
 
+## Prontidão do site · 15/12/2026
+
+- **404 personalizada:** quadro de thumbnail "Sumiu do feed?", endereço pedido, atalhos com ícone para cada seção e `noindex` enquanto aberta. Cobre caminhos e `?view=` desconhecidos. Teste em `tests/not-found.spec.ts`.
+- **SEO no build** (`scripts/seo-plugin.mjs`): com `SITE_URL=https://seu-dominio npm run build`, gera `sitemap.xml` só das páginas públicas, `robots.txt` com `Sitemap:`, `canonical`, `og:url` e `og:image` absolutos. Sem `SITE_URL`, avisa e não inventa domínio. Também copia `index.html` para `404.html`, para hosts estáticos sem reescrita. Testes em `tests/unit/seo.mjs`.
+- **Testes de interface:** `npm test` agora usa a configuração isolada da auditoria (`design/auditoria-integral/qa-final-playwright.config.ts`, porta 5186, sem rede externa), que é a que os specs esperam. O welcome vem marcado como respondido. `npm run test:quick` mantém a configuração antiga.
+- **CI** (`.github/workflows/ci.yml`): tipos, build, API, unidade e conta em cada push e PR.
+- **Toque no celular:** links do rodapé com 44 px de altura. Auditoria em 360, 390, 768, 1024 e 1440 px sem rolagem horizontal em nenhuma rota.
+- **LGPD:** migração `delete_my_account` conferida no Supabase. Apagar o usuário remove perfil e créditos em cascata.
+- **Plano mestre:** [design/plano-mestre-lancamento-v1.md](design/plano-mestre-lancamento-v1.md), com roadmap por fases, funções novas, fluxos, posicionamento, marketing, distribuição, segurança e estabilidade.
+
+## Site v2, welcome e páginas temáticas · 14/12/2026 (tarde)
+
+- **Landing:** hero em tela cheia com thumbnails montadas no próprio canvas (foto de banco do Unsplash + manchete com contorno; `title`/`accent`/`font` em `EdgeBlurMarqueeImage`). "Como funciona" com imagem fixa que muda a cada passo da rolagem e bento de recursos com mini-demonstrações. Anel orbital removido (landing e painel). Ilustrações usam `burger-demo.png` (sintética, sem pessoa real).
+- **Welcome de primeira visita** (`src/components/home/Welcome.tsx`, `src/lib/welcome.ts`): uso, nichos (até 3, nomes do `themeOrder` do catálogo), países e forma de trabalho. Grava nas preferências do acervo, muda saudação e atalhos do briefing. "Refazer perguntas" na Home. Substitui o aviso de boas-vindas antigo.
+- **Home:** trilha de etapas (Descreva · Referência opcional · Gere e edite), passo de referência explicado, dica de envio e aviso de rascunho como toast. Botão demo renomeado para "Testar com imagem demo".
+- **Seletor de modelo:** cada modelo diz para que trabalho serve. Só o Flare foi testado aqui; o resto vem da documentação do fornecedor e está marcado assim.
+- **Páginas próprias:** Planos (medidor de créditos, comparação, regras), Ajuda (busca que ignora acentos, tópicos), Privacidade (`/?view=privacidade`, diagrama do caminho dos dados) e Termos (`/?view=termos`), ambas com índice que acompanha a leitura. `/?view=legal` continua funcionando e redireciona.
+- **Testes:** `playwright.config.ts` marca o welcome como respondido; `tests/welcome.spec.ts` cobre o fluxo.
+
+## Carcaça do site, LGPD e login · 14/12/2026
+
+- **Páginas novas:** landing (`/?view=inicio`), planos (`precos`), ajuda (`ajuda`), entrada com aceite dos termos (`entrar`), privacidade e termos (`legal`, rascunho para revisão jurídica) e 404 para endereços desconhecidos. Rodapé em todas as telas, boas-vindas no primeiro acesso e aviso de créditos acabando.
+- **Direitos do titular (LGPD):** em Ajustes › Dados, baixar meus dados (JSON), apagar dados deste navegador (inclui cópias no servidor) e excluir conta (RPC `delete_my_account`, migração em `supabase/migrations/`). Ações destrutivas exigem digitar EXCLUIR.
+- **Login Google:** só inicia depois do aceite dos termos vigentes (`site.termsVersion`). Projeto Google Cloud `thumbnail-studio-517707`, app em modo de teste; client ID/secret ficam somente no painel do Supabase.
+- **Compartilhamento e PWA:** metatags Open Graph, `og-image.png`, ícones, `manifest.webmanifest`, `robots.txt`. Regerar com `node scripts/build-site-assets.mjs`.
+- **Pendências do proprietário:** dados do controlador e e-mail do encarregado em `src/components/Legal.tsx`; e-mail de suporte e redes em `src/lib/site.ts`; preços em `plans` (`src/lib/site.ts`); domínio para sitemap e URL absoluta da imagem OG. A vitrine da landing espera resultados próprios autorizados: não usar thumbnails de terceiros em página pública.
+
 ## Curadoria da abertura · 28/10/2026
 
 O carrossel inicial combina estilos sugeridos com imagens do acervo local, em rodízio entre canais. São carregadas somente as prévias próximas da posição atual. Na configuração padrão revisada, o navegador exibiu 605 opções, de um acervo de 1.539 registros. A quantidade acompanha as preferências de feed. Sugestões de Japão/China e conteúdo culinário não aprovado são filtrados por metadados/termos; comida depende de aprovação individual `foodArtApproved`. Os exemplos históricos de hambúrguer e aventura com ambientação rejeitada saíram das sugestões; materiais e projetos anteriores foram preservados. Ver `design/auditoria-integral/home-curadoria.md`.

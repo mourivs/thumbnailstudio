@@ -137,6 +137,10 @@ export interface PromptInputProps {
   placeholder?: string;
   className?: string;
   models?: string[];
+  /** Para que tipo de trabalho cada modelo serve melhor, por rótulo. */
+  modelInfo?: Record<string, { best: string; tags?: string[] }>;
+  /** Nota no rodapé da lista de modelos (ex.: origem das descrições). */
+  modelNote?: string;
   efforts?: string[];
   defaultValue?: string;
   value?: string;
@@ -173,6 +177,8 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
       placeholder = "Escreva aqui…",
       className,
       models = ["Padrão"],
+      modelInfo,
+      modelNote,
       efforts = ["Rápida", "Equilibrada", "Máxima"],
       defaultValue = "",
       value: controlledValue,
@@ -207,7 +213,7 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
     const [panelOpen, setPanelOpen] = useState(false);
     const [attachments, setAttachments] = useState<Attachment[]>([]);
     const [activeAttachment, setActiveAttachment] = useState<{ attachment: Attachment; rect: DOMRect } | null>(null);
-    const [hoverStyle, setHoverStyle] = useState({ opacity: 0, transform: "translateY(0px) scale(0.95)", transition: "none" });
+    const [hoverStyle, setHoverStyle] = useState<React.CSSProperties>({ opacity: 0, transform: "translateY(0px) scale(0.95)", transition: "none" });
     const [containerHeight, setContainerHeight] = useState(116);
     const [toolbarHeight, setToolbarHeight] = useState(32);
     const [textareaHeight, setTextareaHeight] = useState(68);
@@ -292,7 +298,8 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
     useEffect(() => {
       if (!panelOpen) return;
       const onOutside = (e: MouseEvent) => {
-        if (internalContainerRef.current && !internalContainerRef.current.contains(e.target as Node)) setPanelOpen(false);
+        // O painel ocupa espaço na página (não cobre o conteúdo); fechar ao clicar fora deslocaria a página sob o cursor.
+        void e;
       };
       const onKey = (e: KeyboardEvent) => { if (e.key === "Escape"&&!document.querySelector('dialog[open]')) {e.preventDefault();setPanelOpen(false);panelButtonRef.current?.focus();} };
       document.addEventListener("mousedown", onOutside);
@@ -585,13 +592,13 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
                     style={{ transformOrigin: "top left" }}
                     onMouseLeave={() => setHoverStyle((prev) => ({ ...prev, opacity: 0, transition: "opacity 0.2s ease-in" }))}
                     className={cn(
-                      "absolute left-3 top-full mt-2 z-50 w-80 max-w-[85vw] rounded-2xl border border-border bg-card p-1 shadow-xl flex flex-col gap-0.5 transition-all duration-300",
+                      "absolute left-3 top-full mt-2 z-50 w-96 max-w-[calc(100vw-2rem)] max-h-[min(70vh,560px)] overflow-y-auto rounded-2xl border border-border bg-card p-1 shadow-xl flex flex-col gap-0.5 transition-all duration-300",
                       isModelSelectOpen ? "opacity-100 scale-100 translate-y-0 pointer-events-auto" : "opacity-0 scale-95 translate-y-3 pointer-events-none"
                     )}
                   >
                     <div className="relative flex flex-col gap-0.5">
                       <div style={hoverStyle} className="absolute left-0 right-0 top-0 h-8 -z-10 rounded-xl bg-accent pointer-events-none" />
-                      {models.map((model, idx) => (
+                      {models.map((model) => { const info = modelInfo?.[model]; return (
                         <button
                           key={model}
                           type="button"
@@ -599,28 +606,39 @@ export const PromptInput = React.forwardRef<HTMLDivElement, PromptInputProps>(
                           tabIndex={model === selectedModel?0:-1}
                           aria-selected={model === selectedModel}
                           onMouseDown={(e) => e.preventDefault()}
-                          onMouseEnter={() => setHoverStyle((prev) => ({
+                          onMouseEnter={(e) => { const el = e.currentTarget; setHoverStyle((prev) => ({
                             opacity: 1,
-                            transform: `translateY(${idx * 34}px) scale(1)`,
-                            transition: prev.opacity === 0 ? "opacity 0.15s ease-out" : "transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.15s ease",
-                          }))}
+                            height: el.offsetHeight,
+                            transform: `translateY(${el.offsetTop}px) scale(1)`,
+                            transition: prev.opacity === 0 ? "opacity 0.15s ease-out" : "transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), height 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.15s ease",
+                          })); }}
                           onClick={(e) => { e.stopPropagation(); setModel(model); setIsModelSelectOpen(false);modelButtonRef.current?.focus(); }}
                           className={cn(
-                            "relative flex h-8 w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium outline-none active:scale-[0.98] cursor-pointer",
+                            "relative flex w-full gap-2 rounded-xl px-2.5 text-left text-xs font-medium outline-none active:scale-[0.98] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--coral)]",
+                            info ? "items-start py-2.5" : "h-8 items-center py-1.5",
                             model === selectedModel ? "text-foreground" : "text-foreground/75"
                           )}
                         >
-                          <Cpu size={14} aria-hidden="true" className="opacity-70" />
-                          <span className="truncate">{model}</span>
+                          <Cpu size={14} aria-hidden="true" className={cn("shrink-0 opacity-70", info && "mt-px")} />
+                          {info ? (
+                            <span className="grid min-w-0 gap-1">
+                              <span className="truncate">{model}</span>
+                              <span className="text-[11.5px] font-normal leading-snug text-foreground/60">{info.best}</span>
+                              {info.tags && info.tags.length > 0 && (
+                                <span className="flex flex-wrap gap-1">{info.tags.map((t) => <span key={t} className="model-tag">{t}</span>)}</span>
+                              )}
+                            </span>
+                          ) : <span className="truncate">{model}</span>}
                         </button>
-                      ))}
+                      ); })}
                     </div>
+                    {modelNote && <p className="px-2.5 pb-1.5 pt-2 text-[11px] leading-snug text-foreground/50 border-t border-border mt-1">{modelNote}</p>}
                   </div>
           {panel && panelOpen && (
             <div
               role="region"
               aria-label={panelLabel}
-              className="absolute left-0 right-0 top-full z-40 mt-2 max-h-[70vh] overflow-y-auto rounded-3xl border border-border bg-card p-4 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200"
+              className="relative mt-2 rounded-3xl border border-border bg-card p-4 shadow-xl animate-in fade-in slide-in-from-top-2 duration-200"
             >
               {panel}
             </div>
