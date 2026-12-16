@@ -3,6 +3,7 @@ import {ArrowLeft,ArrowRight,Briefcase,Check,Clapperboard,Compass,Palette,PenToo
 import {saveWelcome,welcomeCountries,welcomeNiches,type WelcomeAnswers,type WelcomeCraft,type WelcomeUse} from '../../lib/welcome';
 import {loadFeed,type FeedPrefs} from '../../lib/feed';
 import {Flag} from './Flag';
+import './welcome-fonts.css';
 
 const uses:{id:WelcomeUse;label:string;hint:string;icon:typeof Clapperboard}[]=[
  {id:'own',label:'Meu canal',hint:'Faço as thumbnails dos meus vídeos.',icon:Clapperboard},
@@ -23,6 +24,21 @@ const joinPt=(l:string[])=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+
  * Welcome de primeira visita: quatro perguntas que definem o acervo de referências (país e nicho),
  * os atalhos do briefing e a saudação. Tudo fica neste navegador e pode ser refeito depois.
  */
+// Frase de exemplo no estilo de thumbnail de cada nicho (só decoração; o nome do nicho é o rótulo acessível).
+const NICHE_LOOKS:Record<string,{line:string;font:string;style:string}>={
+ 'Gameplay':{line:'ZEREI SEM MORRER',font:'"Anton"',style:'yellow'},
+ 'IRL':{line:'24H NA RUA',font:'"Bebas Neue"',style:'white'},
+ 'Vlog':{line:'mudei de vida',font:'"Permanent Marker"',style:'hand'},
+ 'Humor':{line:'NÃO AGUENTEI 😂',font:'"Luckiest Guy"',style:'tilt'},
+ 'Desafios':{line:'ÚLTIMO A SAIR',font:'"Anton"',style:'red'},
+ 'Música':{line:'REAGI AO HIT',font:'"Bungee"',style:'neon'},
+ 'Infantil':{line:'SURPRESA!',font:'"Titan One"',style:'candy'},
+ 'Esportes':{line:'GOL DE PLACA',font:'"Oswald"',style:'sport'},
+ 'Educação':{line:'EM 5 MINUTOS',font:'"Archivo Black"',style:'clean'},
+ 'Culinária & DIY':{line:'R$5 vs R$500',font:'"Lilita One"',style:'duo'},
+ 'Filmes & Séries':{line:'FINAL EXPLICADO',font:'"Cinzel"',style:'cinema'},
+ 'Notícias & TV':{line:'URGENTE',font:'"Russo One"',style:'news'},
+};
 export function Welcome({onDone,saveFeed}:{onDone:()=>void;saveFeed:(f:FeedPrefs)=>void}){
  const ref=useRef<HTMLDialogElement>(null);
  const [step,setStep]=useState(0),[dir,setDir]=useState<1|-1>(1);
@@ -51,7 +67,7 @@ export function Welcome({onDone,saveFeed}:{onDone:()=>void;saveFeed:(f:FeedPrefs
 
  const screens:[string,string,ReactNode][]=[
   ['Para que você vai usar o estúdio?','Isso muda os atalhos e o que aparece primeiro.',choice(uses,a.use,v=>setA(p=>({...p,use:v})))],
-  [a.use==='clients'||a.use==='team'?'Em quais nichos estão os canais?':'Qual é o seu nicho?',`Escolha até ${MAX_NICHES}. As referências desses nichos aparecem primeiro.`,chips('niches',welcomeNiches.map(n=>({v:n,label:n})),MAX_NICHES)],
+  [a.use==='clients'||a.use==='team'?'Em quais nichos estão os canais?':'Qual é o seu nicho?',`Escolha até ${MAX_NICHES}. As referências desses nichos aparecem primeiro.`,<div className="wel-niche-grid">{welcomeNiches.map((n,i)=>{const on=a.niches.includes(n),full=!on&&a.niches.length>=MAX_NICHES,look=NICHE_LOOKS[n];return <button key={n} type="button" aria-pressed={on} aria-label={n} disabled={full} className={'wel-niche'+(on?' is-on':'')} style={{'--i':i} as React.CSSProperties} onClick={()=>toggle('niches',n,MAX_NICHES)}><span className={'wel-niche-art look-'+look.style} aria-hidden="true"><b style={{fontFamily:look.font}}>{look.line}</b></span><span className="wel-niche-name">{on&&<Check size={13} strokeWidth={3}/>}{n}</span></button>})}</div>],
   ['Para qual público você publica?','Mostramos referências dos maiores canais desses países.',chips('countries',welcomeCountries.map(c=>({v:c.name,label:<><Flag code={c.code}/>{c.name}</>})))],
   ['Como você faz thumbnails hoje?','Sem resposta certa: ajuda a explicar só o que for novo para você.',choice(crafts,a.craft,v=>setA(p=>({...p,craft:v})))],
  ];

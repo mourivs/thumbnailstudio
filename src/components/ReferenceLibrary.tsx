@@ -13,6 +13,9 @@ import {useFeedPrefs,matchesFeed} from '../lib/feed';
 import {eligibleHomeReference} from '../lib/homeReferences';
 type Item={id:string;title:string;channel:string;url:string;provider:string;study?:VisualStudy;country?:string;themes?:string[]};
 type State={items:Item[];job:{status:string;added:number;duplicates:number;failed:number;error?:string};youtubeConfigured:boolean;ytdlpInstalled:boolean;maxItems:number;maxBytes?:number};
+// Busca tolerante: ignora @, acentos, espaços e letras repetidas ("@lucasneto" acha "Luccas Neto").
+const searchKey=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[@\s._-]+/g,'');
+const squash=(v:string)=>v.replace(/(.)\1+/g,'$1');
 export default function ReferenceLibrary({onChoose}:{onChoose:(id:string)=>void}){
  const mounted=useRef(true);
  const searchRef=useRef<HTMLInputElement>(null);
@@ -30,10 +33,10 @@ export default function ReferenceLibrary({onChoose}:{onChoose:(id:string)=>void}
 
  // Só aparece o que o cadastro permite; as thumbnails só são listadas depois de uma busca.
  const allowed=state?.items.filter(i=>eligibleHomeReference(i)&&matchesFeed({kind:'library',country:i.country,niche:i.themes??[],subtitle:i.channel},feed))??[],searching=query.trim().length>0,suggestions=[...new Set(allowed.map(i=>i.channel))].slice(0,12);
- const filtered=searching?allowed.filter(i=>(i.title+' '+i.channel).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())):[],pages=Math.max(1,Math.ceil(filtered.length/20)),current=Math.min(page,pages-1),busy=sending||state?.job.status==='running';
+ const everyone=state?.items.filter(eligibleHomeReference)??[],q=searchKey(query),qs=squash(q),filtered=searching&&q?everyone.filter(i=>{const k=searchKey(i.title+' '+i.channel+' '+(i.url??''));return k.includes(q)||squash(k).includes(qs)}):[],pages=Math.max(1,Math.ceil(filtered.length/20)),current=Math.min(page,pages-1),busy=sending||state?.job.status==='running';
  // Com acervo já importado, o formulário fica recolhido para o foco ser as referências.
  const importOpen=importChoice??(!state||state.items.length===0||busy);
- const channelCount=new Set(allowed.map(i=>i.channel)).size,total=state?.items.length??0,cap=state?.maxItems??2000;
+ const channelCount=new Set(everyone.map(i=>i.channel)).size,total=state?.items.length??0,cap=state?.maxItems??2000;
  const sourceReady=state?(provider==='youtube'?state.youtubeConfigured:state.ytdlpInstalled):false;
  const sourceText=!state?(error?'Acervo local fora do ar':'Verificando a importação…'):provider==='youtube'?(state.youtubeConfigured?'API do YouTube pronta · usa a sua cota':'Falta YOUTUBE_API_KEY no .env.local'):(state.ytdlpInstalled?'Pronto para importar':'yt-dlp não está instalado neste servidor');
  const ribbon=allowed.slice(0,10);
@@ -44,7 +47,7 @@ export default function ReferenceLibrary({onChoose}:{onChoose:(id:string)=>void}
   <h1>Referências para suas próximas ideias.</h1>
   <p className="lib-lead">Junte as capas dos canais que você admira num mural só seu. <strong>Só as imagens</strong>, sem baixar vídeos e sem gastar créditos.</p>
   <div className="lib-stats" aria-label="Resumo do acervo">
-   <span className="lib-stat"><b>{state?allowed.length:'…'}</b>thumbnails</span>
+   <span className="lib-stat"><b>{state?everyone.length:'…'}</b>thumbnails</span>
    <span className="lib-stat"><b>{state?channelCount:'…'}</b>{channelCount===1?'canal':'canais'}</span>
    <span className="lib-stat lib-cap" title={total+' de '+cap+' referências · até '+Math.round((state?.maxBytes??400*1024*1024)/1024/1024)+' MB locais'}><span className="lib-meter" aria-hidden="true"><i style={{width:Math.min(100,total/cap*100)+'%'}}/></span><small>{total} de {cap} vagas</small></span>
   </div>

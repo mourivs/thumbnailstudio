@@ -15,8 +15,7 @@ test('geração real bloqueada sem credenciais e limites; demo continua acessív
 });
 
 // A tela inicial não oferece mais a opção "Com texto" (a janela é compacta e só mostra o resumo).
-// O caso with-text volta quando essa escolha voltar à interface.
-for(const textMode of ['without-text'] as const) test('contrato de interface: '+textMode+' é retomado após reload sem segundo POST',async({page},info)=>{
+for(const textMode of ['without-text','with-text'] as const) test('contrato de interface: '+textMode+' é retomado após reload sem segundo POST',async({page},info)=>{
  let posts=0,reads=0,deleted=false;let requestId='';
  const image=await fs.readFile('public/assets/burger-demo.png');
  const job=()=>({id:requestId,status:reads>=2?'succeeded':'running',model:'test-provider-contract',provider:'test',startedAt:new Date().toISOString(),elapsedMs:2500,reservedUsd:2,hasResult:reads>=2,recipeVersion:'thumbnail-v1'});
@@ -33,12 +32,13 @@ for(const textMode of ['without-text'] as const) test('contrato de interface: '+
  await page.getByRole('textbox',{name:/Conte o que acontece/}).fill('Japão: descobri um hambúrguer preto.');
  await page.getByRole('button',{name:'Gerar com IA',exact:true}).click();
  await page.getByRole('checkbox').check();
- await expect(page.locator('.generation-recap')).toContainText('Sem texto');
+ if(textMode==='with-text'){await page.getByRole('radio',{name:'Com texto',exact:true}).check();await expect(page.getByRole('button',{name:'Gerar uma imagem',exact:true})).toBeDisabled();await page.getByLabel('O que deve estar escrito?').fill('É UM HAMBÚRGUER?');}
  await page.getByRole('button',{name:'Gerar uma imagem',exact:true}).click();
  await expect(page.getByRole('dialog')).toContainText('Aguardando o fornecedor');
  await page.reload();await page.getByRole('button',{name:'Retomar geração em andamento'}).click();
  await expect(page.getByRole('dialog')).toContainText('Pedido existente');
- await expect(page.locator('.generation-recap')).toContainText('Sem texto');
+ await expect(page.getByRole('radio',{name:textMode==='with-text'?'Com texto':'Sem texto',exact:true})).toBeChecked();
+ if(textMode==='with-text')await expect(page.getByLabel('O que deve estar escrito?')).toHaveValue('É UM HAMBÚRGUER?');
  await page.getByRole('button',{name:'Retomar pedido',exact:true}).click();
  await expect(page.locator('.editor-demo-note')).toContainText(textMode==='with-text'?'Texto da IA incorporado':'Imagem gerada por IA');
  await expect(page.getByRole('button',{name:'Adicionar texto',exact:true})).toBeVisible();
