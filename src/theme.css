@@ -536,3 +536,28 @@ select option:checked{background-color:#3a2a28;color:#f7b8a8}
 @media (prefers-reduced-motion:reduce){.nf-links a{transition:none}}
 /* Alvos de toque no celular: links do rodapé e atalho entre páginas legais com ao menos 44px de altura */
 @media (pointer:coarse),(max-width:760px){.site-footer nav a,.legal2-other{display:inline-flex;align-items:center;min-height:44px}.site-footer nav{row-gap:0}}
+
+/* Welcome: cada nicho é um mini cartão 16:9 com a frase no estilo daquele nicho */
+.wel-niche-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wel-niche{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:7px;padding:7px 7px 9px;border-radius:16px;background:#ffffff06;border:1px solid #ffffff17;transition:border-color .2s,background .2s,transform .3s cubic-bezier(.34,1.56,.64,1);animation:wel-in .45s both;animation-delay:calc(var(--i)*35ms)}
+.wel-niche:hover:not(:disabled){border-color:#ffffff40;transform:translateY(-2px)}
+.wel-niche:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.wel-niche:disabled{opacity:.4;cursor:not-allowed}
+.wel-niche.is-on{border-color:var(--coral);background:#ed988814}
+.wel-niche-art{aspect-ratio:16/9;border-radius:11px;display:grid;place-items:center;overflow:hidden;padding:6px;background:radial-gradient(120% 90% at 20% 10%,#3a3f4a,#15171b)}
+.wel-niche-art b{font-weight:400;font-size:clamp(13px,1.45vw,19px);line-height:1;text-align:center;letter-spacing:.01em;color:#fff;-webkit-text-stroke:1.5px #0b0c0f;paint-order:stroke fill;text-shadow:0 3px 0 #0b0c0f}
+.wel-niche-name{display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;color:var(--warm)}
+.look-yellow{background:radial-gradient(120% 90% at 80% 0%,#5b3df5,#16113a)}.look-yellow b{color:#ffd23f}
+.look-white{background:linear-gradient(135deg,#1e3a5f,#0d1b2a)}
+.look-hand{background:linear-gradient(135deg,#f6c7a8,#c9806a)}.look-hand b{color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 6px #0006;font-size:clamp(14px,1.6vw,21px)}
+.look-tilt b{transform:rotate(-6deg);color:#fff}.look-tilt{background:linear-gradient(135deg,#ff8a3d,#d9418a)}
+.look-red{background:linear-gradient(135deg,#1a1a1a,#3d0b0b)}.look-red b{color:#ff3b30}
+.look-neon{background:radial-gradient(circle at 50% 120%,#7a1fff,#12051f)}.look-neon b{color:#f9f;-webkit-text-stroke:0;text-shadow:0 0 8px #f0f,0 0 18px #a0f}
+.look-candy{background:linear-gradient(135deg,#7ee8fa,#eec0c6)}.look-candy b{color:#ff4fa3;-webkit-text-stroke:2px #fff;text-shadow:0 3px 0 #8a2be2}
+.look-sport{background:linear-gradient(160deg,#0b6e3a,#06331b)}.look-sport b{font-weight:700;font-style:italic;color:#fff}
+.look-clean{background:linear-gradient(135deg,#f4f1ea,#d9d4c7)}.look-clean b{color:#14161a;-webkit-text-stroke:0;text-shadow:none;background:linear-gradient(transparent 60%,#ffd23f 60%);padding:0 3px}
+.look-duo{background:linear-gradient(90deg,#2b5f3a 50%,#7a1f1f 50%)}.look-duo b{color:#fff}
+.look-cinema{background:linear-gradient(180deg,#000,#1c1408)}.look-cinema b{font-weight:800;color:#e9c46a;-webkit-text-stroke:0;text-shadow:0 0 14px #e9c46a55;letter-spacing:.08em;font-size:clamp(11px,1.15vw,15px)}
+.look-news{background:#0d1b3d}.look-news b{background:#d62828;color:#fff;-webkit-text-stroke:0;text-shadow:none;padding:4px 8px;border-radius:3px}
+@media (max-width:700px){.wel-niche-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wel-niche-art b{font-size:clamp(14px,4.4vw,20px)}}
+@media (prefers-reduced-motion:reduce){.wel-niche{animation:none;transition:none}}

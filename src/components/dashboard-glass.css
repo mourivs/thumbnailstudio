@@ -203,3 +203,8 @@
 }
 @media(pointer:coarse){.dg-segment button,.dg-presets button{min-height:40px}.dg-row{min-height:52px}}
 @media(prefers-reduced-motion:reduce){.dg-room img,.dg-material{animation:none}.dg-root *{transition:none!important}}
+
+/* Números grandes do painel: sem serifa, algarismos alinhados e peso forte */
+.dg-balance-value{font:700 clamp(64px,7vw,96px)/.9 "Space Grotesk",sans-serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.05em}
+.dg-balance-value.is-ghost{color:transparent;-webkit-text-stroke:0;background:linear-gradient(180deg,#ffd9cf 0%,#ed9888 55%,#b8604f 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 10px 30px #ed988844)}
+.dg-summary strong,.dg-stat strong,.dg-plans strong{font-family:"Space Grotesk",sans-serif;font-weight:700;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.04em}

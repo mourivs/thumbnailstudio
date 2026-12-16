@@ -26,8 +26,8 @@ export function YouTubePreview({scene,title,onClose}:{scene:Composition;title:st
  return <Modal title="Como aparece no YouTube" onClose={onClose} wide>
   <div className="yt-controls">
    <div className="yt-modes" role="group" aria-label="Onde mostrar">{modes.map(m=><button key={m.id} type="button" aria-pressed={mode===m.id} className={mode===m.id?'active':''} onClick={()=>setMode(m.id)}>{m.label}</button>)}</div>
-   <label className="yt-channel">Canal<input value={channel} maxLength={40} onChange={e=>setChannel(e.target.value)}/></label>
-   <label className="yt-theme"><input type="checkbox" checked={dark} onChange={e=>setDark(e.target.checked)}/>Tema escuro do YouTube</label>
+   <label className="yt-channel"><span>Canal</span><input value={channel} maxLength={40} onChange={e=>setChannel(e.target.value)}/></label>
+   <label className="yt-theme"><input type="checkbox" role="switch" checked={dark} onChange={e=>setDark(e.target.checked)}/><span className="yt-switch" aria-hidden="true"/>Tema escuro</label>
   </div>
   <div className={'yt-stage yt-'+mode+(dark?' dark':' light')}>
    {mode==='feed'&&<div className="yt-grid">

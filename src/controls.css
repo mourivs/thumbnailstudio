@@ -49,3 +49,43 @@ input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
 .ts-3d-flip .chip[aria-pressed=true]{background:var(--coral);color:#211614;border-color:var(--coral)}
 /* o range nunca herda a caixa dos inputs de texto */
 .text-controls input[type=range],.ts-slider input[type=range]{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+
+/* "Texto na geração": duas pílulas grandes em vez de rádios soltos */
+.generation-text-options{border:1px solid #ffffff14!important;background:#ffffff05;border-radius:14px!important;padding:12px 14px!important}
+.generation-text-options legend{font-size:12px;color:var(--muted)}
+.generation-text-choices{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;margin-bottom:10px!important}
+.generation-text-choices label{position:relative;display:flex!important;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:999px;border:1px solid #ffffff1c;background:#ffffff06;font-size:13px;cursor:pointer;transition:border-color 140ms,background 140ms}
+.generation-text-choices label:has(input:checked){border-color:var(--coral);background:#ed98881a;color:var(--warm)}
+.generation-text-choices label:has(input:focus-visible){box-shadow:0 0 0 3px #ed988855}
+.generation-text-choices input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+
+/* Algarismos alinhados no site todo (a Cormorant usa algarismos de estilo antigo por padrão) */
+html,body,button,input,select,textarea{font-variant-numeric:lining-nums}
+html body .lib-stat b{font-family:"Space Grotesk",sans-serif;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+
+/* Prévia do YouTube: barra de controles alinhada numa linha só */
+.yt-controls{display:flex!important;align-items:center!important;flex-wrap:wrap;gap:10px!important}
+.yt-channel{display:inline-flex!important;align-items:center;gap:8px;margin:0!important;height:38px;padding:0 6px 0 14px;border-radius:999px;border:1px solid #ffffff1c;background:#ffffff06;font-size:12px!important;color:var(--muted)}
+.yt-channel:focus-within{border-color:var(--coral)}
+.yt-channel input{all:unset;width:140px;font-size:13px;color:var(--warm);padding:0 6px}
+.yt-theme{display:inline-flex!important;align-items:center;gap:9px;margin:0 0 0 auto!important;font-size:13px;cursor:pointer;position:relative}
+.yt-theme input{position:absolute;opacity:0;width:1px;height:1px}
+.yt-switch{width:36px;height:20px;border-radius:999px;background:#ffffff1f;position:relative;transition:background .18s}
+.yt-switch::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .18s}
+.yt-theme input:checked+.yt-switch{background:var(--coral)}
+.yt-theme input:checked+.yt-switch::after{transform:translateX(16px)}
+.yt-theme input:focus-visible+.yt-switch{box-shadow:0 0 0 3px #ed988855}
+.yt-card.main .yt-avatar{background:linear-gradient(135deg,#ffb4a3,#d9705c)!important;color:#211614!important;font-weight:700}
+@media (prefers-reduced-motion:reduce){.yt-switch,.yt-switch::after{transition:none}}
+
+/* Chat "Ajustar com IA" do editor */
+.chat-panel .message{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:#ffffff06;border:1px solid #ffffff10}
+.chat-panel .message p{margin:0;font-size:13px;line-height:1.5}
+.chat-panel .message-avatar{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ed98881f;color:var(--coral);font-size:0}
+.chat-panel .message.user .message-avatar{background:#ffffff12;color:var(--warm)}
+.chat-panel .chat-chip{display:inline-flex;align-items:center;gap:6px}
+.chat-panel .chat-chip svg{color:var(--coral)}
+.chat-composer{position:relative}
+.chat-composer textarea{width:100%;box-sizing:border-box;min-height:84px;resize:none;padding:12px 52px 12px 14px!important;line-height:1.45;font-size:13px}
+.chat-composer .send-button{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--coral);color:#211614;border:0}
+.chat-composer .send-button:disabled{background:#ffffff14;color:var(--muted)}
