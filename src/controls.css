@@ -89,3 +89,13 @@ html body .lib-stat b{font-family:"Space Grotesk",sans-serif;font-weight:700;fon
 .chat-composer textarea{width:100%;box-sizing:border-box;min-height:84px;resize:none;padding:12px 52px 12px 14px!important;line-height:1.45;font-size:13px}
 .chat-composer .send-button{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--coral);color:#211614;border:0}
 .chat-composer .send-button:disabled{background:#ffffff14;color:var(--muted)}
+
+/* Títulos sem palavra sozinha na última linha; parágrafos sem viúva */
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+
+/* Superfícies do navegador na paleta do estúdio */
+html:not([data-theme=light]) ::selection{background:#ed988855;color:var(--warm)}
+input,textarea{caret-color:var(--coral)}
+html{scrollbar-color:#ffffff2e transparent}
+[tabindex]:not([tabindex="-1"]):focus-visible,[role=button]:focus-visible,[role=tab]:focus-visible,[role=radio]:focus-visible{outline:2px solid var(--coral);outline-offset:3px}

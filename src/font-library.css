@@ -85,9 +85,9 @@
 @import '@fontsource/rubik-mono-one/latin-400';
 @import '@fontsource/space-grotesk/latin-600';
 
-.font-inline-title{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px;font-size:12px;font-weight:600}.font-inline-title span{font-size:10px;font-weight:400;color:var(--muted)}
+.font-inline-title{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px;font-size:12px;font-weight:600}.font-inline-title span{font-size:11px;font-weight:400;color:var(--muted)}
 .font-inline-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .font-inline-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:74px;padding:9px 8px;border:1px solid #3a424c;border-radius:7px;background:#15191d;color:inherit}
 .font-inline-tile:hover{border-color:#6b7480}.font-inline-tile.selected{border-color:var(--coral);box-shadow:inset 0 0 0 1px #ed988833}
 .font-inline-sample{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:22px;line-height:1.25;color:#fff5e3}
-.font-inline-tile small{font-size:9px;color:#c0c5cf}
+.font-inline-tile small{font-size:11px;color:#c0c5cf}

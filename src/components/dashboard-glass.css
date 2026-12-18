@@ -10,7 +10,7 @@
 .dg-room i{position:absolute;inset:0;background:radial-gradient(60% 50% at 20% 0%,#ed988826,transparent 70%),radial-gradient(50% 50% at 100% 60%,#b9a6f214,transparent 70%),linear-gradient(180deg,#14151955,#141519cc 70%,#141519)}
 @keyframes dg-drift{to{transform:translate3d(4vw,3vh,0) scale(1.08)}}
 
-.dg-workspace{position:relative;width:min(1280px,100%);margin:0 auto;padding:0!important;max-width:none!important}
+.dg-workspace{position:relative;width:min(1280px,100%);grid-template-columns:minmax(0,1fr);margin:0 auto;padding:0!important;max-width:none!important}
 
 /* Material de vidro, ajustável pelo usuário */
 .dg-glass{position:relative;background:color-mix(in srgb,var(--dg-surface) calc(var(--dg-opacity)*100%),transparent);backdrop-filter:blur(var(--dg-blur)) saturate(var(--dg-saturation));-webkit-backdrop-filter:blur(var(--dg-blur)) saturate(var(--dg-saturation));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff calc(var(--dg-edge)*22%),transparent),inset 0 0 0 1px color-mix(in srgb,#fff calc(var(--dg-edge)*12%),transparent),0 30px 70px -34px #000}
@@ -18,7 +18,7 @@
 
 /* Topo */
 .dg-topbar{display:flex;align-items:center;gap:20px;min-height:64px;padding:10px 12px 10px 22px;border-radius:20px;margin-bottom:18px}
-.dg-hello .eyebrow{margin:0 0 3px;font-size:9px}
+.dg-hello .eyebrow{margin:0 0 3px;font-size:11px}
 .dg-hello p{font:600 21px/1.1 "Cormorant Garamond",serif;color:var(--dg-ink)}
 .dg-status{list-style:none;margin:0 0 0 auto;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .dg-status li{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:#ffffff08;border:1px solid var(--dg-line);font-size:12px;color:var(--dg-muted)}
@@ -191,7 +191,7 @@
  .dg-heading{flex-wrap:wrap;margin-bottom:18px}
  .dg-mobile-nav{display:block;margin-bottom:18px}
  .dg-mobile-nav .dg-dock{width:100%;justify-content:space-between;border-radius:14px;overflow-x:auto}
- .dg-dock button{padding:9px 10px;font-size:12px;gap:6px}
+ .dg-mobile-nav .dg-dock button{flex:1 1 0;min-width:0;flex-direction:column;padding:8px 4px;font-size:12px;gap:4px;border-radius:10px}
  .dg-desktop-dock{display:none}
  .dg-grid-top,.dg-grid-low{grid-template-columns:1fr;gap:12px}
  .dg-grid-top{margin-bottom:12px}

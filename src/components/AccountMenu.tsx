@@ -20,7 +20,7 @@ export function AccountMenu(){
  if(account.status==='disabled')return <div className="account"><span className="avatar" title="Espaço local">G</span>{warning}</div>;
  if(account.status==='loading')return <div className="account"><span className="avatar" role="status" aria-label="Carregando conta" aria-busy="true">…</span>{warning}</div>;
  if(account.status==='signed-out')return <div className="account" ref={root}>
-  <button type="button" className="outline-button account-login" onClick={()=>void account.signInWithGoogle()}><LogIn size={15}/>Entrar com Google</button>
+  <button type="button" className="outline-button account-login" aria-label="Entrar com Google" onClick={()=>void account.signInWithGoogle()}><LogIn size={15} aria-hidden="true"/><span>Entrar<span className="account-login-extra"> com Google</span></span></button>
   {account.error&&<p role="alert" className="account-error">{account.error}</p>}
   {warning}
  </div>;

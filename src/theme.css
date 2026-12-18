@@ -261,7 +261,7 @@ select option:checked{background-color:#3a2a28;color:#f7b8a8}
 .s0 .m0,.s1 .m1,.s2 .m2{opacity:1;transform:none}
 .how-meta .m2 span{padding:6px 10px;border-radius:999px;border:1px solid #ffffff1f;font-variant-numeric:tabular-nums}
 .how-meta .m2 .on{color:#0b0c0f;background:var(--coral);border-color:transparent;font-weight:600}
-.how-cap{margin:0;font-size:12px;color:#6f757f}
+.how-cap{margin:0;font-size:12px;color:var(--muted)}
 .how-steps{list-style:none;margin:0;padding:0;display:grid}
 .how-steps li{min-height:70vh;display:flex;align-items:center}
 .how-steps{padding-bottom:10vh}
@@ -415,7 +415,7 @@ select option:checked{background-color:#3a2a28;color:#f7b8a8}
 .legal2-toc>p{margin:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7c828c}
 .legal2-toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;border-left:1px solid #ffffff14}
 .legal2-toc ol a{display:flex;gap:10px;padding:7px 12px;margin-left:-1px;border-left:2px solid transparent;font-size:13.5px;line-height:1.4;color:var(--muted);text-decoration:none;transition:color .25s,border-color .25s}
-.legal2-toc ol a span{font-variant-numeric:tabular-nums;color:#5d636c;transition:color .25s}
+.legal2-toc ol a span{font-variant-numeric:tabular-nums;color:var(--muted);transition:color .25s}
 .legal2-toc ol a:hover{color:var(--warm)}
 .legal2-toc ol a[aria-current]{color:var(--warm);border-left-color:var(--coral)}
 .legal2-toc ol a[aria-current] span{color:var(--coral)}
@@ -426,7 +426,7 @@ select option:checked{background-color:#3a2a28;color:#f7b8a8}
 .legal2-doc h2{display:flex;align-items:baseline;gap:14px;margin:0 0 12px;font:600 28px/1.15 "Cormorant Garamond",serif;color:var(--warm)}
 .legal2-doc h2 span{font:600 13px/1 "Space Grotesk",sans-serif;color:var(--coral);font-variant-numeric:tabular-nums}
 .legal2-terms .legal2-doc h2 span{color:#b9a6f2}
-.legal2-doc p,.legal2-doc li{font-size:15.5px;line-height:1.75;color:#c9ccd2}
+.legal2-doc p,.legal2-doc li{font-size:15.5px;line-height:1.75;color:#c9ccd2;max-width:64ch}
 .legal2-doc ul{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
 .legal2-doc strong{color:var(--warm)}
 .legal2-doc a{color:var(--coral)}

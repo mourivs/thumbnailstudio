@@ -204,6 +204,8 @@
 /* ---------- Conta ---------- */
 .account{position:relative}
 .account-login{min-height:36px;padding:7px 14px;font-size:13px}
+.account-login,.brand{white-space:nowrap}
+@media(max-width:520px){.account-login-extra{display:none}}
 .account-chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--glass-border);background:var(--glass);font-size:13px}
 .account-chip strong{font-size:15px;color:var(--warm)}
 .account-chip span{color:var(--muted)}
