@@ -4,7 +4,7 @@
       "C:\\Program Files\\nodejs\\node.exe",
       "C:\\Users\\gabri\\Desktop\\thumbnail-studio\\node_modules\\@playwright\\test\\cli.js",
       "test",
-      "--config",
+      "-c",
       "design/auditoria-integral/qa-final-playwright.config.ts",
       "--list"
     ],
@@ -125,7 +125,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-c62f38d65109ec79d982",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 19,
+          "line": 22,
           "column": 1
         },
         {
@@ -154,7 +154,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-d88c78e1f7212c5c4392",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 33,
+          "line": 36,
           "column": 1
         },
         {
@@ -183,7 +183,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-9be4b616c8f84936f6b3",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 45,
+          "line": 48,
           "column": 1
         },
         {
@@ -212,7 +212,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-e3eca0e26d9d41fc5098",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 62,
+          "line": 65,
           "column": 1
         },
         {
@@ -241,7 +241,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-8979706346d29142ebb5",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 77,
+          "line": 80,
           "column": 1
         },
         {
@@ -270,7 +270,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-bb3618442ab315107cba",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 89,
+          "line": 92,
           "column": 1
         },
         {
@@ -299,7 +299,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-9bc3be51acb82ea4eaac",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 100,
+          "line": 103,
           "column": 1
         },
         {
@@ -328,7 +328,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-d4180691d284e00b5431",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 113,
+          "line": 116,
           "column": 1
         },
         {
@@ -357,7 +357,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-4b3b1a6fdb67ca03ad92",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 127,
+          "line": 130,
           "column": 1
         },
         {
@@ -386,7 +386,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-f68def1372b62e7c3ed4",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 142,
+          "line": 145,
           "column": 1
         },
         {
@@ -415,7 +415,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-7ee9d2c6127c13f71a07",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 157,
+          "line": 160,
           "column": 1
         },
         {
@@ -444,7 +444,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-8a77056c41de4f771495",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 173,
+          "line": 176,
           "column": 1
         },
         {
@@ -473,7 +473,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-5e4213c6fc3114a9e700",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 184,
+          "line": 187,
           "column": 1
         },
         {
@@ -502,7 +502,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-ef13162b7f4340905e4b",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 206,
+          "line": 209,
           "column": 1
         },
         {
@@ -531,7 +531,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-f6d25cfd381d00d30d58",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 218,
+          "line": 221,
           "column": 45
         },
         {
@@ -560,7 +560,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-495a935a3aeb3bc2d0bb",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 218,
+          "line": 221,
           "column": 45
         },
         {
@@ -589,7 +589,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-d2449e3b0794e27b533c",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 233,
+          "line": 236,
           "column": 1
         },
         {
@@ -618,7 +618,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-95c1c6ee9518488b2b05",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 247,
+          "line": 250,
           "column": 1
         },
         {
@@ -647,7 +647,7 @@
           ],
           "id": "4b00a2c3e3ced89ef87f-a2a6e28e022a9a88ac3f",
           "file": "tests/editor-regressions.spec.ts",
-          "line": 265,
+          "line": 268,
           "column": 1
         }
       ]
@@ -1175,37 +1175,8 @@
           ],
           "id": "a9388bbaeeb76945394a-650d9c5f40edb4f7ce5f",
           "file": "tests/generation.spec.ts",
-          "line": 17,
-          "column": 53
-        },
-        {
-          "title": "contrato de interface: with-text é retomado após reload sem segundo POST",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "desktop",
-              "projectName": "desktop",
-              "results": [],
-              "status": "skipped"
-            },
-            {
-              "timeout": 45000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "mobile",
-              "projectName": "mobile",
-              "results": [],
-              "status": "skipped"
-            }
-          ],
-          "id": "a9388bbaeeb76945394a-c59cbe61da35e37e509d",
-          "file": "tests/generation.spec.ts",
-          "line": 17,
-          "column": 53
+          "line": 19,
+          "column": 50
         },
         {
           "title": "estilos, carrossel circular, gesto no canvas e caracteres acentuados",
@@ -1233,7 +1204,7 @@
           ],
           "id": "a9388bbaeeb76945394a-c2b2ca7e3f3da1261d09",
           "file": "tests/generation.spec.ts",
-          "line": 57,
+          "line": 58,
           "column": 1
         }
       ]
@@ -1301,6 +1272,72 @@
           "file": "tests/library.spec.ts",
           "line": 11,
           "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\not-found.spec.ts",
+      "file": "tests/not-found.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "404 personalizada em /caminho/que/nao-existe: título, noindex, atalhos e volta ao estúdio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4a54ec565d016d455023-8e52f39afda7c9cfb5c5",
+          "file": "tests/not-found.spec.ts",
+          "line": 4,
+          "column": 2
+        },
+        {
+          "title": "404 personalizada em /?view=inexistente: título, noindex, atalhos e volta ao estúdio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "4a54ec565d016d455023-81f332cc11961f9942e4",
+          "file": "tests/not-found.spec.ts",
+          "line": 4,
+          "column": 2
         }
       ]
     },
@@ -1439,7 +1476,7 @@
           ],
           "id": "43adce6d17a4adcba440-3a49abb652d3cfdb8eea",
           "file": "tests/studio.spec.ts",
-          "line": 40,
+          "line": 43,
           "column": 1
         },
         {
@@ -1468,7 +1505,7 @@
           ],
           "id": "43adce6d17a4adcba440-3216db4643d4ace7f6bb",
           "file": "tests/studio.spec.ts",
-          "line": 85,
+          "line": 88,
           "column": 1
         },
         {
@@ -1497,7 +1534,7 @@
           ],
           "id": "43adce6d17a4adcba440-4cda49ea9ebe1df8ecb3",
           "file": "tests/studio.spec.ts",
-          "line": 97,
+          "line": 100,
           "column": 1
         },
         {
@@ -1526,7 +1563,7 @@
           ],
           "id": "43adce6d17a4adcba440-e8e3138651e4c0370932",
           "file": "tests/studio.spec.ts",
-          "line": 112,
+          "line": 115,
           "column": 1
         }
       ]
@@ -1782,7 +1819,7 @@
           ],
           "id": "899c996a8706436de0d5-e39bae8b865e1d07cd6a",
           "file": "tests/ux-review.spec.ts",
-          "line": 42,
+          "line": 46,
           "column": 1
         },
         {
@@ -1811,7 +1848,7 @@
           ],
           "id": "899c996a8706436de0d5-a87f473fa577083a0d96",
           "file": "tests/ux-review.spec.ts",
-          "line": 72,
+          "line": 76,
           "column": 1
         },
         {
@@ -1840,7 +1877,7 @@
           ],
           "id": "899c996a8706436de0d5-8975e3f60dd9e900224b",
           "file": "tests/ux-review.spec.ts",
-          "line": 95,
+          "line": 99,
           "column": 1
         },
         {
@@ -1869,7 +1906,73 @@
           ],
           "id": "899c996a8706436de0d5-7cc1744e64b500322c54",
           "file": "tests/ux-review.spec.ts",
-          "line": 111,
+          "line": 115,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "tests\\welcome.spec.ts",
+      "file": "tests/welcome.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "welcome pergunta uso, nicho, país e forma de trabalho e personaliza o estúdio",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f1ef43103add0422bc5b-cfa40e3eaa2449e6128d",
+          "file": "tests/welcome.spec.ts",
+          "line": 6,
+          "column": 1
+        },
+        {
+          "title": "pular o welcome não volta a abrir",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [],
+              "status": "skipped"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "mobile",
+              "projectName": "mobile",
+              "results": [],
+              "status": "skipped"
+            }
+          ],
+          "id": "f1ef43103add0422bc5b-ef34f37c592d84501119",
+          "file": "tests/welcome.spec.ts",
+          "line": 28,
           "column": 1
         }
       ]
@@ -1914,10 +2017,10 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-10-28T22:48:14.536Z",
-    "duration": 4348.676,
+    "startTime": "2026-12-16T04:05:16.040Z",
+    "duration": 731.857,
     "expected": 0,
-    "skipped": 116,
+    "skipped": 122,
     "unexpected": 0,
     "flaky": 0
   }

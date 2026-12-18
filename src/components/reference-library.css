@@ -80,7 +80,7 @@
 .lib-channel small{padding:0 4px;color:var(--muted)}
 .lib-footnote{margin-top:28px;font-size:12px!important;color:var(--muted)!important}
 
-@media(max-width:700px){.lib-steps{grid-template-columns:1fr}.lib-ribbon-card{width:160px}.lib-ribbon{margin-inline:-20px}.lib-go{justify-self:stretch}}
+@media(max-width:700px){.lib-steps{grid-template-columns:1fr}.lib-ribbon-card{width:160px}.lib-ribbon{margin-inline:calc(50% - 50vw)}.lib-go{justify-self:stretch}}
 @media(prefers-reduced-motion:reduce){.lib-ribbon-track,.lib-steps li,.lib-handles li,.lib-job-bar i,.spin{animation:none}.lib-ribbon{overflow-x:auto}.lib-channel,.lib-meter i{transition:none}}
 /* Campo de canais: sugestões com foto + cartões dos canais reconhecidos */
 .ch-field{display:grid;gap:14px}
