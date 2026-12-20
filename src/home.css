@@ -25,7 +25,7 @@
 /* ---------- Biblioteca ---------- */
 .explorer{margin-bottom:34px}
 .explorer-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}
-.explorer-head h2{font:600 clamp(26px,2.4vw,36px)/1.1 "Cormorant Garamond",serif;color:var(--warm);letter-spacing:-.6px}
+.explorer-head h2{font:600 clamp(26px,2.4vw,36px)/1.1 var(--font-display);color:var(--warm);letter-spacing:-.6px}
 .explorer-head p{color:var(--muted);font-size:13px;margin-top:6px}
 .view-toggle{display:flex;gap:6px}
 .view-toggle .chip{display:inline-flex;align-items:center;gap:6px}
@@ -204,6 +204,8 @@
 /* ---------- Conta ---------- */
 .account{position:relative}
 .account-login{min-height:36px;padding:7px 14px;font-size:13px}
+.account-login,.brand{white-space:nowrap}
+@media(max-width:520px){.account-login-extra{display:none}}
 .account-chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--glass-border);background:var(--glass);font-size:13px}
 .account-chip strong{font-size:15px;color:var(--warm)}
 .account-chip span{color:var(--muted)}
@@ -329,7 +331,7 @@
 .home-min{max-width:760px;margin:0 auto;padding:clamp(28px,8vh,88px) 20px 64px;display:flex;flex-direction:column;gap:18px}
 .min-hero{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-bottom:10px}
 .min-hero svg{color:var(--coral)}
-.min-hero h1{font:500 clamp(28px,4.2vw,40px)/1.15 "Cormorant Garamond",serif;letter-spacing:-.4px;color:var(--warm)}
+.min-hero h1{font:500 clamp(28px,4.2vw,40px)/1.15 var(--font-display);letter-spacing:-.4px;color:var(--warm)}
 .min-prompt{display:flex;flex-direction:column;gap:12px;align-items:stretch}
 .min-prompt .prompt-beam,.min-prompt .prompt-beam>*{width:100%}
 .min-prompt .starter-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0}
@@ -346,7 +348,7 @@
 .min-fold .chosen-reference{display:flex;align-items:center;gap:12px;min-width:0}
 .min-fold .chosen-reference img{width:64px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid #ffffff1a}
 .min-fold .chosen-reference small{display:block;color:var(--muted);font-size:11px}
-.min-fold .chosen-reference strong{font:600 17px "Cormorant Garamond",serif;color:var(--warm)}
+.min-fold .chosen-reference strong{font:600 17px var(--font-display);color:var(--warm)}
 .min-fold .fold-title{display:flex;align-items:center;gap:10px;font-size:15px}
 .min-fold .fold-title small{margin-left:6px;color:var(--muted);font-size:12px}
 .min-fold-body{padding:6px 14px 16px;display:grid;gap:16px}

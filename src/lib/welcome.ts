@@ -9,7 +9,7 @@ export interface WelcomeAnswers{use:WelcomeUse|null;niches:string[];countries:st
 const KEY='ts-welcome',EVENT='ts-welcome-change';
 
 // Mesma ordem e nomes de server/channel-catalog.mjs (themeOrder): o filtro do acervo compara por nome.
-export const welcomeNiches=['Gameplay','IRL','Vlog','Humor','Desafios','Música','Infantil','Esportes','Educação','Culinária & DIY','Filmes & Séries','Notícias & TV'];
+export const welcomeNiches=['Gameplay','IRL','Vlog','Humor','Desafios','Música','Esportes','Educação','Culinária & DIY','Filmes & Séries','Notícias & TV'];
 // Nomes iguais aos do catálogo de canais por país.
 export const welcomeCountries:{name:string;code:string}[]=[
  {name:'Brasil',code:'BR'},{name:'Portugal',code:'PT'},{name:'Estados Unidos',code:'US'},{name:'Reino Unido',code:'UK'},

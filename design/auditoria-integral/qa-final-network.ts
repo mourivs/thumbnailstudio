@@ -1,7 +1,8 @@
 import {test as base,expect,type BrowserContext,type TestInfo,type Page} from '@playwright/test';
 export {expect};
 export type {Page};
-export const origin='http://127.0.0.1:5186';
+// Origem da suíte: 5186 na config QA; a config principal (porta 5174) define QA_ORIGIN.
+export const origin=process.env.QA_ORIGIN??'http://127.0.0.1:5186';
 export const offlineConfig={token:'qa-final-token',models:[],busy:false,budgetUsd:0,reservedUsd:0,requestsUsed:0,maxRequests:0};
 export async function guardContext(context:BrowserContext){
  const violations:string[]=[];
@@ -21,7 +22,7 @@ export async function guardContext(context:BrowserContext){
  });
  await context.routeWebSocket('**/*',ws=>{const u=new URL(ws.url());
   // Canal interno de recarga do Vite 8 (mesma origem da suíte, "/?token="): não é rede externa nem API; só é fechado.
-  if(u.origin==='ws://127.0.0.1:5186'&&u.pathname==='/'&&u.searchParams.has('token')){ws.close();return}
+  if(u.origin===origin.replace(/^http/,'ws')&&u.pathname==='/'&&u.searchParams.has('token')){ws.close();return}
   violations.push('websocket:'+u.origin);ws.close()});
  return violations;
 }

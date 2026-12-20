@@ -4,7 +4,7 @@ import {Modal} from '../ui/Modal';
 import {languages,type FeedPrefs} from '../../lib/feed';
 import type {LibraryItem} from '../../lib/useLibrary';
 
-const themeOrder=['Gameplay','IRL','Vlog','Humor','Desafios','Música','Infantil','Esportes','Educação','Culinária & DIY','Filmes & Séries','Notícias & TV'];
+const themeOrder=['Gameplay','IRL','Vlog','Humor','Desafios','Música','Esportes','Educação','Culinária & DIY','Filmes & Séries','Notícias & TV'];
 const toggle=(list:string[],v:string)=>list.includes(v)?list.filter(x=>x!==v):[...list,v];
 
 function Chips({title,hint,options,selected,onToggle}:{title:string;hint?:string;options:{id:string;label:string;note?:string}[];selected:string[];onToggle:(id:string)=>void}){

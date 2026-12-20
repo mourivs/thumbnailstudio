@@ -18,7 +18,7 @@ function PlanCard({plan,index,tilt}:{plan:GlassPlan;index:number;tilt:boolean}){
  const move=(e:PointerEvent<HTMLElement>)=>{if(!tilt)return;const r=e.currentTarget.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
   ry.set((px-.5)*9);rx.set((.5-py)*7);gx.set(e.clientX-r.left);gy.set(e.clientY-r.top);if(!glare)setGlare(true)};
  const leave=()=>{rx.set(0);ry.set(0);setGlare(false)};
- return <li className={'gp-slot'+(plan.popular?' is-popular':'')} style={{'--gp-d':`${.1+index*.12}s`} as CSSProperties} onPointerMove={move} onPointerLeave={leave}>
+ return <li className={'gp-slot'+(plan.popular?' is-popular':'')} data-plan={plan.id} style={{'--gp-d':`${.1+index*.12}s`} as CSSProperties} onPointerMove={move} onPointerLeave={leave}>
   <motion.article className="gp-card" aria-labelledby={'gp-'+plan.id} style={{rotateX:rx,rotateY:ry,transformPerspective:1100}}>
    <div className="gp-rim" aria-hidden="true"><i/></div>
    <div className="gp-sheen" aria-hidden="true"/>

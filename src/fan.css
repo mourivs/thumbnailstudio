@@ -12,9 +12,20 @@
 .fan-arrow{position:absolute;top:50%;translate:0 -50%;z-index:20;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff22;background:#15181dd9;color:#e8eaee;transition:background 140ms,border-color 140ms}
 .fan-arrow:hover{background:#1d2127;border-color:#ffffff44}.fan-arrow.left{left:4px}.fan-arrow.right{right:4px}
 .fan-caption{text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center}
-.fan-caption h2{font-family:"Cormorant Garamond",serif;font-size:clamp(17px,2.2cqw + 11px,22px);font-weight:600;color:var(--warm);line-height:1.25}
+.fan-caption h2{font-family:var(--font-display);font-size:clamp(17px,2.2cqw + 11px,22px);font-weight:600;color:var(--warm);line-height:1.25}
 .fan-caption p{font-size:13px;color:#b0b5bf;max-width:46ch}
 .fan-actions{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;min-height:38px}
 .fan-used{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-size:13px}.fan-count{font-size:11px;letter-spacing:1.5px;color:var(--muted)}
 @container (max-width:560px){.fan-stage{height:44cqw}.fan-card{--w:64cqw;--step:30cqw;--pull:0cqw}.fan-card[data-far]{display:none}.fan-arrow{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.fan-card,.fan-arrow{transition:none}}
+
+/* Barra da roleta: o que está sendo mostrado + embaralhar + configurar. */
+.fan-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 -2px}
+.fan-filter{flex:1;min-width:0;font-size:13px;color:var(--muted)}.fan-filter b{color:var(--warm);font-weight:600}
+.fan-tool{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #ffffff1f;background:#ffffff08;color:var(--warm);font:500 13px/1 "Space Grotesk",sans-serif;cursor:pointer;transition:border-color .2s,background .2s,transform .3s cubic-bezier(.2,1.4,.4,1)}
+.fan-tool:hover{border-color:#ed988866;background:#ed988812}.fan-tool:active{transform:scale(.95)}
+.fan-tool:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.fan-tool:first-of-type svg{transition:transform .5s cubic-bezier(.16,1,.3,1)}.fan-tool:first-of-type:active svg{transform:rotate(180deg)}
+.fan-card{animation:fan-deal .5s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d)*60ms)}
+@keyframes fan-deal{from{opacity:0;translate:0 18px}}
+@media(prefers-reduced-motion:reduce){.fan-card,.fan-tool svg{animation:none;transition:none}}

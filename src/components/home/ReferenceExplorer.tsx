@@ -1,4 +1,5 @@
-﻿import {Fragment,useEffect,useMemo,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent,type MouseEvent} from 'react';
+﻿import {matches} from '../../lib/userPrefs';
+import {Fragment,useEffect,useMemo,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent,type MouseEvent} from 'react';
 import {Check,ChevronLeft,ChevronRight,Folder as FolderIcon,FolderPlus,Heart,Bookmark,LayoutGrid,GalleryHorizontal,SlidersHorizontal,Maximize2,Search,Pencil,Trash2,Layers,Tv,Sparkles,X,GripVertical} from 'lucide-react';
 import {useCollection,folderCount,type Folder} from '../../lib/collection';
 import type {useLibrary} from '../../lib/useLibrary';
@@ -16,7 +17,7 @@ import {useFeedPrefs,feedActive,matchesFeed} from '../../lib/feed';
 type Scope='all'|'styles'|'channels'|'favorites'|'saved'|`folder:${string}`;
 type Sort='default'|'name'|'saved'|'views'|'viral'|'country';
 type View='fan'|'grid';
-const themeOrder=['Gameplay','IRL','Vlog','Humor','Desafios','Música','Infantil','Esportes','Educação','Culinária & DIY','Filmes & Séries','Notícias & TV'];
+const themeOrder=['Gameplay','IRL','Vlog','Humor','Desafios','Música','Esportes','Educação','Culinária & DIY','Filmes & Séries','Notícias & TV'];
 const compact=new Intl.NumberFormat('pt-BR',{notation:'compact',maximumFractionDigits:1});
 const viewsLabel=(n?:number)=>n===undefined?'':compact.format(n)+' visualizações';
 const PAGE=12;
@@ -114,7 +115,7 @@ export function ReferenceExplorer({styleId,libraryId,onUseStyle,onUseLibrary,lib
  const pick=(next:Scope)=>{setScope(next);setNotice('')};
  const pressF=(e:KeyboardEvent,key:string)=>{
   const tag=(e.target as HTMLElement).tagName;
-  if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'){e.preventDefault();store.toggleFavorite(key)}
+  if(matches(e,'refFavorite')&&tag!=='INPUT'&&tag!=='TEXTAREA'&&tag!=='SELECT'){e.preventDefault();store.toggleFavorite(key)}
  };
  function tilt(e:PointerEvent<HTMLElement>){
   if(e.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;

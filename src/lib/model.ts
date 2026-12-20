@@ -1,5 +1,7 @@
+import type {LookLayer} from './looks';
 export type Family = 'Impacto' | '3D' | 'Recorte' | 'Gaming' | 'Editorial' | 'Vlog';
-export type PresetId = 'impact' | 'solid' | 'paper' | 'arcade' | 'headline' | 'marker' | 'chrome' | 'sticker';
+export type PresetId = 'impact' | 'solid' | 'paper' | 'arcade' | 'headline' | 'marker' | 'chrome' | 'sticker'
+  | 'clean' | 'comic' | 'modern' | 'neon' | 'block' | 'cartoon3d' | 'floor' | 'wall' | 'hero';
 export interface TextLayer {
   id: string; text: string; x: number; y: number; width: number; size: number;
   font: string; color: string; accent: string; outline: number; depth: number;
@@ -17,6 +19,8 @@ export interface LogoLayer { id: string; src: string; x: number; y: number; widt
 export interface Composition {
   background: string; texts: TextLayer[]; logo: LogoLayer | null; contrast: number; warmth: number;
   shapes?: ShapeLayer[]; saturation?: number; brightness?: number; vignette?: number;
+  /** Luz e textura (camadas de iluminação) e grão, de 0 a 1. */
+  looks?: LookLayer[]; grain?: number;
 }
 export interface Attachment { id: string; name: string; kind: 'photo' | 'frame' | 'script'; src?: string; content?: string }
 export interface Version { id: string; label: string; scene: Composition; date: string }
@@ -45,19 +49,35 @@ export const references: Reference[] = [
   { id: 'story', title: 'Uma história, dois olhares', description: 'Expressões e uma manchete que se completam.', niche: ['Gameplay', 'IRL'], image: '/assets/podcast.png', phrase: 'NINGUÉM\nESPERAVA' },
 ];
 export {fonts} from './fonts';
-export const presets: {id: PresetId; name: string; family: Family; sample: string; font: string; color: string; accent: string}[] = [
-  {id:'impact', name:'Impacto', family:'Impacto', sample:'BAM!', font:'Anton', color:'#fff6e9', accent:'#101114'},
-  {id:'solid', name:'3D sólido', family:'3D', sample:'WOW', font:'Anton', color:'#ffe6a3', accent:'#c44731'},
-  {id:'paper', name:'Papel recortado', family:'Recorte', sample:'HEY!', font:'Barlow Condensed', color:'#141519', accent:'#fff5dd'},
-  {id:'arcade', name:'Arcade', family:'Gaming', sample:'PLAY', font:'Silkscreen', color:'#ffffff', accent:'#9356fa'},
-  {id:'headline', name:'Manchete', family:'Editorial', sample:'AGORA', font:'Bebas Neue', color:'#141519', accent:'#f7d167'},
-  {id:'marker', name:'Marcador', family:'Vlog', sample:'OLHA!', font:'Permanent Marker', color:'#fff1d8', accent:'#17191d'},
-  {id:'chrome', name:'Metal', family:'3D', sample:'LEVEL', font:'Oswald', color:'#eef2ff', accent:'#535f7c'},
-  {id:'sticker', name:'Adesivo', family:'Recorte', sample:'OPA!', font:'Anton', color:'#ed9888', accent:'#fff7ef'},
+/**
+ * Estilos prontos. 2D: letra chapada com contorno, sombra e brilho. 3D: profundidade empilhada
+ * ou perspectiva real (inclinação e extrusão). Fontes escolhidas entre as mais usadas em thumbnails
+ * (Anton, Bebas Neue, Montserrat, Bangers, Poppins, Archivo Black, Luckiest Guy), todas Google Fonts com uso comercial livre.
+ */
+export interface Preset {id: PresetId; name: string; family: Family; dim: '2D' | '3D'; sample: string; font: string; color: string; accent: string;
+  depth?: number; outline?: number; shadow?: number; glow?: number; tiltX?: number; tiltY?: number; extrude?: number}
+export const presets: Preset[] = [
+  {id:'impact', name:'Impacto', family:'Impacto', dim:'2D', sample:'BAM!', font:'Anton', color:'#fff6e9', accent:'#101114'},
+  {id:'solid', name:'3D sólido', family:'3D', dim:'3D', sample:'WOW', font:'Anton', color:'#ffe6a3', accent:'#c44731'},
+  {id:'paper', name:'Papel recortado', family:'Recorte', dim:'2D', sample:'HEY!', font:'Barlow Condensed', color:'#141519', accent:'#fff5dd'},
+  {id:'arcade', name:'Arcade', family:'Gaming', dim:'2D', sample:'PLAY', font:'Silkscreen', color:'#ffffff', accent:'#9356fa'},
+  {id:'headline', name:'Manchete', family:'Editorial', dim:'2D', sample:'AGORA', font:'Bebas Neue', color:'#141519', accent:'#f7d167'},
+  {id:'marker', name:'Marcador', family:'Vlog', dim:'2D', sample:'OLHA!', font:'Permanent Marker', color:'#fff1d8', accent:'#17191d'},
+  {id:'chrome', name:'Metal', family:'3D', dim:'3D', sample:'LEVEL', font:'Oswald', color:'#eef2ff', accent:'#535f7c'},
+  {id:'sticker', name:'Adesivo', family:'Recorte', dim:'2D', sample:'OPA!', font:'Anton', color:'#ed9888', accent:'#fff7ef'},
+  {id:'clean', name:'Clássico', family:'Impacto', dim:'2D', sample:'TOP 10', font:'Montserrat', color:'#ffffff', accent:'#0b0c10', outline:7, shadow:12},
+  {id:'comic', name:'Quadrinho', family:'Vlog', dim:'2D', sample:'POW!', font:'Bangers', color:'#ffe14a', accent:'#d6261f', outline:7, shadow:4, depth:5},
+  {id:'modern', name:'Moderno', family:'Editorial', dim:'2D', sample:'NOVO', font:'Poppins', color:'#ffffff', accent:'#ff3d5a', outline:0, shadow:16, glow:6},
+  {id:'neon', name:'Neon', family:'Gaming', dim:'2D', sample:'LIVE', font:'Bungee', color:'#fff4ff', accent:'#ff2fd0', outline:0, shadow:0, glow:20},
+  {id:'block', name:'Bloco 3D', family:'3D', dim:'3D', sample:'GG', font:'Rubik Mono One', color:'#ffffff', accent:'#1f5fff', outline:3, depth:12},
+  {id:'cartoon3d', name:'Cartoon 3D', family:'3D', dim:'3D', sample:'UAU', font:'Luckiest Guy', color:'#86f25e', accent:'#0f4a1c', outline:5, depth:10},
+  {id:'floor', name:'Chão 3D', family:'3D', dim:'3D', sample:'FIM', font:'Archivo Black', color:'#ffd84a', accent:'#7a2d0c', outline:3, tiltX:50, extrude:30},
+  {id:'wall', name:'Parede 3D', family:'3D', dim:'3D', sample:'VEJA', font:'Anton', color:'#ffffff', accent:'#d92d26', outline:3, tiltY:-42, extrude:34},
+  {id:'hero', name:'Herói 3D', family:'3D', dim:'3D', sample:'EPIC', font:'Bowlby One SC', color:'#fff1c2', accent:'#b8321e', outline:3, tiltX:-24, tiltY:-30, extrude:42},
 ];
 export const clone = <T,>(value: T): T => structuredClone(value);
 export function sameComposition(a:Composition,b:Composition){
- const pick=(c:Composition)=>JSON.stringify([c.background,c.contrast,c.warmth,c.saturation??1,c.brightness??1,c.vignette??0,c.texts,c.shapes??[],c.logo&&[c.logo.src,c.logo.id,c.logo.x,c.logo.y,c.logo.width,c.logo.ratio]]);
+ const pick=(c:Composition)=>JSON.stringify([c.background,c.contrast,c.warmth,c.saturation??1,c.brightness??1,c.vignette??0,c.looks??[],c.grain??0,c.texts,c.shapes??[],c.logo&&[c.logo.src,c.logo.id,c.logo.x,c.logo.y,c.logo.width,c.logo.ratio]]);
  return pick(a)===pick(b);
 }
 export const shapeKinds:{id:ShapeKind;name:string;color:string}[]=[
@@ -79,8 +99,11 @@ export function createText(text='SEU TEXTO', id=crypto.randomUUID()): TextLayer 
 }
 export function applyPreset(layer: TextLayer, id: PresetId): TextLayer {
  const p=presets.find(p=>p.id===id)!;
- return {...layer,preset:id,font:p.font,color:p.color,accent:p.accent,
-  depth:id==='solid'||id==='chrome'?8:0,outline:id==='paper'||id==='headline'?0:4,shadow:3};
+ const perspective=(q?:Preset)=>Boolean(q&&(q.tiltX||q.tiltY||q.extrude));
+ const prev=presets.find(q=>q.id===layer.preset);
+ const tilt=perspective(p)?{tiltX:p.tiltX??0,tiltY:p.tiltY??0,extrude:p.extrude??0}:perspective(prev)?{tiltX:0,tiltY:0,extrude:0}:{};
+ return {...layer,...tilt,preset:id,font:p.font,color:p.color,accent:p.accent,
+  depth:p.depth??(id==='solid'||id==='chrome'?8:0),outline:p.outline??(id==='paper'||id==='headline'?0:4),shadow:p.shadow??3,glow:p.glow??0};
 }
 export function createProject(description: string, title: string, ref: Reference, attachments: Attachment[]): Project {
  const scene:Composition={background:ref.image,texts:[createText(ref.phrase)],logo:null,contrast:1,warmth:0};

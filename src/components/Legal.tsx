@@ -3,7 +3,7 @@
 import {useEffect,useState,type ReactNode} from 'react';
 import {Cloud,Database,FileCheck2,HardDrive,Image as ImageIcon,Lock,ScrollText,ShieldCheck,Sparkles,TriangleAlert,UserRound} from 'lucide-react';
 
-const UPDATED='14/12/2026';
+const UPDATED='20/12/2026';
 const CONTROLLER='[Nome ou razão social do responsável, CPF/CNPJ]';
 const DPO_EMAIL='[e-mail do encarregado de dados]';
 
@@ -48,6 +48,7 @@ const privacySections:Section[]=[
  {id:'quem',title:'Quem cuida dos seus dados',body:<p>O controlador é {CONTROLLER}. Dúvidas e pedidos sobre seus dados: {DPO_EMAIL}.</p>},
  {id:'quais',title:'Quais dados usamos',body:<><ul>
   <li><strong>Conta:</strong> nome, e-mail e foto do perfil Google, quando você entra com Google.</li>
+  <li><strong>Perfil do estúdio (opcional):</strong> nome de exibição, foto que você enviar (reduzida no seu aparelho), @ das redes sociais, ícone do site e atalhos de teclado. Ficam neste navegador e, quando você entra com Google, numa tabela privada da sua conta. Ninguém mais vê.</li>
   <li><strong>Uso de créditos:</strong> plano, créditos concedidos e gastos, datas.</li>
   <li><strong>Materiais do projeto:</strong> descrição, título, fotos, frames, roteiros e logos que você anexar.</li>
   <li><strong>Resultados:</strong> imagens geradas ou editadas, versões e camadas de texto.</li>
@@ -55,18 +56,19 @@ const privacySections:Section[]=[
  </ul><p>Fotos de rosto podem ser dados pessoais sensíveis quando usadas para identificar alguém. A detecção de rosto do editor roda no seu aparelho e não envia a imagem a ninguém.</p></>},
  {id:'para-que',title:'Para que usamos e com qual base legal',body:<><ul>
   <li>Criar e editar thumbnails que você pediu: execução do contrato (LGPD art. 7º, V).</li>
+  <li>Guardar seu perfil do estúdio e suas preferências: execução do contrato (art. 7º, V).</li>
   <li>Controlar créditos e prevenir fraude ou abuso: legítimo interesse (art. 7º, IX) e execução do contrato.</li>
   <li>Enviar fotos de pessoas para geração por IA: seu consentimento no momento da confirmação (art. 11, I), que pode ser retirado a qualquer momento.</li>
  </ul><p>Não vendemos seus dados e não usamos suas fotos para treinar modelos próprios.</p></>},
  {id:'compartilhamento',title:'Com quem compartilhamos',body:<><ul>
   <li><strong>Fornecedores de IA (OpenAI e Google):</strong> só depois que você confirma “Gerar com IA” ou uma correção. Eles recebem a descrição e os materiais daquele pedido.</li>
-  <li><strong>Supabase:</strong> conta e créditos, armazenados em São Paulo (sa-east-1).</li>
+  <li><strong>Supabase:</strong> conta, créditos, perfil do estúdio e preferências, armazenados em São Paulo (sa-east-1).</li>
   <li>Autoridades, quando houver obrigação legal.</li>
  </ul><p>Alguns fornecedores processam dados fora do Brasil. Nesses casos aplicamos as salvaguardas previstas na LGPD (art. 33).</p></>},
  {id:'prazo',title:'Por quanto tempo guardamos',body:<p>Projetos ficam até você excluí-los. A conta fica até você pedir a exclusão. Registros de segurança e de consumo podem ser mantidos pelo prazo legal necessário, sem o conteúdo das imagens.</p>},
  {id:'direitos',title:'Seus direitos',body:<p>Você pode confirmar, acessar, corrigir, levar seus dados para outro serviço, pedir a eliminação e retirar o consentimento. Em <a href="/?view=settings">Ajustes › Dados</a> há botões para baixar seus dados, apagar os dados deste navegador e excluir sua conta. Também pode reclamar à ANPD.</p>},
  {id:'seguranca',title:'Segurança',body:<p>Usamos conexão cifrada, acesso por conta com regras por usuário no banco de dados, limites de requisição e chaves de fornecedores guardadas apenas no servidor. Nenhum sistema é totalmente imune a falhas. Em caso de incidente relevante, avisaremos você e a ANPD.</p>},
- {id:'cookies',title:'Cookies e armazenamento local',body:<p>Usamos apenas armazenamento necessário: sessão de login, rascunhos, projetos e preferências no seu navegador. Não usamos cookies de publicidade.</p>},
+ {id:'cookies',title:'Cookies e armazenamento local',body:<p>Usamos apenas armazenamento necessário: sessão de login, rascunhos, projetos, perfil do estúdio e preferências no seu navegador. Ao sair da conta, o perfil é apagado deste navegador. Não usamos cookies de publicidade.</p>},
 ];
 
 const termsSections:Section[]=[

@@ -152,7 +152,7 @@
 .scene-v3 .scene-count{display:inline-flex;flex-direction:row;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;font-size:13px;border:1px solid #ffffff1f;background:#ffffff05}
 .scene-v3 .scene-count>span{font-size:14px;font-weight:600}
 .scene-v3 .scene-count.active{border-color:var(--coral);background:#ed98881c;color:#f6c2b5}
-.scene-sentence{font:500 clamp(19px,2vw,23px)/1.85 "Cormorant Garamond",serif;color:var(--warm);margin:0}
+.scene-sentence{font:500 clamp(19px,2vw,23px)/1.85 var(--font-display);color:var(--warm);margin:0}
 .scene-sentence-more{font-size:clamp(16px,1.6vw,19px);color:#d6cfc6}
 .scene-token{display:inline;padding:1px 8px;margin:0 1px;border-radius:8px;font:600 .82em/1.4 "Space Grotesk",sans-serif;color:#f6b4a5;background:#ed988814;border:1px dashed #ed988877;cursor:pointer;transition:background .16s,border-color .16s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .scene-token:hover{background:#ed988826}

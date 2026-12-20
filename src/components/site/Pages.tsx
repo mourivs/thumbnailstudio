@@ -1,57 +1,61 @@
 import {useEffect,useRef,useState} from 'react';
-import {ArrowRight,Check,Lock,LogIn,Mail,Compass,Search,ShieldCheck,Sparkles,Type} from 'lucide-react';
+import {ArrowRight,Check,LogIn,Mail,Compass,Search,ShieldCheck,Sparkles,Type} from 'lucide-react';
 import {plans,site,termsAccepted,acceptTerms} from '../../lib/site';
 import {useAccount} from '../../lib/account';
-import {EdgeBlurMarqueeHero,type EdgeBlurMarqueeImage} from '../ui/edge-blur-marquee-hero';
+import {HomeIntro} from './HomeIntro';
+import {fontCatalog} from '../../lib/fonts';
+import {presets} from '../../lib/model';
+import {HeroReel} from './HeroReel';
+import {useSmoothScroll} from '../../lib/smoothScroll';
 import {GlassPricing} from '../ui/glass-pricing';
 import {L,type Go} from './Shell';
+import {FaqChat,type Faq} from './FaqChat';
+import {FeatureReel} from './FeatureReel';
+import './pricing.css';
 
-/*
- * Faixa do hero: thumbnails compostas no próprio canvas (foto + manchete com contorno), como o estúdio faz.
- * Fotos de banco do Unsplash (licença comercial) e uma ilustração gerada para o projeto, sem pessoa real.
- * Não usar thumbnails de canais reais em página pública.
- */
-const u=(id:string,title:string,accent:string,alt:string,extra:Partial<EdgeBlurMarqueeImage>={}):EdgeBlurMarqueeImage=>({src:`https://images.unsplash.com/photo-${id}?w=720&q=70&auto=format&fit=crop`,title,accent,alt,...extra});
-const marquee:EdgeBlurMarqueeImage[][]=[
- [u('1542751371-adc38448a05e','SETUP DE\nR$ 500','#ffd84a','Setup de jogos com luz neon'),{src:'/assets/burger-demo.png',title:'ISSO É UM\nHAMBÚRGUER?',accent:'#ff5a4e',alt:'Ilustração gerada para demonstração',align:'left'},u('1516035069371-29a1b244cc32','A CÂMERA QUE\nMUDOU TUDO','#5ee0b0','Câmera sobre a mesa',{font:'"Bebas Neue", sans-serif'}),u('1598550476439-6847785fcea6','PODCAST\nSEM CORTES','#ff5a4e','Microfone de podcast',{align:'right'}),u('1550745165-9bc0b252726f','O CONSOLE\nPROIBIDO','#7cc4ff','Console retrô')],
- [u('1574717024653-61fd2cf4d44d','EDITEI EM\n24 HORAS','#ffd84a','Edição de vídeo no computador',{align:'right'}),u('1511512578047-dfb367046420','ZEREI SEM\nPERDER','#5ee0b0','Controle de videogame',{font:'"Oswald", sans-serif'}),u('1478737270239-2f02b77fc618','GRAVEI UM\nÁLBUM','#ff5a4e','Estúdio de gravação'),u('1492691527719-9d1e07e534b4','FUI LONGE\nDEMAIS','#ffd84a','Fotógrafo ao ar livre',{align:'right'})],
- [u('1593508512255-86ab42a8e620','VIREI PRO EM\n30 DIAS','#7cc4ff','Jogador com headset'),u('1526170375885-4d8ecf77b99f','FOTO DE\n1970','#ffd84a','Câmera antiga',{font:'"Bebas Neue", sans-serif',align:'right'}),u('1559526324-4b87b5e36e44','MINHA MESA\nPERFEITA','#5ee0b0','Mesa de trabalho criativa'),u('1612287230202-1ff1d85d1bdf','LUZ DE\nCINEMA','#ff5a4e','Luzes de estúdio',{align:'right'})],
-];
+// Faixa do hero: thumbnails originais geradas para o projeto (ver heroThumbs.ts).
 const how=[
  {n:'01',title:'Descreva o vídeo',text:'Uma frase basta. Anexe fotos, frames ou o roteiro se quiser dar mais contexto.'},
  {n:'02',title:'Escolha a referência',text:'Navegue por thumbnails reais organizadas por nicho, país e canal. A referência guia composição e ritmo, não é copiada.'},
  {n:'03',title:'Gere e ajuste',text:'Uma imagem por pedido confirmado. O texto vem em camadas: troque fonte, cor e posição e exporte em até 4K.'},
 ];
-const fontSamples:[string,string][]=[['"Anton", sans-serif','fs-stroke'],['"Bebas Neue", sans-serif','fs-box'],['"Oswald", sans-serif','fs-shadow'],['"Barlow Condensed", sans-serif','fs-grad']];
 
-const faq:[string,string][]=[
- ['Preciso saber escrever prompt?','Não. Você descreve o vídeo com suas palavras, escolhe uma referência de estilo e o estúdio monta o pedido.'],
- ['Meu rosto fica parecido?','Esse é um requisito de qualidade do estúdio, mas a IA pode errar. Revise cada resultado; você pode proteger o rosto em correções por área e voltar a qualquer versão.'],
- ['O texto da thumbnail é editável?','Sim. Textos adicionados no editor são camadas editáveis com 24 fontes e 8 estilos. Texto pedido para a IA desenhar faz parte da imagem.'],
- ['O que gasta crédito?','Só gerar ou corrigir com IA, sempre depois da sua confirmação. Editar texto, logo, ajustes e baixar não gastam crédito.'],
- ['Meus projetos são públicos?','Não. Projetos são privados por padrão. Nada é publicado sem uma ação sua.'],
- ['Vocês garantem mais visualizações?','Não. Uma boa thumbnail ajuda, mas nenhum serviço pode garantir cliques ou viralização.'],
+const faq:Faq[]=[
+ ['Preciso saber escrever prompt?','Não. Você descreve o vídeo com suas palavras, escolhe uma referência de estilo e o estúdio monta o pedido.','Prompt'],
+ ['Meu rosto fica parecido?','Esse é um requisito de qualidade do estúdio, mas a IA pode errar. Revise cada resultado; você pode proteger o rosto em correções por área e voltar a qualquer versão.','Meu rosto'],
+ ['O texto da thumbnail é editável?',`Sim. Textos adicionados no editor são camadas editáveis com ${fontCatalog.length} fontes e ${presets.length} estilos. Texto pedido para a IA desenhar faz parte da imagem.`,'Texto editável'],
+ ['O que gasta crédito?','Só gerar ou corrigir com IA, sempre depois da sua confirmação. Editar texto, logo, ajustes e baixar não gastam crédito.','Créditos'],
+ ['Meus projetos são públicos?','Não. Projetos são privados por padrão. Nada é publicado sem uma ação sua.','Privacidade'],
+ ['Vocês garantem mais visualizações?','Não. Uma boa thumbnail ajuda, mas nenhum serviço pode garantir cliques ou viralização.','Visualizações'],
 ];
 
 function HowItWorks(){
  const [step,setStep]=useState(0);const refs=useRef<(HTMLLIElement|null)[]>([]);
- useEffect(()=>{if(typeof IntersectionObserver==='undefined')return;
-  const io=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)setStep(Number((e.target as HTMLElement).dataset.step))},{rootMargin:'-45% 0px -45% 0px'});
-  refs.current.forEach(el=>el&&io.observe(el));return()=>io.disconnect()},[]);
+ // Só para experimentar: o texto e a resolução escolhidos aqui não geram nada.
+ const [brief,setBrief]=useState('Provei o hambúrguer mais estranho de Tóquio: pão preto, frango gigante.');const [res,setRes]=useState('4K');
+ // O passo só troca quando o texto do card chega no centro da tela (onde fica o palco), nunca no meio do caminho.
+ useEffect(()=>{let raf=0;
+  const tick=()=>{raf=0;const mid=window.innerHeight/2;let next=0;
+   refs.current.forEach((el,i)=>{const t=el?.querySelector('button');if(!t)return;const r=t.getBoundingClientRect();if(r.top+r.height/2<=mid+4)next=i});
+   setStep(s=>s===next?s:next)};
+  const on=()=>{if(!raf)raf=requestAnimationFrame(tick)};tick();
+  window.addEventListener('scroll',on,{passive:true});window.addEventListener('resize',on);
+  return()=>{cancelAnimationFrame(raf);window.removeEventListener('scroll',on);window.removeEventListener('resize',on)}},[]);
  return <section className="how" aria-labelledby="how-title">
   <div className="how-intro"><p className="eyebrow">Como funciona</p><h2 id="how-title">Do briefing à thumbnail editável, em três passos.</h2></div>
   <div className="how-grid">
-   <div className={'how-stage s'+step} aria-hidden="true">
+   <div className={'how-stage s'+step}>
     <div className="how-frame keep-colors">
      <img src="/assets/burger-demo.png" alt="" className="how-img" width={1672} height={941}/>
-     <div className="how-guides"><i/><i/><i/><i/><b className="how-box how-box-a">objeto</b><b className="how-box how-box-b">reação</b></div>
-     <div className="how-brief"><span>Briefing</span><p>Provei o hambúrguer mais estranho de Tóquio: pão preto, frango gigante.<i className="how-caret"/></p></div>
-     <div className="how-layer"><span className="how-text">ISSO É UM<br/><em>HAMBÚRGUER?</em></span><i className="h1"/><i className="h2"/><i className="h3"/><i className="h4"/><small>Texto · Anton · editável</small></div>
+     <div className="how-guides" aria-hidden="true"><i/><i/><i/><i/><b className="how-box how-box-a">objeto</b><b className="how-box how-box-b">reação</b></div>
+     <label className="how-brief" inert={step!==0}><span>Briefing · exemplo, não gera imagem</span>
+      <textarea value={brief} onChange={e=>setBrief(e.target.value.slice(0,160))} rows={3} spellCheck={false} placeholder="Descreva seu vídeo em uma frase"/></label>
+     <div className="how-layer" aria-hidden="true"><span className="how-text">ISSO É UM<br/><em>HAMBÚRGUER?</em></span><i className="h1"/><i className="h2"/><i className="h3"/><i className="h4"/><small>Texto · Anton · editável</small></div>
     </div>
     <ul className="how-meta">
-     <li className="m0">1 frase · 3 fotos anexadas</li>
-     <li className="m1">Referência: reação + objeto em destaque</li>
-     <li className="m2"><span>720p</span><span>1080p</span><span>1440p</span><span className="on">4K</span></li>
+     <li className="m0" aria-hidden={step!==0}>1 frase · 3 fotos anexadas</li>
+     <li className="m1" aria-hidden={step!==1}>Referência: reação + objeto em destaque</li>
+     <li className="m2" inert={step!==2} role="radiogroup" aria-label="Resolução de exemplo">{['720p','1080p','1440p','4K'].map(r=><button key={r} type="button" role="radio" aria-checked={res===r} className={res===r?'on':''} onClick={()=>setRes(r)}>{r}</button>)}</li>
     </ul>
     <p className="how-cap">Ilustração gerada para demonstração, sem pessoa real.</p>
    </div>
@@ -61,46 +65,20 @@ function HowItWorks(){
  </section>;
 }
 
-function Bento(){
- return <section className="bento" aria-labelledby="bento-title">
-  <div className="how-intro"><p className="eyebrow">Recursos</p><h2 id="bento-title">Feito para quem posta toda semana.</h2></div>
-  <ul className="bento-grid">
-   <li className="b-fonts"><h3>24 fontes, 8 estilos</h3><p>Texto em camadas, nunca queimado na imagem.</p>
-    <div className="fs-stack keep-colors" aria-hidden="true">{fontSamples.map(([f,c])=><span key={c} className={c} style={{fontFamily:f}}>QUE DUPLA!</span>)}</div></li>
-   <li className="b-face"><div className="face-art keep-colors" aria-hidden="true"><img src="/assets/burger-demo.png" alt="" loading="lazy"/><i className="face-ring"><b>rosto preservado</b></i><i className="face-area"><b>área corrigida</b></i></div>
-    <h3>Rosto protegido</h3><p>Na correção por área, o rosto fica fora da máscara, detectado no seu navegador.</p></li>
-   <li className="b-res"><h3>Até 4K</h3><p>Upscale sem gastar crédito, nos planos Intermediário e Avançado.</p>
-    <div className="res-ladder" aria-hidden="true">{[['720p',33],['1080p',50],['1440p',67],['4K',100]].map(([l,w])=><span key={l} style={{width:w+'%'}}><b>{l}</b></span>)}</div></li>
-   <li className="b-vers"><div className="vers-art keep-colors" aria-hidden="true">{['v1','v2','v3'].map(v=><figure key={v}><img src="/assets/burger-demo.png" alt="" loading="lazy"/><figcaption>{v}</figcaption></figure>)}</div>
-    <h3>Versões e desfazer</h3><p>Compare lado a lado e volte para qualquer versão.</p></li>
-   <li className="b-priv"><Lock size={22}/><h3>Privado por padrão</h3><p>Nada é publicado sem uma ação sua.</p></li>
-   <li className="b-lib"><h3>Biblioteca de referências</h3><p>Filtre por nicho, país e canal e comece de um estilo que já funciona.</p>
-    <div className="lib-facets" aria-hidden="true"><span>Nicho</span><span>País</span><span>Canal</span></div></li>
-  </ul>
- </section>;
-}
-
 export function Landing({go}:{go:Go}){
+ useSmoothScroll();
  return <main className="landing-root">
-  <EdgeBlurMarqueeHero rowImages={marquee} label="Thumbnails ilustrativas montadas com fotos de banco" className="landing-marquee" backdropWidth={66} backdropHeight={72} backdropSoftness={14} backdropOpacity={90} backdropBlur={14} cardWidth={380} cardHeight={214} phoneCardWidth={240} phoneCardHeight={135} phoneRowGap={180} rainbow={40}>
-   <div className="landing-hero">
-    <p className="eyebrow">Estúdio de thumbnails para YouTube</p>
-    <h1>A thumbnail do seu vídeo, no estilo dos canais que mais crescem no seu nicho.</h1>
-    <p className="landing-lead">Descreva o vídeo, escolha uma referência e receba uma imagem pronta para editar, com texto em camadas e o seu rosto como requisito de qualidade.</p>
-    <div className="landing-cta"><L to="entrar" go={go} className="primary-button">Começar grátis<ArrowRight size={16}/></L><L to="precos" go={go} className="outline-button">Ver planos</L></div>
-    <p className="landing-note">3 créditos por dia no plano grátis. Sem cartão.</p>
-   </div>
-  </EdgeBlurMarqueeHero>
+  <HomeIntro go={go}/>
+  <HeroReel go={go}/>
   <div className="site-page landing">
    <HowItWorks/>
-   <Bento/>
-   <section className="landing-faq"><h2>Perguntas frequentes</h2><FaqList/></section>
+   <FeatureReel/>
+   <section className="landing-faq" aria-labelledby="faq-title"><div className="how-intro"><p className="eyebrow">Dúvidas</p><h2 id="faq-title">Pergunte ao estúdio.</h2></div><FaqChat items={faq}/></section>
    <section className="landing-final"><h2>Sua próxima thumbnail começa com uma frase.</h2><L to="entrar" go={go} className="primary-button">Começar grátis<ArrowRight size={16}/></L></section>
   </div>
  </main>;
 }
 
-function FaqList(){return <div className="faq-list">{faq.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>}
 
 const tiers=[{k:'Avançado',t:'1º crédito do dia',c:'tier-adv'},{k:'Intermediário',t:'2º crédito do dia',c:'tier-mid'},{k:'Grátis',t:'3º crédito do dia',c:'tier-free'}];
 const compare:[string,(p:typeof plans[number])=>string|boolean][]=[
@@ -117,7 +95,7 @@ export function Pricing({go}:{go:Go}){
   <header className="pricing2-hero">
    <div className="pricing2-copy">
     <p className="eyebrow">Planos</p>
-    <h1>3 créditos por dia. Todo dia. Mesmo no grátis.</h1>
+    <h1 className="p-title"><span className="p-big" aria-hidden="true">3</span><span><span className="sr-only">3 </span>créditos por dia.<br/><em>Todo dia.</em> Mesmo no grátis.</span></h1>
     <p className="legal2-lead">O primeiro crédito do dia usa o nível mais alto. Planos pagos somam créditos bônus. Editar texto, logo e exportar nunca gasta crédito.</p>
    </div>
    <div className="meter" aria-hidden="true">
@@ -151,7 +129,7 @@ export function Pricing({go}:{go:Go}){
  </main>;
 }
 
-const helpTopics:{id:string;title:string;icon:typeof Compass;items:[string,string][]}[]=[
+const helpTopics:{id:string;title:string;icon:typeof Compass;items:Faq[]}[]=[
  {id:'comecar',title:'Começar',icon:Compass,items:[
   ['Preciso saber design?','Não. Você descreve o vídeo, escolhe uma referência e recebe uma imagem pronta para ajustar.'],
   ['O que é uma referência?','Uma thumbnail de um canal do seu nicho. A IA segue composição e ritmo; rosto, texto e marca não são copiados.'],
@@ -175,22 +153,28 @@ const helpTopics:{id:string;title:string;icon:typeof Compass;items:[string,strin
 ];
 
 export function Help({go}:{go:Go}){
- const [q,setQ]=useState('');
+ const [q,setQ]=useState(''),[topic,setTopic]=useState(helpTopics[0].id);
  const norm=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const nq=norm(q.trim());
- const topics=helpTopics.map(t=>({...t,items:nq?t.items.filter(([a,b])=>norm(a+' '+b).includes(nq)):t.items})).filter(t=>t.items.length);
- const count=topics.reduce((n,t)=>n+t.items.length,0);
+ const hits:Faq[]=nq?helpTopics.flatMap(t=>t.items).filter(([a,b])=>norm(a+' '+b).includes(nq)):[];
+ const current=helpTopics.find(t=>t.id===topic)??helpTopics[0];
+ const tabKeys=(e:React.KeyboardEvent<HTMLDivElement>)=>{const i=helpTopics.findIndex(t=>t.id===topic),n=helpTopics.length;
+  const j=e.key==='ArrowRight'||e.key==='ArrowDown'?(i+1)%n:e.key==='ArrowLeft'||e.key==='ArrowUp'?(i-1+n)%n:e.key==='Home'?0:e.key==='End'?n-1:-1;
+  if(j<0)return;e.preventDefault();setTopic(helpTopics[j].id);(e.currentTarget.querySelectorAll('button')[j] as HTMLButtonElement|undefined)?.focus()};
  return <main className="help2">
   <header className="help2-hero">
    <p className="eyebrow">Ajuda</p>
    <h1>Como podemos ajudar?</h1>
    <label className="help2-search"><Search size={18} aria-hidden="true"/><span className="sr-only">Buscar na ajuda</span>
     <input type="search" value={q} onChange={e=>setQ(e.target.value)} placeholder="Busque por créditos, 4K, rosto, referência…"/></label>
-   <p className="help2-count" role="status">{nq?count?`${count} ${count===1?'resposta':'respostas'} para “${q.trim()}”`:`Nada sobre “${q.trim()}”. Tente outra palavra.`:''}</p>
+   <p className="help2-count" role="status">{nq?hits.length?`${hits.length} ${hits.length===1?'resposta':'respostas'} para “${q.trim()}”`:`Nada sobre “${q.trim()}”. Tente outra palavra.`:''}</p>
   </header>
-  {!nq&&<nav className="help2-topics" aria-label="Assuntos">{helpTopics.map(({id,title,icon:Icon,items},i)=><a key={id} href={'#'+id} style={{'--i':i} as React.CSSProperties}><span><Icon size={20}/></span><b>{title}</b><small>{items.length} respostas</small></a>)}</nav>}
-  <div className="help2-groups">{topics.map(({id,title,items})=><section key={id} id={id} aria-labelledby={id+'-t'}><h2 id={id+'-t'}>{title}</h2>
-   <div className="faq-list">{items.map(([a,b])=><details key={a} open={Boolean(nq)}><summary>{a}</summary><p>{b}</p></details>)}</div></section>)}</div>
+  {nq?(hits.length>0&&<FaqChat key={nq} items={hits} label="Resultados da busca"/>):<section className="help2-desk" aria-label="Perguntas por assunto">
+   <div className="help2-index" role="tablist" aria-label="Assuntos" onKeyDown={tabKeys}>{helpTopics.map(({id,title,icon:Icon,items},i)=>
+    <button key={id} type="button" role="tab" aria-selected={id===topic} tabIndex={id===topic?0:-1} className={id===topic?'on':''} onClick={()=>setTopic(id)} style={{'--i':i} as React.CSSProperties}>
+     <span className="hx-n">{String(i+1).padStart(2,'0')}</span><span className="hx-t"><b>{title}</b><small>{items.length} respostas</small></span><Icon size={18} aria-hidden="true" className="hx-i"/></button>)}</div>
+   <FaqChat key={current.id} items={current.items} label={current.title}/>
+  </section>}
   <section className="help2-contact"><div><h2>Não achou?</h2>
    {site.supportEmail?<p>Escreva para a gente. Diga o que fazia, o que esperava e, se puder, mande um print. Não envie senhas nem dados de pagamento.</p>:<p>O canal de suporte será publicado antes da abertura do beta.</p>}</div>
    <div className="help2-contact-actions">{site.supportEmail&&<a className="primary-button" href={'mailto:'+site.supportEmail+'?subject='+encodeURIComponent('Problema no Thumbnail Studio')}><Mail size={15}/>Escrever para o suporte</a>}

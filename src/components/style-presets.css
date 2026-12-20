@@ -1,0 +1,11 @@
+/* Prévias dos estilos de texto 2D e 3D no painel Estilos */
+.preset-clean{color:#fff;-webkit-text-stroke:2px #0b0c10;paint-order:stroke fill;text-shadow:0 4px 8px #000c;font-size:25px}
+.preset-comic{color:#ffe14a;-webkit-text-stroke:2px #111;paint-order:stroke fill;text-shadow:2px 2px #d6261f,3px 3px #d6261f,4px 4px #111;transform:rotate(-4deg)}
+.preset-modern{color:#fff;text-shadow:0 0 10px #ff3d5a99,0 6px 14px #000;letter-spacing:-.02em}
+.preset-neon{color:#fff4ff;text-shadow:0 0 4px #ff2fd0,0 0 12px #ff2fd0,0 0 24px #ff2fd0;font-size:25px}
+.preset-block{color:#fff;font-size:24px;-webkit-text-stroke:1px #0a1a4a;text-shadow:1px 1px #1f5fff,2px 2px #1f5fff,3px 3px #1a50d8,4px 4px #1642b4,5px 5px #123590,6px 6px #0a1a4a}
+.preset-cartoon3d{color:#86f25e;-webkit-text-stroke:1.5px #0f4a1c;text-shadow:1px 2px #0f4a1c,2px 4px #0f4a1c,3px 6px #0b3514;transform:rotate(-3deg)}
+.preset-floor{color:#ffd84a;-webkit-text-stroke:1px #2a1004;text-shadow:0 1px #7a2d0c,0 2px #7a2d0c,0 3px #6a250a,0 4px #571e08;transform:perspective(120px) rotateX(38deg)}
+.preset-wall{color:#fff;-webkit-text-stroke:1px #400;text-shadow:-1px 1px #d92d26,-2px 2px #c4271f,-3px 3px #a51f19,-4px 4px #7d1611;transform:perspective(120px) rotateY(-32deg)}
+.preset-hero{color:#fff1c2;font-size:24px;-webkit-text-stroke:1px #3a0c05;text-shadow:1px 1px #b8321e,2px 2px #b8321e,3px 3px #9a2a18,4px 4px #7a2012;transform:perspective(120px) rotateX(-16deg) rotateY(-20deg)}
+.preset-tile{overflow:hidden}

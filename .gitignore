@@ -17,3 +17,6 @@ public/vendor/mediapipe/wasm/
 # Saídas da suíte de QA
 design/auditoria-integral/qa-final-cache/
 design/auditoria-integral/qa-final-results/
+
+# Cache local da ferramenta de revisão de design
+.impeccable/

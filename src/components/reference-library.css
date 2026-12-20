@@ -7,7 +7,7 @@
 .lib-v2 .lib-lead strong{color:var(--warm);font-weight:600}
 .lib-stats{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:4px}
 .lib-stat{display:inline-flex;align-items:baseline;gap:7px;padding:8px 14px;border:1px solid #ffffff1a;border-radius:999px;background:#ffffff06;font-size:13px;color:var(--muted)}
-.lib-stat b{font:600 20px/1 "Cormorant Garamond",serif;color:var(--warm)}
+.lib-stat b{font:600 20px/1 var(--font-display);color:var(--warm)}
 .lib-cap{align-items:center}
 .lib-meter{width:90px;height:6px;border-radius:9px;background:#ffffff14;overflow:hidden}
 .lib-meter i{display:block;height:100%;min-width:3px;border-radius:inherit;background:linear-gradient(90deg,#f6b3a3,var(--coral));transition:width .6s cubic-bezier(.16,1,.3,1)}
@@ -27,7 +27,7 @@
 .lib-steps li{position:relative;display:grid;gap:6px;padding:20px;border:1px solid #ffffff17;border-radius:16px;background:linear-gradient(180deg,#ffffff08,#ffffff02);color:var(--coral);animation:lib-rise .5s cubic-bezier(.16,1,.3,1) calc(var(--i)*80ms) both}
 .lib-steps strong{color:var(--warm);font-size:15px;margin-top:6px}
 .lib-steps small{color:var(--muted);font-size:13px;line-height:1.5}
-.lib-step-n{position:absolute;top:16px;right:18px;font:600 26px/1 "Cormorant Garamond",serif;color:#ffffff24}
+.lib-step-n{position:absolute;top:16px;right:18px;font:600 26px/1 var(--font-display);color:#ffffff24}
 @keyframes lib-rise{from{opacity:0;transform:translateY(8px)}}
 
 /* Importação */
@@ -80,7 +80,7 @@
 .lib-channel small{padding:0 4px;color:var(--muted)}
 .lib-footnote{margin-top:28px;font-size:12px!important;color:var(--muted)!important}
 
-@media(max-width:700px){.lib-steps{grid-template-columns:1fr}.lib-ribbon-card{width:160px}.lib-ribbon{margin-inline:-20px}.lib-go{justify-self:stretch}}
+@media(max-width:700px){.lib-steps{grid-template-columns:1fr}.lib-ribbon-card{width:160px}.lib-ribbon{margin-inline:calc(50% - 50vw)}.lib-go{justify-self:stretch}}
 @media(prefers-reduced-motion:reduce){.lib-ribbon-track,.lib-steps li,.lib-handles li,.lib-job-bar i,.spin{animation:none}.lib-ribbon{overflow-x:auto}.lib-channel,.lib-meter i{transition:none}}
 /* Campo de canais: sugestões com foto + cartões dos canais reconhecidos */
 .ch-field{display:grid;gap:14px}

@@ -1,3 +1,4 @@
+import {drawLooks} from './looks';
 import {fontWeight} from './fonts';
 import type {Composition, TextLayer, ShapeLayer} from './model';
 const canvasWeight=fontWeight;
@@ -36,6 +37,8 @@ export function textBounds(ctx:CanvasRenderingContext2D,l:TextLayer):Bounds {
  prepare(ctx,l);const lines=linesOf(ctx,l);
  return {x:l.x-12,y:l.y-10,width:l.width+24,height:lines.length*l.size*1.16+20+l.depth};
 }
+// Escurece uma cor #rrggbb (0 = igual, 1 = preto): borda da profundidade no tom do próprio 3D.
+function shade(hex:string,k:number){const m=/^#?([0-9a-f]{6})$/i.exec(hex);if(!m)return '#1a0d0b';const n=parseInt(m[1],16);const f=(v:number)=>Math.round(v*(1-k)).toString(16).padStart(2,'0');return '#'+f(n>>16&255)+f(n>>8&255)+f(n&255)}
 function drawTextBody(ctx:CanvasRenderingContext2D,l:TextLayer,pixelScale=1){
  ctx.save();prepare(ctx,l);
  const lines=linesOf(ctx,l);
@@ -60,12 +63,12 @@ function drawTextBody(ctx:CanvasRenderingContext2D,l:TextLayer,pixelScale=1){
    if(l.glow){ctx.save();ctx.shadowColor=l.accent;ctx.shadowBlur=l.glow*2*pixelScale;ctx.shadowOffsetY=0;ctx.fillStyle=l.accent;ctx.fillText(line,x,y,l.width);ctx.fillText(line,x,y,l.width);ctx.restore();}
    ctx.shadowColor='#000b';ctx.shadowBlur=l.shadow*pixelScale;ctx.shadowOffsetY=l.shadow/2*pixelScale;
    if(l.preset==='sticker'){ctx.strokeStyle=l.accent;ctx.lineWidth=l.outline+14;ctx.strokeText(line,x,y,l.width);}
-   if(l.preset==='solid'||l.preset==='chrome'){
-    ctx.fillStyle=l.accent;ctx.strokeStyle='#1a0d0b';ctx.lineWidth=l.outline;
+   if(l.depth>0){
+    ctx.fillStyle=l.accent;ctx.strokeStyle=l.preset==='solid'||l.preset==='chrome'?'#1a0d0b':shade(l.accent,.55);ctx.lineWidth=l.outline;
     for(let d=l.depth;d>0;d--){if(l.outline)ctx.strokeText(line,x+d*.75,y+d,l.width);ctx.fillText(line,x+d*.75,y+d,l.width);}
    }
    if(l.preset==='arcade'){ctx.fillStyle=l.accent;ctx.fillText(line,x+5,y+5,l.width);ctx.fillStyle='#55dbf8';ctx.fillText(line,x-3,y-2,l.width);}
-   if(['solid','chrome','sticker','arcade'].includes(l.preset)){ctx.shadowBlur=0;ctx.shadowOffsetY=0;}
+   if(l.depth>0||['sticker','arcade'].includes(l.preset)){ctx.shadowBlur=0;ctx.shadowOffsetY=0;}
    ctx.strokeStyle='#171211';ctx.lineWidth=l.outline;
    if(l.outline&&l.preset!=='sticker')ctx.strokeText(line,x,y,l.width);
    if(l.preset==='chrome'){
@@ -198,6 +201,7 @@ export async function renderScene(canvas:HTMLCanvasElement,scene:Composition,wid
  }
  if(scene.warmth){ctx.fillStyle=`rgba(236,125,42,${scene.warmth})`;ctx.fillRect(0,0,WIDTH,HEIGHT);}
  if(scene.vignette){const g=ctx.createRadialGradient(WIDTH/2,HEIGHT/2,HEIGHT*.35,WIDTH/2,HEIGHT/2,WIDTH*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${scene.vignette})`);ctx.fillStyle=g;ctx.fillRect(0,0,WIDTH,HEIGHT);}
+ drawLooks(ctx,scene.looks,scene.grain);
  for(const shape of scene.shapes??[])drawShape(ctx,shape,pixelScale);
  for(const layer of scene.texts)drawText(ctx,layer,pixelScale);
  if(logo&&scene.logo)ctx.drawImage(logo,scene.logo.x,scene.logo.y,scene.logo.width,scene.logo.width/scene.logo.ratio);

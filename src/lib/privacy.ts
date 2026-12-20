@@ -15,11 +15,12 @@ export async function exportMyData():Promise<Blob>{
  if(supabase){
   const {data:{session}}=await supabase.auth.getSession();
   if(session){
-   const [profile,credits]=await Promise.all([
+   const [profile,credits,prefs]=await Promise.all([
     supabase.from('profiles').select('*').eq('id',session.user.id).maybeSingle(),
     supabase.from('credit_entries').select('*').eq('user_id',session.user.id),
+    supabase.from('user_preferences').select('*').eq('user_id',session.user.id).maybeSingle(),
    ]);
-   account={id:session.user.id,email:session.user.email,created_at:session.user.created_at,profile:profile.data,credit_entries:credits.data??[]};
+   account={id:session.user.id,email:session.user.email,created_at:session.user.created_at,profile:profile.data,credit_entries:credits.data??[],user_preferences:prefs.data??null};
   }
  }
  const projects=await listProjects().catch(()=>[]);
@@ -39,6 +40,7 @@ export async function eraseLocalData(){
  const failures:string[]=[];
  for(const p of projects)try{await removeRemoteResult(p)}catch{failures.push(p.title||p.id)}
  for(const k of localKeys())try{localStorage.removeItem(k)}catch{/* segue */}
+ await import('./userPrefs').then(m=>m.forgetLocalUserPrefs()).catch(()=>{});
  await new Promise<void>((resolve,reject)=>{const r=indexedDB.deleteDatabase('thumbnail-studio-local');r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);r.onblocked=()=>reject(new Error('Feche as outras abas do estúdio e tente de novo.'))});
  return {failures};
 }

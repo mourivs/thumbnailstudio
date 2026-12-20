@@ -1,0 +1,27 @@
+/* Planos: tipografia de thumbnail (Anton/Bebas) e uma cor por nível, a mesma do medidor de créditos. */
+.pricing2{--t-free:#78cfb0;--t-mid:#f2c46d;--t-adv:var(--coral)}
+.pricing2 .p-title{display:flex;align-items:center;gap:18px;font:400 clamp(34px,4.6vw,58px)/1.04 "Anton",sans-serif;text-transform:uppercase;letter-spacing:.005em;color:var(--warm)}
+.pricing2 .p-title em{font-style:normal;color:var(--coral)}
+.p-big{flex:none;font:400 clamp(120px,15vw,190px)/.8 "Anton",sans-serif;color:transparent;-webkit-text-stroke:2px var(--coral);background:linear-gradient(180deg,#ed988855,transparent 70%);-webkit-background-clip:text;background-clip:text;
+ animation:p-big 1s cubic-bezier(.16,1,.3,1) both}
+@keyframes p-big{from{opacity:0;transform:translateY(20px) scale(.9) rotate(-4deg)}}
+.pricing2 .meter-head b{font:400 64px/1 "Anton",sans-serif}
+.pricing2 .meter li b{font:400 20px/1 "Bebas Neue",sans-serif;letter-spacing:.04em}
+.pricing2 .tier-free{--tier:var(--t-free)}.pricing2 .tier-mid{--tier:var(--t-mid)}.pricing2 .tier-adv{--tier:var(--t-adv)}
+/* Cartões por nível */
+.pricing2 .gp-slot[data-plan=free]{--tc:var(--t-free)}.pricing2 .gp-slot[data-plan=medium]{--tc:var(--t-mid)}.pricing2 .gp-slot[data-plan=advanced]{--tc:var(--t-adv)}
+.pricing2 .gp-card{box-shadow:inset 0 4px 0 var(--tc),0 30px 60px -30px #000}
+.pricing2 .gp-card h2{font:400 26px/1 "Bebas Neue",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--tc)}
+.pricing2 .gp-price{white-space:nowrap;font:400 clamp(26px,2.5vw,34px)/1.1 "Anton",sans-serif;text-transform:uppercase;color:var(--warm);letter-spacing:.01em}
+.pricing2 .gp-feats li>span{color:var(--tc);border-color:color-mix(in srgb,var(--tc) 45%,transparent);background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.pricing2 .gp-pop{background:var(--t-mid);color:#141519;border-color:transparent;font-weight:700}
+.pricing2 .gp-slot[data-plan=medium] .gp-card{background:radial-gradient(120% 60% at 50% 0%,#f2c46d1f,transparent 60%)}
+.pricing2 h2:not(.gp-card h2){font-family:"Anton",sans-serif!important;font-weight:400!important;text-transform:uppercase;letter-spacing:.01em}
+.pricing2 .cmp thead th{font:400 18px/1 "Bebas Neue",sans-serif;letter-spacing:.06em}
+.pricing2 .cmp thead th.is-pop{color:var(--t-mid)}
+.pricing2 .cmp td.is-pop,.pricing2 .cmp th.is-pop{background:#f2c46d0d}
+.pricing2-rules li b{font:400 19px/1.1 "Bebas Neue",sans-serif;letter-spacing:.04em;color:var(--warm)}
+.pricing2-rules li{border-left:3px solid var(--coral)}
+.pricing2-rules li:nth-child(2){border-left-color:var(--t-mid)}.pricing2-rules li:nth-child(3){border-left-color:var(--t-free)}.pricing2-rules li:nth-child(4){border-left-color:#7cc4ff}
+@media(max-width:560px){.pricing2 .p-title{gap:12px}}
+@media(prefers-reduced-motion:reduce){.p-big{animation:none}}

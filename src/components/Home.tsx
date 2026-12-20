@@ -1,5 +1,5 @@
 ﻿import {useEffect,useMemo,useState,type Dispatch,type SetStateAction} from 'react';
-import {Aperture,ChevronDown,ArrowRight,ArrowUp,Check,ImagePlus,Clapperboard,FileText,Lock,X,Sparkles,Paperclip} from 'lucide-react';
+import {Aperture,ChevronDown,ArrowRight,ArrowUp,Check,ImagePlus,Clapperboard,FileText,Lock,X,Sparkles,Paperclip,Shuffle,SlidersHorizontal} from 'lucide-react';
 import {createProject,type Project,type Attachment} from '../lib/model';
 import {readAttachments,listProjects,type BriefDraft} from '../lib/storage';
 import {loadImage} from '../lib/renderer';
@@ -50,6 +50,9 @@ const modelHints:Record<string,{best:string;tags:string[]}>={
  'openai-image-2':{best:'Geração anterior; útil para comparar resultados.',tags:['Anterior']},
 };
 const effortLabels=['Rápida','Equilibrada','Máxima'],effortIds:GenerationQuality[]=['low','medium','high'];
+// Embaralhamento com semente: a roleta muda a cada visita (e no botão Embaralhar) sem pular a cada renderização.
+function shuffled<T>(list:T[],seed:number):T[]{const a=[...list];let t=seed>>>0;const rnd=()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296};
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const greeting=()=>{const h=new Date().getHours();return h<5?'Boa madrugada':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
 
 export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=false}:{onCreate:(project:Project)=>void;draft:BriefDraft;onDraft:Dispatch<SetStateAction<BriefDraft>>;onNew:()=>void;onNavigate:(page:'projects'|'editor',id?:string)=>void;openLibrary?:boolean}){
@@ -75,15 +78,19 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
  const chosen=homeStyles.find(r=>r.id===draft.referenceId)??homeStyles[0];
  const inspiration=library.items.find(i=>i.id===draft.libraryReferenceId);
  const generationReferenceId=rawLibrary.status==='ready'&&!inspiration?'':draft.libraryReferenceId;
+ const [seed,setSeed]=useState(()=>Math.floor(Math.random()*2**31)),[fanStart,setFanStart]=useState<string|undefined>();
  const fanEntries=useMemo(()=>{
   const entries=buildEntries(homeItems,emptyCollection(),false);
-  const styles=entries.filter(e=>e.kind==='style');
-  const channels=entries.filter(e=>e.kind==='library'&&matchesFeed({kind:e.kind,country:e.country,niche:e.niche,subtitle:e.subtitle},feed)).reverse();
+  const styles=shuffled(entries.filter(e=>e.kind==='style'),seed);
+  // Um cartão por canal antes de repetir canal, em ordem nova a cada visita.
+  const pool=shuffled(entries.filter(e=>e.kind==='library'&&matchesFeed({kind:e.kind,country:e.country,niche:e.niche,subtitle:e.subtitle},feed)),seed+1);
+  const seen=new Set<string>(),first:Entry[]=[],later:Entry[]=[];for(const e of pool){(seen.has(e.subtitle)?later:first).push(e);seen.add(e.subtitle)}
+  const channels=[...first,...later];
   const mixed:Entry[]=[...channels.slice(0,2)];
   const rest=channels.slice(2);
   for(let i=0;i<Math.max(styles.length,rest.length);i++){if(styles[i])mixed.push(styles[i]);if(rest[i])mixed.push(rest[i])}
   return mixed;
- },[homeItems,feed]);
+ },[homeItems,feed,seed]);
  const chooseEntry=(entry:Entry)=>onDraft(d=>entry.kind==='style'?{...d,referenceId:entry.id,libraryReferenceId:''}:{...d,libraryReferenceId:entry.id});
  const generated=useMemo(()=>recent.filter(p=>p.origin!=='pending').slice(0,4),[recent]);
  useEffect(()=>{let alive=true;void config().then(c=>{if(alive)setModelOpts([...c.models].sort((a,b)=>Number(/openai/i.test(b.id+b.label))-Number(/openai/i.test(a.id+a.label))))}).catch(()=>{});return()=>{alive=false}},[]);
@@ -167,7 +174,12 @@ export default function Home({onCreate,draft,onDraft,onNavigate,openLibrary=fals
 
   <section className="home-step" aria-labelledby="ref-step-title">
   <div className="home-step-head"><span className="home-step-n">2</span><div><h2 id="ref-step-title">Escolha uma referência <em>opcional</em></h2><p>A IA segue a composição, o enquadramento e o ritmo da thumbnail escolhida. Rosto, texto e marca do canal não são copiados.</p></div></div>
-  <FanCarousel items={fanEntries} token={library.token} chosenKey={inspiration?'library:'+inspiration.id:'style:'+chosen.id} onUse={chooseEntry}/>
+  <div className="fan-tools" role="toolbar" aria-label="Roleta de referências">
+   <span className="fan-filter">{feed.done&&feedCount>0?<>Mostrando <b>{[...feed.countries,...feed.niches,...feed.channels].slice(0,2).join(', ')}{feedCount>2?' +'+(feedCount-2):''}</b></>:<>Mostrando <b>todos os nichos</b></>}</span>
+   <button type="button" className="fan-tool" onClick={()=>{const next=seed+7919;setSeed(next);setFanStart('first')}}><Shuffle size={15} aria-hidden="true"/>Embaralhar</button>
+   <button type="button" className="fan-tool" onClick={()=>setFeedOpen(true)} aria-haspopup="dialog"><SlidersHorizontal size={15} aria-hidden="true"/>Configurar roleta</button>
+  </div>
+  <FanCarousel key={seed} items={fanEntries} token={library.token} chosenKey={inspiration?'library:'+inspiration.id:'style:'+chosen.id} startKey={fanStart==='first'?fanEntries[0]?.key:undefined} onUse={chooseEntry}/>
   {library.status==='error'&&<p className="subtle" role="status">O acervo local está indisponível. Os estilos do estúdio continuam disponíveis. <button type="button" className="text-button" onClick={library.retry}>Tentar carregar mais referências</button></p>}
 
   <details className="min-fold" open={styleOpen||openLibrary} onToggle={e=>setStyleOpen(e.currentTarget.open)}>
