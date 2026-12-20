@@ -115,6 +115,7 @@ test('chat demonstrativo, restauração de versão e download JPG',async({page},
 test('movimento reduzido e teclado preservam a jornada',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/',{waitUntil:'domcontentloaded'});
+ await expect(page.getByRole('link',{name:'Pular para o conteúdo'})).toBeAttached();
  await page.keyboard.press('Tab');
  await expect(page.getByRole('link',{name:'Pular para o conteúdo'})).toBeFocused();
  await openExplorer(page);

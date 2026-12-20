@@ -1,3 +1,4 @@
+import {allowedReference} from './contentPolicy';
 import {useCallback,useEffect,useState} from 'react';
 import {config} from './generation';
 import type {VisualStudy} from '../components/ReferenceStudy';
@@ -14,7 +15,7 @@ export function useLibrary(){
    const response=await fetch('/api/generation/library',{headers:{'X-Studio-Token':c.token}});
    if(!response.ok)throw Error();
    const data=await response.json();
-   if(alive){setToken(c.token);setItems(Array.isArray(data.items)?data.items:[]);setStatus('ready')}
+   if(alive){setToken(c.token);setItems(Array.isArray(data.items)?(data.items as LibraryItem[]).filter(allowedReference):[]);setStatus('ready')}
   }).catch(()=>{if(alive)setStatus('error')});
   return()=>{alive=false};
  },[attempt]);

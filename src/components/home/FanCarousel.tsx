@@ -2,11 +2,12 @@ import {useRef,useState,type CSSProperties,type KeyboardEvent} from 'react';
 import {Check,ChevronLeft,ChevronRight} from 'lucide-react';
 import type {Entry} from './entries';
 import {useEntryUrls} from './useEntryUrls';
+import {matches} from '../../lib/userPrefs';
 import '../../fan.css';
 
 // Leque de referências: cinco cartões 16:9 (dois de cada lado), sempre contidos na coluna principal.
-export function FanCarousel({items,chosenKey,onUse,token}:{items:Entry[];chosenKey:string;token:string;onUse:(entry:Entry)=>void}){
- const [focusKey,setFocusKey]=useState(chosenKey);
+export function FanCarousel({items,chosenKey,startKey,onUse,token}:{items:Entry[];chosenKey:string;startKey?:string;token:string;onUse:(entry:Entry)=>void}){
+ const [focusKey,setFocusKey]=useState(startKey??chosenKey);
  const swipe=useRef<number|null>(null);
  const focus=Math.max(0,items.findIndex(r=>r.key===focusKey));
  const slots=Array.from({length:Math.min(5,items.length)},(_,i)=>i-Math.floor((Math.min(5,items.length)-1)/2));
@@ -16,7 +17,7 @@ export function FanCarousel({items,chosenKey,onUse,token}:{items:Entry[];chosenK
  const at=(offset:number)=>items[((focus+offset)%n+n)%n];
  const cycle=(d:number)=>setFocusKey(at(d).key);
  const current=at(0),used=current.key===chosenKey;
- const key=(e:KeyboardEvent)=>{if(e.key==='ArrowRight'){e.preventDefault();cycle(1)}else if(e.key==='ArrowLeft'){e.preventDefault();cycle(-1)}};
+ const key=(e:KeyboardEvent)=>{if(matches(e,'refNext')){e.preventDefault();cycle(1)}else if(matches(e,'refPrev')){e.preventDefault();cycle(-1)}};
  return <section className="fan" aria-label="Estilos de referência" onKeyDown={key}>
   <div className="fan-stage" onPointerDown={e=>{if(e.pointerType==='touch')swipe.current=e.clientX}} onPointerUp={e=>{if(swipe.current!==null&&Math.abs(e.clientX-swipe.current)>50)cycle(e.clientX<swipe.current?1:-1);swipe.current=null}}>
    {slots.map(o=>{const r=at(o),src=urlFor(r);return <button key={r.key} type="button" className={'fan-card'+(o===0?' in-focus':'')} style={{'--slot':o,'--d':Math.abs(o),zIndex:10-Math.abs(o)} as CSSProperties} data-far={Math.abs(o)===2?'':undefined} tabIndex={o===0?0:-1} aria-label={o===0?r.title+' (em foco)':'Ver '+r.title} onClick={()=>setFocusKey(r.key)}>

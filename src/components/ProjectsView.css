@@ -2,3 +2,30 @@
 .folder-form .folder-upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .folder-form .folder-upload:focus-within{outline:2px solid var(--coral);outline-offset:3px}
 .folder-form .folder-colors button:focus-visible,.folder-form .folder-icons button:focus-visible{outline:2px solid var(--coral);outline-offset:3px}
+
+/* Organizar: busca, ordem e densidade */
+.project-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.project-search{flex:1 1 220px;display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:999px;background:#ffffff08;border:1px solid #ffffff1a;color:var(--muted);transition:border-color .2s}
+.project-search:focus-within{border-color:var(--coral)}
+.project-search input{flex:1;min-width:0;border:0;background:transparent;padding:0;height:40px;outline:none}
+.project-sort{display:flex;align-items:center;gap:6px;min-height:42px;padding:0 6px 0 14px;border-radius:999px;background:#ffffff08;border:1px solid #ffffff1a;color:var(--muted)}
+.project-sort select{border:0;background:transparent;padding:8px 6px;color:var(--warm)}
+.project-density{display:flex;padding:3px;border-radius:999px;background:#ffffff08;border:1px solid #ffffff1a}
+.project-density button{width:38px;height:36px;display:grid;place-items:center;border-radius:999px;color:var(--muted);transition:background .2s,color .2s}
+.project-density button.on{background:var(--coral);color:#141519}
+.project-density button:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+/* Cor da pasta vira uma faixa no cartão; fixados ganham marca */
+.project-grid article[style*="--folder"]{box-shadow:inset 0 3px 0 var(--folder)}
+.project-grid .pin-project{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;background:#141519cc;opacity:0;transition:opacity .2s,background .2s,color .2s}
+.project-grid article:hover .pin-project,.project-grid .pin-project:focus-visible,.project-grid .pin-project.on{opacity:1}
+.project-grid .pin-project.on{background:var(--coral);color:#141519}
+.project-grid.d-compact{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:12px}
+.project-grid.d-compact .project-open p,.project-grid.d-compact .project-folder-pick{display:none}
+.project-grid.d-compact .project-open h2{font-size:15px}
+.project-grid.d-list{grid-template-columns:1fr!important;gap:8px}
+.project-grid.d-list article{flex-direction:row;align-items:center}
+.project-grid.d-list .project-open{display:grid;grid-template-columns:160px minmax(0,1fr);grid-template-rows:auto auto;column-gap:16px;align-items:center;padding:8px}
+.project-grid.d-list .project-open>:first-child{grid-row:1/3;border-radius:10px;overflow:hidden}
+.project-grid.d-list .project-folder-pick{margin:0 56px 0 0}
+@media(hover:none){.project-grid .pin-project{opacity:1}}
+@media(max-width:600px){.project-grid.d-list .project-open{grid-template-columns:110px minmax(0,1fr)}.project-grid.d-list .project-folder-pick{display:none}}

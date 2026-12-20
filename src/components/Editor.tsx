@@ -1,4 +1,5 @@
-﻿import {BorderBeam} from './ui/border-beam';
+﻿import {matches} from '../lib/userPrefs';
+import {BorderBeam} from './ui/border-beam';
 import './FontLibrary.css';
 import '../font-library.css';
 import {FontLibrary} from './FontLibrary';
@@ -20,6 +21,8 @@ import {YouTubePreview} from './YouTubePreview';
 import {motion} from 'motion/react';
 import {pendingGeneration} from '../lib/generation';
 import {Slider,ControlGroup} from './ui/Slider';
+import {LightPanel} from './LightPanel';
+import './style-presets.css';
 
 export default function Editor({initial,onBack,saveGuard}:{initial:Project;onBack:()=>void;saveGuard:SaveGuard}){
  const [project,setProject]=useState(initial),[selected,setSelected]=useState<string|null>(initial.scene.texts[0]?.id??null);
@@ -67,15 +70,15 @@ export default function Editor({initial,onBack,saveGuard}:{initial:Project;onBac
  useEffect(()=>{
   const key=(e:KeyboardEvent)=>{
    if((e.target as HTMLElement).closest('input,textarea,select,[contenteditable],dialog'))return;
-   const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
-   if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
-   if(mod&&k==='y'){e.preventDefault();redo();return}
+   const k=e.key.toLowerCase();
+   if(matches(e,'redo')){e.preventDefault();redo();return}
+   if(matches(e,'undo')){e.preventDefault();undo();return}
    if((e.target as HTMLElement).closest('button,a,[role=tab]'))return;
    const f=find(project.scene,selected);
-   if(mod&&k==='d'&&f){e.preventDefault();duplicate();return}
+   if(matches(e,'duplicate')&&f){e.preventDefault();duplicate();return}
    if(k==='escape'&&selected){setSelected(null);return}
    if(!f)return;
-   if(k==='delete'||k==='backspace'){e.preventDefault();removeSelected();return}
+   if(matches(e,'deleteLayer')){e.preventDefault();removeSelected();return}
    const step=e.shiftKey?10:2,layer=layerOf(project.scene,f);
    const arrows:Record<string,[number,number]>={arrowleft:[-step,0],arrowright:[step,0],arrowup:[0,-step],arrowdown:[0,step]};
    if(arrows[k]){e.preventDefault();const [dx,dy]=arrows[k];transform(f.id,{x:Math.round((layer as TextLayer).x+dx),y:Math.round((layer as TextLayer).y+dy)});return}
@@ -156,7 +159,7 @@ export default function Editor({initial,onBack,saveGuard}:{initial:Project;onBac
   if(JSON.stringify(scene)!==JSON.stringify(project.scene)){commit(scene);saveVersion(scene,'Ajuste demonstrativo');}
   setProject(p=>({...p,messages:[...p.messages,{id:crypto.randomUUID(),role:'user',text:message},{id:crypto.randomUUID(),role:'assistant',text:reply}],updatedAt:new Date().toISOString()}));setChat('');
  }
- const shownPresets=presets.filter(p=>(family==='Todos'||p.family===family)&&(!onlyFavorites||favorites.includes(p.id))&&(p.name+' '+p.family).toLowerCase().includes(query.toLowerCase()));
+ const shownPresets=presets.filter(p=>(family==='Todos'||p.family===family||p.dim===family)&&(!onlyFavorites||favorites.includes(p.id))&&(p.name+' '+p.family).toLowerCase().includes(query.toLowerCase()));
  const chatPanel=<aside id="editor-chat" className={'chat-panel panel '+(mobileTab==='chat'?'mobile-visible':'')} aria-label={project.origin==='generated'?'Ajustes por IA':'Ajustes demonstrativos'}>
   <div className="panel-heading"><h2>Ajustar com IA {project.origin!=='generated'&&<span className="tiny-badge">Demo</span>}</h2><p>{project.origin==='generated'?'Descreva a mudança. Revise o custo antes de confirmar.':'Explore os ajustes locais demonstrativos.'}</p></div>
   <div className="chat-messages" aria-live="polite">{project.messages.slice(-8).map(m=><div key={m.id} className={'message '+m.role}><span className="message-avatar">{m.role==='user'?<UserRound size={14}/>:<Sparkles size={14}/>}</span><p>{m.text}</p></div>)}</div>
@@ -183,8 +186,8 @@ export default function Editor({initial,onBack,saveGuard}:{initial:Project;onBac
     <div className="inspector-tabs" role="tablist" aria-label="Ferramentas de texto" onKeyDown={tabKeys}>{([{id:'styles',label:'Estilos'},{id:'controls',label:'Ajustes'}] as const).map(t=><button role="tab" id={'tab-'+t.id} aria-controls={'panel-'+t.id} aria-selected={inspectorTab===t.id} tabIndex={inspectorTab===t.id?0:-1} key={t.id} onClick={()=>setInspectorTab(t.id)}>{t.label}{inspectorTab===t.id&&<motion.span layoutId="inspector-tab" className="tab-underline" aria-hidden="true" transition={{type:'spring',bounce:.1,duration:.35}}/>}</button>)}</div>
     <div role="tabpanel" id="panel-styles" aria-labelledby="tab-styles" hidden={inspectorTab!=='styles'}>
     <label className="style-search"><Search size={14}/><input aria-label="Buscar estilos" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar estilo"/></label>
-    <div className="style-filters" aria-label="Família de estilos">{(['Todos','Impacto','3D','Recorte','Gaming','Editorial','Vlog'] as ('Todos'|Family)[]).map(f=><button className={'chip '+(family===f?'active':'')} key={f} aria-pressed={family===f} onClick={()=>setFamily(f)}>{f}</button>)}</div>
-    <div className="preset-grid">{shownPresets.map(p=><div className={'preset-tile '+(layer.preset===p.id?'selected':'')} key={p.id}><button className="preset-select" aria-label={'Aplicar estilo '+p.name} aria-pressed={layer.preset===p.id} onClick={()=>updateLayer(applyPreset(layer,p.id))}><span className={'preset-word preset-'+p.id} style={{fontFamily:p.font}}>{p.sample}</span><small>{p.name}</small>{layer.preset===p.id&&<Check className="preset-check" size={14}/>}</button><button className="preset-heart" aria-label={'Favoritar estilo '+p.name} aria-pressed={favorites.includes(p.id)} onClick={()=>{const next=favorites.includes(p.id)?favorites.filter(v=>v!==p.id):[...favorites,p.id];setFavorites(next);writePreference('ts-style-favorites',next)}}><Heart size={11} fill={favorites.includes(p.id)?'currentColor':'none'}/></button></div>)}</div>{!shownPresets.length&&<p className="subtle">Nenhum estilo neste filtro.</p>}
+    <div className="style-filters" aria-label="Família de estilos">{(['Todos','2D','3D','Impacto','Recorte','Gaming','Editorial','Vlog'] as ('Todos'|'2D'|Family)[]).map(f=><button className={'chip '+(family===f?'active':'')} key={f} aria-pressed={family===f} onClick={()=>setFamily(f)}>{f}</button>)}</div>
+    <div className="preset-grid">{shownPresets.map(p=><div className={'preset-tile '+(layer.preset===p.id?'selected':'')} key={p.id}><button className="preset-select" aria-label={'Aplicar estilo '+p.name} aria-pressed={layer.preset===p.id} onClick={()=>updateLayer(applyPreset(layer,p.id))}><span className={'preset-word keep-colors preset-'+p.id} style={{fontFamily:`"${p.font}"`,fontWeight:fontCatalog.find(f=>f.name===p.font)?.weight}}>{p.sample}</span><small>{p.name}</small>{layer.preset===p.id&&<Check className="preset-check" size={14}/>}</button><button className="preset-heart" aria-label={'Favoritar estilo '+p.name} aria-pressed={favorites.includes(p.id)} onClick={()=>{const next=favorites.includes(p.id)?favorites.filter(v=>v!==p.id):[...favorites,p.id];setFavorites(next);writePreference('ts-style-favorites',next)}}><Heart size={11} fill={favorites.includes(p.id)?'currentColor':'none'}/></button></div>)}</div>{!shownPresets.length&&<p className="subtle">Nenhum estilo neste filtro.</p>}
     <h3 className="font-inline-title">Fontes <span>{fontCatalog.length} famílias</span></h3>
     <div className="style-filters font-inline-cats" aria-label="Seções de fontes">{fontCategories.map(c=><button key={c} className={'chip '+(fontSection===c?'active':'')} aria-pressed={fontSection===c} onClick={()=>setFontSection(c)}>{c}</button>)}</div>
     <div className="font-inline-grid" role="list" aria-label="Fontes da seção com prévia">{fontCatalog.filter(f=>f.category===fontSection).map(f=><button role="listitem" key={f.id} className={'font-inline-tile '+(layer.font===f.name?'selected':'')} aria-pressed={layer.font===f.name} aria-label={'Aplicar fonte '+f.name} onClick={()=>updateLayer({font:f.name})}><span className="font-inline-sample" style={{fontFamily:`"${f.name}"`,fontWeight:f.weight}}>{layer.text.trim().slice(0,18)||'Aa Texto'}</span><small>{f.name}</small>{layer.font===f.name&&<Check className="preset-check" size={14}/>}</button>)}</div>
@@ -194,7 +197,7 @@ export default function Editor({initial,onBack,saveGuard}:{initial:Project;onBac
       <div className="ts-colors"><span className="ts-slider-label">Cores</span><label className="ts-swatch"><input aria-label="Cor do texto" type="color" value={layer.color} onChange={e=>updateLayer({color:e.target.value})}/><span>Texto</span></label><label className="ts-swatch"><input aria-label="Cor do efeito" title="Cor do efeito" type="color" value={layer.accent} onChange={e=>updateLayer({accent:e.target.value})}/><span>Efeito</span></label></div>
      </ControlGroup>
      <ControlGroup title="Efeitos">
-      {(layer.preset==='solid'||layer.preset==='chrome')&&<Slider label="Profundidade" ariaLabel="Profundidade 3D" min={0} max={22} value={layer.depth} onChange={v=>updateLayer({depth:v})}/>}
+      {(layer.depth>0||presets.find(p=>p.id===layer.preset)?.depth)&&<Slider label="Profundidade" ariaLabel="Profundidade 3D" min={0} max={22} value={layer.depth} onChange={v=>updateLayer({depth:v})}/>}
       <Slider label="Contorno" min={0} max={12} value={layer.outline} onChange={v=>updateLayer({outline:v})}/>
       <Slider label="Sombra" min={0} max={20} value={layer.shadow} onChange={v=>updateLayer({shadow:v})}/>
       <Slider label="Brilho" ariaLabel="Brilho do texto" min={0} max={30} value={layer.glow??0} onChange={v=>updateLayer({glow:v})}/>
@@ -226,6 +229,7 @@ export default function Editor({initial,onBack,saveGuard}:{initial:Project;onBac
      <Slider label="Calor" ariaLabel="Calor da imagem" min={0} max={30} value={Math.round(project.scene.warmth*100)} format={v=>v+'%'} onChange={v=>adjustImage({warmth:v/100})}/>
      <Slider label="Vinheta" ariaLabel="Vinheta da imagem" min={0} max={80} value={Math.round((project.scene.vignette??0)*100)} format={v=>v+'%'} onChange={v=>adjustImage({vignette:v/100})}/>
      <button className="text-button" onClick={()=>commit({...project.scene,contrast:1,saturation:1,brightness:1,warmth:0,vignette:0})}><RotateCw size={14}/>Redefinir imagem</button></div>
+     <LightPanel scene={project.scene} onChange={adjustImage}/>
      <p>Selecione uma camada na imagem ou adicione uma nova.</p><div className="layer-actions"><button className="outline-button" onClick={addText}><Plus size={16}/>Adicionar texto</button><button className="outline-button" onClick={()=>addShape('arrow')}><Shapes size={16}/>Seta</button></div></div>}
    <small className="inspector-note">Arraste, escale pelos cantos, gire pela alça. Setas movem, + e − escalam, [ ] giram, Del exclui, Ctrl+D duplica.</small>
   </aside></div>

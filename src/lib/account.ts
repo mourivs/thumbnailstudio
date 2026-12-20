@@ -93,6 +93,8 @@ export async function signOut(){
   if(error)throw error;
   ++refreshVersion;
   set({user:null,plan:null,credits:[],status:'signed-out',error:''});
+  // Perfil (nome, foto, @) não fica no navegador depois de sair.
+  void import('./userPrefs').then(m=>m.forgetLocalUserPrefs()).catch(()=>{});
  }catch{
   set({error:'Não foi possível sair da conta. Tente novamente.'});
  }

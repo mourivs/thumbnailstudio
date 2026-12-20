@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 
 // Primeira visita: sem respostas salvas, o welcome aparece e grava nicho e país no acervo.
-test.use({storageState:{cookies:[],origins:[]}});
+test.use({storageState:{cookies:[],origins:[{origin:'http://127.0.0.1:5174',localStorage:[{name:'ts-studio-entered',value:'1'}]}]}});
 
 test('welcome pergunta uso, nicho, país e forma de trabalho e personaliza o estúdio',async({page})=>{
  await page.goto('/',{waitUntil:'domcontentloaded'});
